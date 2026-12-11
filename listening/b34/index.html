@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三、四冊會考式英語聽力練習｜Avy English</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6f3;color:#17383a;font:16px/1.55 system-ui,"Microsoft JhengHei",sans-serif;margin:0}main{max-width:660px;margin:0 auto;padding:32px 18px}header{font-weight:800;font-size:14px;letter-spacing:.09em;display:flex;align-items:center;gap:10px}header svg{width:37px;height:37px}h1{margin:23px 0 8px;line-height:1.35;font-size:clamp(24px,5.8vw,32px);letter-spacing:.01em}p{margin:6px 0;color:#42605f}section{padding:20px 18px;margin:21px 0;border-radius:20px;background:white;border:1px solid #d7e2df}audio{width:100%;display:block;margin:14px 0 17px}button,a{font:inherit;cursor:pointer;touch-action:manipulation;color:#15544d;border-radius:10px;font-weight:600}button{border:1px solid #bfceca;background:white;min-height:46px;padding:6px 10px}button[aria-current=true],button:active,.start{background:#14554e;color:white;border-color:#14554e}.acts{display:flex;align-items:center;gap:14px}.acts a{margin-left:auto;font-size:14px}.start{padding:8px 15px}h2{font-size:17px;margin:0 0 6px}.label{font-size:14px;color:#54726d}#list{display:grid;gap:22px;margin:15px 0}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:10px}#info{font-weight:700;color:#174d46}button:focus-visible,a:focus-visible{outline:3px solid #e9a831;outline-offset:2px}footer{color:#516a67;font-size:14px;text-align:center;margin:1rem}#err{color:#913a0a}
+</style></head>
+<body><main>
+<header><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 5l10 4q6-2 12 0L36 5v17a16 16 0 0 1-32 0Z" fill="#164b48"/><g fill="white"><circle cx="13" cy="19" r="7"/><circle cx="27" cy="19" r="7"/></g><circle cx="14" cy="19" r="3"/><circle cx="26" cy="19" r="3"/><path fill="#f1b94b" d="M16 25h8l-4 5Z"/></svg>AVY ENGLISH</header>
+<h1>第三、四冊<br>會考式英語聽力練習</h1>
+<p>共 21 題，每題播放兩遍。請先準備好學生卷。</p>
+<section><div id="info" aria-live="polite">全卷播放</div>
+<audio id="player" preload="metadata" controls src="B3_B4_Listening_Final.mp3"></audio>
+<div class="acts"><button class="start" id="go">從頭播放</button><a id="dl" href="B3_B4_Listening_Final.mp3" download>下載 MP3 ↓</a></div><p id="err" role="alert"></p></section>
+<h2>從指定題號開始</h2><div class="label">點選後會從該題接續播放。</div>
+<div id="list"></div><footer>Avy English　·　Books 3 &amp; 4</footer></main>
+<script>
+const data={"starts": [9.536, 29.559, 52.422, 82.089, 97.663, 117.668, 134.734, 149.99, 166.819, 182.169, 201.714, 230.629, 272.812, 310.411, 355.007, 400.248, 441.888, 483.663, 520.05, 558.087, 602.323], "parts": [0.35, 72.67, 219.964], "qs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]},a=document.querySelector('#player'),info=document.querySelector('#info'),err=document.querySelector('#err'),labels=['辨識句意','基本問答','言談理解'],buttons=[];
+function playAt(t){err.textContent='';a.currentTime=t;a.play().catch(()=>err.textContent='請點播放器的播放鍵，或下載 MP3 收聽。')}
+document.querySelector('#go').onclick=()=>playAt(0);
+for(let j=0;j<3;j++){
+ const group=document.createElement('div'),label=document.createElement('strong'),grid=document.createElement('div');
+ label.textContent=(j+1)+'　'+labels[j];grid.className='grid';group.append(label,grid);document.querySelector('#list').appendChild(group);
+ data.qs.forEach((q,i)=>{if((q<4?0:q<12?1:2)!==j)return;
+ let b=document.createElement('button');b.textContent=String(q).padStart(2,'0');b.setAttribute('aria-label','從第 '+q+' 題開始');b.onclick=()=>playAt(Math.max(0,data.starts[i]-.18));grid.appendChild(b);buttons.push(b)})
+}
+let old='';
+function update(){
+ let t=a.currentTime,j=0,i=-1;data.parts.forEach((p,n)=>{if(p-.1<=t)j=n});
+ data.starts.forEach((p,n)=>{if(p>=data.parts[j]&&p-.25<=t)i=n});
+ let s=a.ended?'全卷播放完畢':t<.1?'全卷播放':labels[j]+(i<0?'　作答說明':'　／　第 '+data.qs[i]+' 題');
+ if(old===s)return;old=s;info.textContent=s;buttons.forEach((b,k)=>b.setAttribute('aria-current',k===i&&!a.ended?'true':'false'));
+}
+a.addEventListener('timeupdate',update);a.addEventListener('ended',update);
+a.addEventListener('error',()=>err.textContent='音檔載入失敗，請確認網路後再試一次。');
+</script></body></html>
