@@ -9,12 +9,12 @@
 <h1>第三、四冊<br>會考式英語聽力練習</h1>
 <p>共 21 題，每題播放兩遍。請先準備好學生卷。</p>
 <section><div id="info" aria-live="polite">全卷播放</div>
-<audio id="player" preload="metadata" controls src="B3_B4_Listening_Final.mp3"></audio>
-<div class="acts"><button class="start" id="go">從頭播放</button><a id="dl" href="B3_B4_Listening_Final.mp3" download>下載 MP3 ↓</a></div><p id="err" role="alert"></p></section>
+<audio id="player" preload="metadata" controls src="B3_B4_Katie_Andrew.mp3"></audio>
+<div class="acts"><button class="start" id="go">從頭播放</button><a id="dl" href="B3_B4_Katie_Andrew.mp3" download>下載 MP3 ↓</a></div><p id="err" role="alert"></p></section>
 <h2>從指定題號開始</h2><div class="label">點選後會從該題接續播放。</div>
-<div id="list"></div><footer>Avy English　·　Books 3 &amp; 4</footer></main>
+<div id="list"></div><footer>Avy English　·　Katie &amp; Andrew</footer></main>
 <script>
-const data={"starts": [9.536, 29.559, 52.422, 82.089, 97.663, 117.668, 134.734, 149.99, 166.819, 182.169, 201.714, 230.629, 272.812, 310.411, 355.007, 400.248, 441.888, 483.663, 520.05, 558.087, 602.323], "parts": [0.35, 72.67, 219.964], "qs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]},a=document.querySelector('#player'),info=document.querySelector('#info'),err=document.querySelector('#err'),labels=['辨識句意','基本問答','言談理解'],buttons=[];
+const data={"starts": [9.536, 29.559, 50.466, 80.133, 94.671, 114.676, 129.404, 144.66, 159.557, 174.907, 191.92, 220.835, 260.799, 295.327, 338.439, 381.613, 420.027, 461.802, 497.945, 535.031, 579.267], "parts": [0.35, 70.714, 210.17], "qs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]},a=document.querySelector('#player'),info=document.querySelector('#info'),err=document.querySelector('#err'),labels=['辨識句意','基本問答','言談理解'],buttons=[];
 function playAt(t){err.textContent='';a.currentTime=t;a.play().catch(()=>err.textContent='請點播放器的播放鍵，或下載 MP3 收聽。')}
 document.querySelector('#go').onclick=()=>playAt(0);
 for(let j=0;j<3;j++){
