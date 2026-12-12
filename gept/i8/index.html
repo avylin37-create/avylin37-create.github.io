@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>全民英檢中級第八回｜Avy English</title><style>*{box-sizing:border-box}body{background:#eff6f6;color:#14354b;font:17px/1.6 system-ui;margin:0}main{width:min(92%,510px);margin:7vh auto;background:white;padding:clamp(20px,6vw,40px);border-radius:22px;box-shadow:0 10px 36px #16355610}header,a{color:#066d6d}header{font-weight:700;letter-spacing:2px}h1{font-size:1.7em;line-height:1.4;margin:24px 0 12px}audio,button{width:100%;margin:10px 0}button{font:inherit;font-weight:bold;border:0;border-radius:12px;background:#076767;color:white;padding:14px}footer{font-size:15px;text-align:center;margin:16px 0 4px}</style><main><header>AVY ENGLISH　/　08</header><h1>全民英檢中級初試<br>第八回聽力測驗</h1><p>銜接版・共 35 題，每題播放一次。<br>請翻到第 2 頁，準備好再按播放。</p><audio controls preload="metadata"></audio><button disabled>音檔載入中…</button><footer><span role="status">請稍候</span><a hidden download="GEPT_I8.mp3">下載完整 MP3</a></footer></main><script>
+const a=document.querySelector('audio'),b=document.querySelector('button'),link=document.querySelector('a'),msg=document.querySelector('span');
+async function loadAudio(){
+ let done=0;
+ try{
+ const parts=await Promise.all(Array.from({length:7},async(_,i)=>{
+ const r=await fetch('audio-'+i+'.bin');
+ if(!r.ok)throw Error();
+ const data=await r.arrayBuffer();
+ if(data.byteLength!==(i===6?1100204:2400000))throw Error();
+ msg.textContent='已載入 '+(++done)+' / 7';
+ return data;
+ }));
+ const url=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}));
+ a.src=link.href=url;link.hidden=false;msg.hidden=true;
+ b.disabled=false;b.textContent='▶　開始播放';
+ b.onclick=()=>{if(a.paused)a.play().catch(()=>location.href=url);else a.pause()};
+ a.onplay=()=>b.textContent='暫停播放';a.onpause=()=>b.textContent='▶　繼續播放';a.onended=()=>b.textContent='▶　再聽一次';
+ }catch(e){msg.textContent='請確認網路連線後再試一次';b.disabled=false;b.textContent='重新載入';b.onclick=()=>location.reload()}
+}
+loadAudio()
+</script></html>
