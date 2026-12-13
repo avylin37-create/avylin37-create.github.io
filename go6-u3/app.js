@@ -44,8 +44,9 @@ const stages=[
 ];
 const unit='GO6-U3.v1';
 const total=stages.reduce((n,s)=>n+s[4].length,0);
-const hw=location.hash.match(/^#avy=([A-Za-z0-9_-]{40,200})\.([0-9a-f]{32})$/);
-const key=hw?'avy.task.'+unit+'.'+hw[1]+'.'+hw[2]:'avy.go6.u3.202612.v1';
+const room=location.hash.match(/^#room=([0-9a-f]{32})$/);
+const hw=room?[null,'AKfycbzrUThaY5iYKt6nUOdJeQt3xopka4602kpd_msLePlyc6siK5UC_s6nn4sFSSS3BWboXA',room[1]]:location.hash.match(/^#avy=([A-Za-z0-9_-]{40,200})\.([0-9a-f]{32})$/);
+let key=hw?'avy.task.'+unit+'.'+hw[1]+'.'+hw[2]:'avy.go6.u3.202612.v1';
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
 let syncing=false,syncTimer,active=false;
 function persist(){try{localStorage.setItem(key,JSON.stringify(st))}catch{quiet=true}}
@@ -74,7 +75,7 @@ async function sendProgress(){
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),28000);
  let success=false,old=false;
  try{
- const res=await fetch('https://script.google.com/macros/s/'+hw[1]+'/exec',{method:'POST',body:JSON.stringify({...payload,token:hw[2]}),headers:{'Content-Type':'text/plain;charset=UTF-8'},referrerPolicy:'no-referrer',credentials:'omit',keepalive:true,signal:ctrl.signal});
+ const res=await fetch('https://script.google.com/macros/s/'+hw[1]+'/exec',{method:'POST',body:JSON.stringify({...payload,token:hw[2],...(room?{kind:'room',name:st.name}:{})}),headers:{'Content-Type':'text/plain;charset=UTF-8'},referrerPolicy:'no-referrer',credentials:'omit',keepalive:true,signal:ctrl.signal});
  const r=await res.json();old=r.old;
  success=res.ok&&r.ok===true&&r.run===payload.run&&r.seq===payload.seq;
  }catch{}finally{clearTimeout(timeout);syncing=false}
@@ -95,7 +96,7 @@ window.addEventListener('pagehide',sendProgress);
 window.addEventListener('hashchange',()=>location.reload());
 
 const fresh=()=>({name:'',s:0,p:0,q:0,mode:'start',right:{},miss:{},done:{}});const voicePlayer=new Audio();let st=fresh(),media,timer,serial=0,locked=false,quiet=false;
-try{st=JSON.parse(localStorage.getItem(key))||fresh()}catch{quiet=true}
+if(!room)try{st=JSON.parse(localStorage.getItem(key))||fresh()}catch{quiet=true}
 function save(){persist();scheduleSync()}
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const score=i=>stages[i][4].filter((_,j)=>st.right[i+'-'+j]&&!st.miss[i+'-'+j]).length;
@@ -106,13 +107,48 @@ function stop(){serial++;clearTimeout(timer);if(media){media.onplay=media.onpaus
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('#pause')&&media&&(!media.paused||(timer&&$('#pause').textContent==='暫停')))$('#pause').click()});
 function page(s){stop();app.innerHTML=s;window.scrollTo(0,0)}
 function head(){return '<div class="spread"><b>GO6-U3　·　第 '+(st.s+1)+' 關</b><small>已完成 '+count()+' / '+stages.length+'</small></div><div class="rail">'+stages.map((_,i)=>'<i class="'+(st.done[i]?'ok':st.s===i?'on':'')+'"></i>').join('')+'</div>'}
+function classEntry(){
+ $('#home').hidden=true;$('#syncBar').hidden=true;
+ page('<div class="hero"><img src="hero.jpg" alt="Angel 和 Andrew 老師"><div><h1 class="en">A Birthday Surprise</h1><p>GO6-U3　生日驚喜　•　約 10 分鐘</p></div></div><div class="box"><div class="tag">全班作業　•　'+stages.length+' 關 '+total+' 題</div><label for="name">你的姓名</label><input id="name" autocomplete="off" maxlength="24" required placeholder="請輸入老師認得的姓名" enterkeyhint="go"><div role="alert" id="nameError"></div>'+btn('start','開始作業並回傳　▶','main')+'<p class="tip">開始後，姓名、進度和成績會自動傳給老師。請用同一台裝置、同一個瀏覽器和相同姓名接續練習。</p></div><p class="tip">請打開聲音，跟著兩位 AI 老師一起唸。共用裝置時，請在結束後按「換人作答」。</p>');
+ const input=$('#name');input.value='';
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#start').click()};
+ click('start',()=>{
+  const n=input.value.normalize('NFKC').trim().replace(/ +/g,' ');
+  if(!/^[A-Za-z\u3400-\u9fff\u3105-\u312f\u00C0-\u02af\u3040-\u30ff\uac00-\ud7a30-9][A-Za-z\u3400-\u9fff\u3105-\u312f\u00C0-\u02af\u3040-\u30ff\uac00-\ud7a30-9 .·’'\-]{0,23}$/.test(n)||!/[A-Za-z\u3400-\u9fff\u3105-\u312f\u00C0-\u02af\u3040-\u30ff\uac00-\ud7a3]/.test(n)){
+   $('#nameError').textContent='請填寫中文或英文姓名，可加座號。';input.focus();return
+  }
+  key='avy.room.'+unit+'.'+room[1]+'.'+n.toLowerCase();
+  st=fresh();quiet=false;
+  try{st=JSON.parse(localStorage.getItem(key))||fresh()}catch{quiet=true}
+  st.name=n;$('#home').hidden=false;beginTask();
+  if(count()===stages.length)result();else resume()
+ })
+}
+function switchButton(){
+ if(!room)return;
+ app.insertAdjacentHTML('beforeend','<div class="stack">'+btn('switch','換人作答')+'</div>');
+ click('switch',()=>{
+  if(st.pending||syncing){sendProgress();alert('請等到老師收到紀錄再換人。');return}
+  if(!confirm('要換人作答嗎？這會清除你在此裝置的本課進度，老師收到的紀錄會保留。'))return;
+  try{localStorage.removeItem(key)}catch{}
+  clearTimeout(syncTimer);active=false;st=fresh();home()
+ })
+}
 function home(){
+ if(!room&&(new URLSearchParams(location.search).has('group')||location.hash.startsWith('#room='))){
+  $('#home').hidden=true;page('<div class="box"><h2>全班作業連結不完整</h2><p>請重新點開老師傳的完整連結，包含 #room= 後面的文字。</p></div>');return
+ }
+ if(room&&!active)return classEntry();
  let resumed=st.mode!=='start',complete=count()===stages.length;
  page('<div class="hero"><img src="hero.jpg" alt="Angel 和 Andrew 老師"><div><h1 class="en">A Birthday Surprise</h1><p>GO6-U3　生日驚喜　•　約 10 分鐘</p></div></div><div class="box"><div class="tag">雙師課後複習　 /　'+stages.length+' 關 '+total+' 題</div><label for="name">你的暱稱 <small>（選填）</small></label><input autocomplete="off" id="name" maxlength="16" placeholder="例如小米" value="'+esc(st.name)+'">'+btn('start',complete?'看我的成績　★':resumed?'繼續第 '+(st.s+1)+' 關　▶':'開始上課　▶','main')+'<p class="tip">'+(quiet?'目前無法儲存進度，請一次完成。':'請開啟聲音。暱稱和成績只保存在這個瀏覽器。')+'</p></div><div class="stack">'+stages.map(([a,b,t],i)=>'<button class="map '+(st.done[i]?'done':'')+'" data-i="'+i+'"><span class="num">'+(st.done[i]?'✓':'0'+(i+1))+'</span><span>'+a+'<small>'+b+'</small></span><small>'+t+' ›</small></button>').join('')+(resumed?btn('reset','清除進度，換人練習'):'')+'</div><p class="tip">兩位老師為 AI 虛擬角色。每節會自動接續，遇到遊戲請作答。實際時間依跟讀及作答速度而定。</p>');
  if(hw){
   $('#name').remove();$('label').textContent='個人作業　·　請使用自己的連結';
   $('#start').textContent=complete?'查看已完成的作業':resumed?'繼續作業並回傳':'開始作業並回傳';
   $('.box .tip').textContent='點選上方按鈕後，會把本單元的作業代號、進度和分數交給老師，並記錄回傳時間。請勿轉傳個人連結。'+(quiet?'目前無法保存本機進度，請一次完成。':'');
+  if(room){
+   $('label').textContent=st.name+' 的作業';
+   $('.box .tip').textContent='姓名、進度與成績會回傳給老師。'+(quiet?'目前無法保存本機進度，請一次完成。':'');switchButton()
+  }
   if($('#reset'))$('#reset').remove();
   app.querySelectorAll('.map').forEach(b=>{b.disabled=!active});
   if(!active)$('#syncBar').hidden=true;
@@ -180,6 +216,6 @@ function retry(i){if(hw&&st.pending){saySync('請先完成本次回傳，再開�
 function result(){
  let n=stages.reduce((a,b,i)=>a+score(i),0);
  page('<div class="box center"><div class="tag">AVY ENGLISH　•　GO6-U3</div><div class="badge jump">🏆</div><h1 class="wrap">'+esc(st.name||'小小英語達人')+'，恭喜過關！</h1><img class="art" src="p4.jpg" alt="生日禮物是新腳踏車"><h2 class="en">Surprise! A new bike!</h2><div class="stat">'+Math.round(n/total*100)+' 分</div><p>首次答對 '+n+' / '+total+' 題　•　全部完成</p></div><div class="box">'+stages.map(([a,b,c,d,q],i)=>'<div class="spread detail"><b>'+a+'</b><span>'+score(i)+' / '+q.length+'</span>'+btn('retry'+i,'再練')+'</div>').join('')+'<p>分數依每題第一次作答計算。'+(hw?'請確認頁首顯示「老師已收到成績」再離開。':'可以截圖，把學習成果分享給老師。')+'</p>'+btn('map','回課程地圖','main')+'</div>');
- stages.forEach((_,i)=>click('retry'+i,()=>retry(i)));click('map',home)
+ stages.forEach((_,i)=>click('retry'+i,()=>retry(i)));click('map',home);switchButton()
 }
 home()
