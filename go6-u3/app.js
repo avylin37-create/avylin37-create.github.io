@@ -28,19 +28,19 @@ const stages=[
  {q:'女孩真正的生日在哪個月？',opts:['July','September','December'],listen:3,hint:'聽女兒更正爸爸的回答。',why:'It’s in July. 月份前加 in。'},
  {q:'女孩哪一天收到新腳踏車？',opts:['On her birthday','The next day','The day before'],listen:5,hint:'她說 My birthday is today! ',why:'當天就是她的生日，禮物是新腳踏車。'}]],
  ['比一比挑戰','看照片・身高和年齡','3 分鐘',[
- V('height','Andrew','比身高時，先看清楚兩個人的名字。',[[0,'Nicole  /  Matt'],[1.5,'Nicole is tall, but Matt is taller.'],[4.5,'Who is taller, Nicole or Matt?'],[8,'Matt is taller than Nicole.'],[10.5,'short → shorter'],[14,'Nicole is shorter than Matt.']]),
- ...spell(15,'tall','高',5,'左 Nicole　／　右 Matt','Who is taller, Nicole or Matt?','Matt is taller than Nicole.'),
- ...spell(18,'short','矮',6,'左 Ellie　／　右 Chevady','Who is shorter, Chevady or Ellie?','Chevady is shorter than Ellie.'),
+ V('height','Andrew','看照片，找出誰比較高。',[[0,'Nicole  /  Matt'],[1.9,'Nicole is tall, but Matt is taller.'],[5,'Who is taller, Nicole or Matt?'],[8.6,'Matt is taller.']]),
+ ...spell(15,'tall','高',5,'左 Nicole　／　右 Matt','Who is taller, Nicole or Matt?','Matt is taller.'),
+ ...spell(18,'short','矮',6,'左 Ellie　／　右 Chevady','Who is shorter, Chevady or Ellie?','Chevady is shorter.'),
  V('age','Angel','比較年齡，留意 older 和 younger。',[[0,'誰的年紀比較大？'],[5,'先看清楚題目。'],[8,'older  /  younger'],[14,'tall • short • old • young'],[17,'字尾加 -er，變成比較級。']]),
- ...spell(21,'old','年長',7,'左 Grandpa　／　右 the man','Who is older, the man or Grandpa?','Grandpa is older than the man.'),
- ...spell(24,'young','年輕',8,'左 the girl　／　右 the baby','Who is younger, the girl or the baby?','The baby is younger than the girl.')],
- [['taller','Nicole','Matt',5,1,'高'],['shorter','Ellie','Chevady',6,1,'矮'],['older','Grandpa','the man',7,0,'年長'],['younger','the girl','the baby',8,1,'年輕']].map(([w,l,r,pic,i,c])=>({pic,people:'左 '+l+'　／　右 '+r,q:'Who is '+w+'?',opts:i?[r,l]:[l,r],hint:'找出比較'+c+'的那個人。',why:(i?r:l).replace(/^the /,'The ')+' is '+w+' than '+(i?l:r)+'.'}))],
+ ...spell(21,'old','年長',7,'左 Grandpa　／　右 the man','Who is older, the man or Grandpa?','Grandpa is older.'),
+ ...spell(24,'young','年輕',8,'左 the girl　／　右 the baby','Who is younger, the girl or the baby?','The baby is younger.')],
+ [['taller','Nicole','Matt',5,1,'高'],['shorter','Ellie','Chevady',6,1,'矮'],['older','Grandpa','the man',7,0,'年長'],['younger','the girl','the baby',8,1,'年輕']].map(([w,l,r,pic,i,c])=>({pic,people:'左 '+l+'　／　右 '+r,q:'Who is '+w+'?',opts:i?[r,l]:[l,r],hint:'找出比較'+c+'的那個人。',why:(i?r:l).replace(/^the /,'The ')+' is '+w+'.'}))],
  ['句子拼圖','點選字卡・排出完整句子','約 1.5 分鐘',[
- V('build','Andrew','比較級後面加 than，再接另一個人。',[[0,'old → older'],[1.9,'young → younger'],[3.5,'Who is older, the man or Grandpa?'],[6.8,'Grandpa is older.'],[9,'The baby is younger than the girl.'],[12.5,'跟著唸一次！'],[13.7,'The baby is younger than the girl.']]),
- {id:27,en:'Matt is taller than Nicole.',zh:'主角 ＋ is ＋ 比較級 ＋ than ＋ 比較對象',wait:6,pic:5,people:'左 Nicole　／　右 Matt'}],
- [['Matt 比 Nicole 高。','Matt|is|taller|than|Nicole.'],['Chevady 比 Ellie 矮。','Chevady|is|shorter|than|Ellie.'],['爺爺比這名男子年長。','Grandpa|is|older|than|the man.'],['寶寶比女孩年輕。','The baby|is|younger|than|the girl.']].map(([q,s])=>({q,parts:s.split('|'),hint:'先放主角，再放 is。比較級後面接 than。',why:s.split('|').join(' ')}))],
+ V('build','Andrew','聽問句，用短句回答。',[[0,'old → older'],[1.9,'young → younger'],[4,'Who is older, the man or Grandpa?'],[7.3,'Grandpa is older.'],[9,'換你跟著說！'],[9.9,'Grandpa is older.']]),
+ {id:27,en:'Matt is taller.',zh:'先說誰，再加上 is 和比較級。',wait:6,pic:5,people:'左 Nicole　／　右 Matt'}],
+ [['Matt 比較高。','Matt|is|taller.'],['Chevady 比較矮。','Chevady|is|shorter.'],['爺爺比較年長。','Grandpa|is|older.'],['寶寶比較年輕。','The baby|is|younger.']].map(([q,s])=>({q,parts:s.split('|'),hint:'先放主角，接著放 is，最後放比較級。',why:s.split('|').join(' ')}))],
  ['生日禮物箱','綜合挑戰・領取徽章','約 1.5 分鐘',[V('final','Angel','最後六題，換你當小老師。',[[0,'最後一關，換你當小老師！'],[4,'先看清楚比較的對象。'],[10,'月份  /  比較級'],[19,'完成挑戰，打開生日禮物！']])],
- [['My birthday is ___ July.','in','on','at','月份前面用 in。'],['十月的正確拼法是？','October','Octobar','october','第一個字母大寫，最後是 ber。'],['November 的下一個月是？','December','October','August','十一月接著是十二月。'],['Matt is ___ than Nicole.','taller','tall','tallest','兩人比較，tall 後加 er。'],['The baby is younger ___ the girl.','than','then','that','接比較對象要用 than。'],['Grandpa is older than the man. 換個方向說，The man is ___ than Grandpa.','younger','older','taller','比較的順序顛倒，年長就要換成年輕。']].map(([q,a,b,c,hint])=>({q,opts:[a,b,c],hint,why:a+'　•　'+hint}))]
+ [['My birthday is ___ July.','in','on','at','月份前面用 in。'],['十月的正確拼法是？','October','Octobar','october','第一個字母大寫，最後是 ber。'],['November 的下一個月是？','December','October','August','十一月接著是十二月。'],['Matt 比較高。 Matt is ___.','taller','shorter','older','比較高要用 tall 加上 er。'],['寶寶比較年輕。 The baby is ___.','younger','older','shorter','年輕是 young，比較年輕要加 er。'],['Who is older?（爺爺比較年長。）','Grandpa is older.','Grandpa is taller.','Grandpa is younger.','問的是誰比較年長，找出 older。']].map(([q,a,b,c,hint])=>({q,opts:[a,b,c],hint,why:a+'　•　'+hint}))]
 ];
 const fresh=()=>({name:'',s:0,p:0,q:0,mode:'start',right:{},miss:{},done:{}});const voicePlayer=new Audio();let st=fresh(),media,timer,serial=0,locked=false,quiet=false;
 try{st=JSON.parse(localStorage.getItem(key))||fresh()}catch{quiet=true}
@@ -68,9 +68,9 @@ function resume(){if(st.mode==='quiz')quiz();else if(st.mode==='win')win();else 
 function pic(x){return x.pic?'<img class="art" src="p'+x.pic+'.jpg" alt="'+esc(x.people)+'"><small>'+x.people+'</small>':''}
 function lesson(){
  st.mode='lesson';save();const list=stages[st.s][3],c=list[st.p],last=st.p===list.length-1;
- page(head()+'<div class="spread"><h2>'+stages[st.s][0]+'</h2><small>'+(st.p+1)+' / '+list.length+'</small></div><div class="box center">'+(c.file?'<div class="tag">'+c.teacher+'　·　雙師教室</div><div class="frame"><video playsinline webkit-playsinline controls preload="auto" src="'+c.file+'.mp4"></video></div><h2 class="en" id="cap">'+c.caption+'</h2>':'<div class="tag">聽一聽　·　跟著說</div>'+pic(c)+(c.month?'<div class="month"><b>'+c.month+' 月</b><strong class="en">'+c.en+'</strong></div>':'<h2 class="en big">'+c.en+'</h2>')+'<div class="note">'+c.zh+'</div>')+'<p id="status" role="status"></p><div class="row">'+btn('again','↻ 重播')+btn('pause','暫停')+'</div></div><div class="row">'+btn('prev','上一步')+btn('next',last?'進入遊戲　▶':'下一步　›','go')+'</div><p class="tip">影片結束後自動繼續。若手機沒有播放聲音，請點「播放」。</p>');
+ page(head()+'<div class="spread"><h2>'+stages[st.s][0]+'</h2><small>'+(st.p+1)+' / '+list.length+'</small></div><div class="box center">'+(c.file?'<div class="tag">'+c.teacher+'　·　雙師教室</div><div class="frame"><video playsinline webkit-playsinline controls preload="auto" src="'+c.file+'.mp4?v=1213b"></video></div><h2 class="en" id="cap">'+c.caption+'</h2>':'<div class="tag">聽一聽　·　跟著說</div>'+pic(c)+(c.month?'<div class="month"><b>'+c.month+' 月</b><strong class="en">'+c.en+'</strong></div>':'<h2 class="en big">'+c.en+'</h2>')+'<div class="note">'+c.zh+'</div>')+'<p id="status" role="status"></p><div class="row">'+btn('again','↻ 重播')+btn('pause','暫停')+'</div></div><div class="row">'+btn('prev','上一步')+btn('next',last?'進入遊戲　▶':'下一步　›','go')+'</div><p class="tip">影片結束後自動繼續。若手機沒有播放聲音，請點「播放」。</p>');
  const id=serial, status=$('#status'),pause=$('#pause');let left=0,reps=0,paused=false;
- media=c.file?$('video'):voicePlayer;if(!c.file)media.src='a'+c.id+'.mp3';
+ media=c.file?$('video'):voicePlayer;if(!c.file)media.src='a'+c.id+'.mp3?v=1213b';
  function forward(){if(id!==serial)return;if(last){st.q=0;quiz()}else{st.p++;lesson()}}
  function play(){if(id!==serial)return;paused=false;pause.textContent='暫停';status.textContent=c.file?'雙師示範中':'仔細聽發音';media.play().catch(()=>{if(id===serial){pause.textContent='播放';status.textContent='點「播放」繼續，或點下一步。'}})}
  function tick(){if(id!==serial||paused)return;if(left<=0){if(c.twice&&reps===1){media.currentTime=0;play()}else forward();return}status.textContent=(c.twice&&reps===1?'再聽一遍':'換你跟讀')+'　'+left+' 秒';timer=setTimeout(()=>{left--;tick()},1000)}
@@ -99,7 +99,7 @@ function quiz(){
  st.right[k]=true;save();locked=true;if($('.trail'))$('.trail').outerHTML=trail(i,j);$('.owl').classList.remove('jump');void $('.owl').offsetWidth;$('.owl').classList.add('jump');app.querySelectorAll('.opts button,.words button,#clear,#check').forEach(b=>b.disabled=true);
  $('#after').innerHTML=btn('forward',j+1===qs.length?'完成這一關　★':'下一題　›','main');click('forward',()=>{if(j+1<qs.length){st.q++;quiz()}else win()});$('#forward').scrollIntoView({block:'nearest'})
  }
- if(q.listen!=null){click('hear',()=>{stop();media=voicePlayer;media.src='a'+q.listen+'.mp3';let sid=serial;media.play().catch(()=>{if(sid===serial)$('#hear').textContent='▶　再按一次播放'})});$('#hear').click()}
+ if(q.listen!=null){click('hear',()=>{stop();media=voicePlayer;media.src='a'+q.listen+'.mp3?v=1213b';let sid=serial;media.play().catch(()=>{if(sid===serial)$('#hear').textContent='▶　再按一次播放'})});$('#hear').click()}
  if(q.parts){
  function draw(){
  $('#slots').innerHTML=placed.map(n=>btn('s'+n,order[n],'en')).join('')||'<small>把第一張字卡放在這裡</small>';
