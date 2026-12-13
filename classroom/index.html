@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#133e3b">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Avy English｜課後複習教室</title>
+<meta name="description" content="選擇今天的單元，跟著雙師聽英文、玩遊戲。完成後，進度和成績會自動回傳給老師。">
+<meta property="og:title" content="Avy English｜課後複習教室">
+<meta property="og:description" content="收藏這個入口，每次複習都從這裡開始。">
+<meta property="og:image" content="https://avyenglish.com/go6-u3/hero.jpg">
+<link rel="canonical" href="https://avyenglish.com/classroom/">
+<link rel="stylesheet" href="/go6-u3/fonts.css">
+<link rel="icon" href="/go6-u3/avy.webp">
+<style>
+*{box-sizing:border-box}
+:root{--pine:#133e3b;--teal:#0d7263;--gold:#ffcc59;--muted:#486663;--border:#dedfcf}
+body{margin:0;font:16px/1.55 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--pine);background:radial-gradient(#e9d8ac76 1px, transparent 1.5px) 0 0/21px 21px,#fff8e9}
+h1,h2,p{margin:0}a,button{touch-action:manipulation;color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid #ef893e;outline-offset:4px}
+header{background:var(--pine);padding-top:env(safe-area-inset-top)}
+nav,main{width:min(92%,940px);margin:auto}
+nav,.tools,button,.go,.facts,.facts span,.label,summary{display:flex;align-items:center}
+nav{justify-content:space-between;padding:12px 0}
+.logo{display:block;width:119px;height:66px;object-fit:contain;background:white;border-radius:12px}
+.tools{gap:10px}
+button{background:transparent;color:#fff0c1;line-height:1.3;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;gap:7px;min-height:44px;padding:8px 13px;border:1px solid #ffffff55;border-radius:14px;justify-content:center}
+button:hover{background:#ffffff15}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+main{padding:clamp(24px,5vw,48px) 0 calc(36px + env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.25;font-weight:900;letter-spacing:.035em}
+h1 span{position:relative;white-space:nowrap}
+h1 span:after{content:"";position:absolute;left:0;right:0;bottom:-2px;z-index:-1;background:#ffcd61;height:.32em;border-radius:70% 35%;transform:rotate(-2deg)}
+.intro{color:var(--muted);margin:10px 0 23px}
+#units{display:grid;gap:26px}
+.course{display:grid;grid-template-columns:1.1fr 1fr;background:#fffefa;text-decoration:none;border:1px solid #e1ddca;box-shadow:0 6px 0 #e7dfca;overflow:hidden;border-radius:26px}
+.photo{position:relative;min-height:100%;background:#e0efe6;overflow:hidden}
+.photo img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:50% 45%}
+.info{padding:clamp(22px,3.3vw,34px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.label{color:#116355;gap:12px;font-size:14px;font-weight:750}
+.code{font-family:U3,"Comic Sans MS",sans-serif;border-radius:9px;background:#dff1e9;padding:4px 10px;letter-spacing:.035em;font-size:16px}
+h2{font-family:U3,"Comic Sans MS",sans-serif;font-size:clamp(24px,3vw,31px);line-height:1.25;margin:14px 0 9px}
+.topic{font-weight:600;color:var(--muted);font-size:16px}
+.facts{gap:18px;margin:20px 0;font-weight:650;font-size:15px}
+.facts span{gap:6px}.facts svg{color:var(--teal);width:18px}
+.go{width:100%;border-radius:15px;padding:13px 16px;background:var(--gold);box-shadow:0 4px 0 #d9982d;font-weight:850;gap:12px;justify-content:center;font-size:18px}
+.course:hover .go{background:#ffda7e}.course:active .go{box-shadow:none;transform:translateY(3px)}
+details{margin-top:28px;border-bottom:1px solid var(--border);padding-bottom:8px}
+summary{list-style:none;cursor:pointer;min-height:48px;font-weight:750;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary svg{color:var(--teal)}summary svg:last-child{margin-left:auto;transition:transform .2s}
+details[open] summary svg:last-child{transform:rotate(180deg)}
+details p{color:var(--muted);margin:8px 0;font-size:15px}
+footer{font-size:14px;color:var(--muted);margin-top:17px}
+dialog{width:min(92vw,520px);border:0;padding:25px;border-radius:22px;color:var(--pine);text-align:center}
+dialog::backdrop{background:#062c2aab}dialog strong{font-size:22px}
+dialog img{display:block;width:min(100%,55vh);margin:auto}
+dialog button{background:var(--pine);width:100%;margin-top:18px;color:white}
+dialog button:hover{background:var(--teal)}
+dialog input{width:100%;padding:12px;font:inherit;margin-top:12px}
+#msg:not(:empty){position:fixed;bottom:8vh;left:50%;transform:translateX(-50%);background:var(--pine);color:white;padding:12px 20px;border-radius:14px;text-align:center;width:max-content;max-width:92%;box-shadow:0 4px 18px #0a312636}
+@media(max-width:760px){
+ nav,main{max-width:520px}.course{grid-template-columns:1fr;border-radius:21px}.photo{aspect-ratio:16/9}.info{padding:18px 20px 23px}
+ h2{font-size:clamp(23px,6.8vw,29px);margin:12px 0 6px}.intro{font-size:15px;margin:8px 0 17px}.facts{margin:15px 0 17px}
+ nav{padding:9px 0}.logo{width:102px;height:57px}.tools{gap:6px}button{font-size:14px;padding:8px 10px;gap:5px}
+ details{margin-top:20px}.topic{font-size:15px}
+}
+@media(max-width:370px){.logo{width:86px;height:50px}button{padding:7px}button svg{width:16px}.info{padding:16px 15px 20px}.facts{gap:12px;font-size:14px}.intro{font-size:14px}}
+</style>
+</head>
+<body>
+<header><nav aria-label="分享學習入口">
+<img class="logo" src="/go6-u3/avy.webp" alt="Avy English Teaching System">
+<div class="tools">
+<button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>複製連結</button>
+<button id="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h4v4m-6 0h1m5-8v1"/></svg>QR Code</button>
+</div>
+</nav></header>
+<main>
+<h1>課後<span>複習教室</span></h1>
+<p class="intro">選好單元，輸入姓名，就能跟著老師闖關囉！</p>
+<section id="units" aria-label="已上架單元">
+<!-- Add one link per published lesson here, newest first. Keep the portal URL unchanged. -->
+<a class="course" href="/go6-u3/?group=1#room=9ac0b8a2448a4e89a4385bc3ba791aa7" rel="nofollow">
+<div class="photo"><img src="/go6-u3/hero.jpg" alt="Angel 和 Andrew 老師" width="960" height="540"></div>
+<div class="info">
+<div class="label"><span class="code">GO6-U3</span>生日驚喜</div>
+<h2 lang="en">A Birthday Surprise</h2>
+<p class="topic">月份聽力、生日對話、比較級</p>
+<div class="facts">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>約 10 分鐘</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3c5-4 9 4 15 0v11c-6 4-10-4-15 0"/></svg>5 關</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4H9zM7 5H4v16h16V5h-3M8 12l2 2 5-5M8 17h8"/></svg>24 題</span>
+</div>
+<span class="go">進入教室 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+</div>
+</a>
+</section>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>怎麼收藏入口、接著上次練習？<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+<p>把這一頁加入書籤。以後有新單元，打開同一個書籤就能看見。</p>
+<p>想接續上次的進度，請用原本的裝置和瀏覽器，選擇相同單元並輸入相同姓名。同名的同學可以在姓名前加座號。</p>
+</details>
+<footer>開始作業後，姓名、進度和成績會自動回傳給老師。看到「老師已收到成績」就可以關閉頁面。</footer>
+</main>
+<dialog id="qr"><strong>掃碼進入複習教室</strong><img src="qr.svg" alt="Avy English 固定學習入口 QR Code"><div>avyenglish.com/classroom/</div><form method="dialog"><button>關閉</button></form></dialog>
+<dialog id="manual"><strong>長按下方網址即可複製</strong><input aria-label="固定學習入口" value="https://avyenglish.com/classroom/" readonly><form method="dialog"><button>關閉</button></form></dialog>
+<div id="msg" role="status"></div>
+<script>
+const byId=id=>document.getElementById(id);
+byId('scan').onclick=()=>byId('qr').showModal();
+let timeout;
+byId('copy').onclick=async()=>{
+ const field=byId('manual').querySelector('input');
+ try{
+  await navigator.clipboard.writeText(field.value);
+  byId('msg').textContent='已複製學習入口連結';
+  clearTimeout(timeout);timeout=setTimeout(()=>byId('msg').textContent='',2300);
+ }catch{byId('manual').showModal();field.select()}
+};
+</script>
+</body></html>

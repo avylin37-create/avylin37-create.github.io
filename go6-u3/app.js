@@ -109,6 +109,7 @@ function page(s){stop();app.innerHTML=s;window.scrollTo(0,0)}
 function head(){return '<div class="spread"><b>GO6-U3　·　第 '+(st.s+1)+' 關</b><small>已完成 '+count()+' / '+stages.length+'</small></div><div class="rail">'+stages.map((_,i)=>'<i class="'+(st.done[i]?'ok':st.s===i?'on':'')+'"></i>').join('')+'</div>'}
 function classEntry(){
  $('#home').hidden=true;$('#syncBar').hidden=true;
+ if(!$('#backToUnits'))$('header').insertAdjacentHTML('beforeend','<a id="backToUnits" href="/classroom/">‹ 選擇單元</a>');
  page('<div class="hero"><img src="hero.jpg" alt="Angel 和 Andrew 老師"><div><h1 class="en">A Birthday Surprise</h1><p>GO6-U3　生日驚喜　•　約 10 分鐘</p></div></div><div class="box"><div class="tag">全班作業　•　'+stages.length+' 關 '+total+' 題</div><label for="name">你的姓名</label><input id="name" autocomplete="off" maxlength="24" required placeholder="請輸入老師認得的姓名" enterkeyhint="go"><div role="alert" id="nameError"></div>'+btn('start','開始作業並回傳　▶','main')+'<p class="tip">開始後，姓名、進度和成績會自動傳給老師。請用同一台裝置、同一個瀏覽器和相同姓名接續練習。</p></div><p class="tip">請打開聲音，跟著兩位 AI 老師一起唸。共用裝置時，請在結束後按「換人作答」。</p>');
  const input=$('#name');input.value='';
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#start').click()};
@@ -120,13 +121,17 @@ function classEntry(){
   key='avy.room.'+unit+'.'+room[1]+'.'+n.toLowerCase();
   st=fresh();quiet=false;
   try{st=JSON.parse(localStorage.getItem(key))||fresh()}catch{quiet=true}
-  st.name=n;$('#home').hidden=false;beginTask();
+  st.name=n;$('#backToUnits').remove();$('#home').hidden=false;beginTask();
   if(count()===stages.length)result();else resume()
  })
 }
 function switchButton(){
  if(!room)return;
- app.insertAdjacentHTML('beforeend','<div class="stack">'+btn('switch','換人作答')+'</div>');
+ app.insertAdjacentHTML('beforeend','<div class="stack">'+btn('switch','換人作答')+btn('units','回學習入口')+'</div>');
+ click('units',()=>{
+  if(st.pending||syncing){sendProgress();alert('請等到老師收到紀錄再回學習入口。');return}
+  location.replace('/classroom/')
+ });
  click('switch',()=>{
   if(st.pending||syncing){sendProgress();alert('請等到老師收到紀錄再換人。');return}
   if(!confirm('要換人作答嗎？這會清除你在此裝置的本課進度，老師收到的紀錄會保留。'))return;
