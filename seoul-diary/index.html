@@ -708,7 +708,7 @@ let S={r:{},wins:0,begin:stamp(),cards:[],days:{},mix:[]},tab=0,filter=-1,okStor
 function stamp(){return Math.floor((Date.now()+28800000)/86400000)}
 try{Object.assign(S,JSON.parse(localStorage.getItem(key))||{})}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{okStore=false}}
-const rec=i=>S.r[i]||(S.r[i]={step:0,attempt:{},help:{},correct:{}}),done=i=>!!rec(i).finished,nDone=()=>L.filter((_,i)=>done(i)).length,due=i=>done(i)&&rec(i).due<=stamp(),now=()=>core.concat(extra).filter(due),track=()=>Math.min(13,Math.max(0,schedule.findIndex(a=>a.some(i=>!done(i)))<0?13:schedule.findIndex(a=>a.some(i=>!done(i)))));
+const rec=i=>S.r[i]||(S.r[i]={step:0,attempt:{},help:{},correct:{}}),done=i=>!!rec(i).finished,nDone=()=>L.filter((_,i)=>done(i)).length,due=i=>done(i)&&rec(i).due>0&&rec(i).due<=stamp(),now=()=>core.concat(extra).filter(due),track=()=>Math.min(13,Math.max(0,schedule.findIndex(a=>a.some(i=>!done(i)))<0?13:schedule.findIndex(a=>a.some(i=>!done(i)))));
 function show(t,h,w=false){$('#tag').textContent=t;D.classList.toggle('wide',w);I.innerHTML=h;if(!D.open)D.showModal();D.scrollTop=0}
 function shut(){D.close();I.innerHTML='';render()}
 D.oncancel=e=>{e.preventDefault();shut()};
