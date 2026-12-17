@@ -1,7 +1,7 @@
 Avy English • Coral Bay
 Original activity code, 3D scenes, diagrams and practice questions for Avy English.
-English narration generated with Kokoro-82M v1.0 (Apache 2.0), af_heart and am_michael.
-https://huggingface.co/hexgrad/Kokoro-82M
+English narration: Runway Eleven v4 • Katie and Andrew – Friendly and Energetic • speed 0.85.
+See licenses.txt for third-party components used by 3D construction and local MP4 export.
 
 connect.js includes QR Code Generator for JavaScript (c) 2009 Kazuhiko Arase, MIT
 and PeerJS 1.5.5, MIT. The following terms apply to both.
