@@ -1,0 +1,84 @@
+body:has(.work .reader[data-id])>header{display:none}
+body main:has(.work .reader[data-id]){padding:5px 9px 7px;max-width:none}
+body main:has(.work .reader[data-id]) :is(.top,.bar){height:42px;gap:7px;margin:0 0 4px;display:flex;align-items:center;flex-wrap:nowrap}
+main:has(.work .reader[data-id]) .top select{display:none}
+body main:has(.work .reader[data-id]) .top button,body main:has(.work .reader[data-id]) .bar button{font-size:14px;padding:4px 11px;min-height:36px}
+body main:has(.work .reader[data-id]) .top:before{content:"老師試做  ·  不計分";color:#125d59;font-weight:700;font-size:14px;order:1;margin:auto}
+body main:has(.work .reader[data-id]) .top .main{order:2}
+body main .work:has(.reader[data-id]){grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;height:calc(100dvh - 60px);align-items:stretch}
+body main .work:has(.reader[data-id])>:is(.quiz,.reader){min-height:0;max-height:none;height:100%;padding:clamp(10px,1.25vw,24px);border-radius:14px;overflow:auto;scrollbar-gutter:auto;font-size:clamp(18px,1.63vw,25px)}
+body main .work .reader[data-id]{display:flex;flex-direction:column;overflow:hidden}
+body main .reader[data-id]>.controls{flex:none;min-height:36px;gap:6px;margin:0 0 6px;display:flex;flex-wrap:nowrap}
+body main .reader[data-id]>.controls button{min-height:34px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.pageWay{font:700 14px/1.1 system-ui;margin-left:auto;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.pageWay[hidden]{display:none}
+body main .reader[data-id]>.controls .pageWay button{background:#09645c;color:white;min-width:40px;font-size:21px;line-height:1.1}
+body main .reader[data-id] .marks{min-height:0;width:100%;flex:1;columns:1;column-gap:28px;column-fill:auto;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+body main .reader[data-id] .marks::-webkit-scrollbar{display:none}
+body main .reader[data-id] .marks p{margin:0 0 .68em;line-height:1.46;orphans:2;widows:2}
+body main .reader[data-id] .marks .letter{margin:5px 0;padding:4px 0;break-after:avoid}
+body main .reader[data-id] .marks h2{font-size:1.18em;margin:0 0 6px;line-height:1.3}
+body main .reader[data-id] .graphic{break-inside:avoid;overflow:visible}
+body main .reader[data-id] .graphic svg{display:block;width:100%;max-height:min(36dvh,380px);margin:auto}
+body main .reader[data-id="22"] .graphic svg{max-height:calc(100dvh - 230px)}
+body main .reader[data-id] .byline{margin:3px 0 6px;font-size:12px}
+body main .reader[data-id="41"] .marks{columns:auto;overflow:auto}
+body main .reader[data-id="41"] .marks p{margin:6px 0 0;line-height:1.27}
+body main .reader[data-id="41"] .byline{display:none}
+body main .reader[data-id="41"] .shell-map{gap:4px}
+body main .reader[data-id="41"] .shell-key{padding:4px 8px;line-height:1.2}
+body main .work:has(.reader[data-id]) .quiz{display:flex;flex-direction:column;gap:10px}
+body main .work:has(.reader[data-id]) .quiz>*{flex:none;margin:0}
+body main .work:has(.reader[data-id]) .quiz h3{font-size:1.07em;line-height:1.34}
+body main .work:has(.reader[data-id]) .quiz .option{font-size:1em;line-height:1.28;margin:0;padding:10px;gap:10px;min-height:48px}
+body main .work:has(.reader[data-id]) .quiz .option b{min-width:29px;height:29px}
+body main .work:has(.reader[data-id]) #answers{display:grid;gap:8px}
+body main .work:has(.reader[data-id]) .quiz .nav{margin-top:auto}
+body main .work:has(.reader[data-id]) .quiz .nav button{min-height:40px;padding:6px 10px}
+body main .work:has(.reader[data-id]) .quiz.dense{gap:6px}
+body main .work:has(.reader[data-id]) .quiz.dense .option{padding:5px 7px;line-height:1.2;min-height:42px}
+body main .work:has(.reader[data-id]) .quiz.dense #answers{gap:5px}
+body main .work:has(.reader[data-id]) .quiz.dense .eyebrow{font-size:13px}
+@media(max-width:699px),(orientation:portrait) and (max-width:930px){
+ body main .work:has(.reader[data-id]){display:flex;height:auto;flex-direction:column}
+ body main .work:has(.reader[data-id])>.quiz{height:auto;min-height:0;gap:9px}
+ body main .work .reader[data-id]{height:clamp(330px,51dvh,670px);flex:none}
+ body main .work .reader[data-id="41"]{height:auto}
+ body main .reader[data-id="41"] .marks{flex:auto}
+ body main .reader[data-id="41"] .graphic svg{max-height:42dvh}
+ body main .work .reader[data-id]>.controls{gap:4px}
+ body main .work .reader[data-id]>.controls button{font-size:13px;padding:3px 6px}
+ body main .reader[data-id]>.controls .pageWay button{min-width:31px}
+ body main:has(.work .reader[data-id]){padding:4px}
+ body main:has(.work .reader[data-id]) .bar{gap:4px;flex-wrap:wrap;height:auto}
+ body main:has(.work .reader[data-id]) .bar .chip{display:none}
+ body main:has(.work .reader[data-id]) .bar button{padding:4px 8px;font-size:13px}
+ body main:has(.work .reader[data-id]) .top:before{font-size:12px}
+}
+@media(max-height:550px) and (orientation:landscape) and (min-width:700px){
+ body main .reader[data-id="41"] .marks{overflow-y:auto}
+ body main .reader[data-id="41"] .shell-map{grid-template-columns:1.7fr 1fr}
+ body main .reader[data-id="41"] .shell-key{font-size:15px}
+ body main .work:has(.reader[data-id])>.quiz{font-size:16px}
+}
+body main .reader[data-id="56"] .letter ~ .letter{break-before:column}
+body main .reader[data-id="56"] .graphic svg{max-height:clamp(115px,calc(100dvh - 562px),265px)}
+@media(max-height:680px){body main .reader[data-id="56"] .graphic svg{max-height:112px}}
+@media(max-width:450px){
+ body main .reader[data-id]>.controls button{font-size:12px;padding:3px 5px}
+ body main .reader[data-id]>.controls .pageWay{gap:2px;font-size:12px}
+ body main .reader[data-id]>.controls .pageWay button{font-size:18px;min-width:28px}
+}
+@media(max-width:699px),(orientation:portrait) and (max-width:930px){
+ body main .work:has(.reader[data-id])>.reader[data-id]:not([data-id="41"]){height:clamp(345px,52dvh,680px)}
+ body main .work:has(.reader[data-id])>.reader[data-id="41"]{height:auto}
+ body main:has(.work .reader[data-id]) :is(.bar,.top){position:sticky;top:0;z-index:5;background:#e7f5f2;padding:3px 0}
+}
+@media(max-height:550px) and (orientation:landscape) and (min-width:700px){
+ body main .work:has(.reader[data-id="41"]){height:auto;align-items:start}
+ body main .work:has(.reader[data-id="41"])>.reader{height:auto}
+ body main .reader[data-id="41"] .marks{flex:auto}
+ body main .work:has(.reader[data-id="41"])>.quiz{height:auto;position:sticky;top:0}
+ body main .reader[data-id="41"] .marks p{font-size:16px}
+ body main .work:has(.reader[data-id]) .quiz.dense .option{padding:4px 5px;gap:5px}
+}
