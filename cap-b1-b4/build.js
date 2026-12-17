@@ -429,12 +429,13 @@ function built(){
 }
 function drill(){
  let i=state.queue[0],q=Q[i],checked=state.checked!=null
- view('<div class="bar"><b>潮汐回顧　/　第 '+(i+1)+' 題</b><span class="chip">隔兩回再試 · 不改初答</span></div><div class="work '+(q.p?'':'single')+'">'+(q.p?'<section class="card reader"><button class="sub" onclick="zoom()">放大圖表</button>'+paper(q.p,i+1)+'</section>':'')+'<section class="card quiz"><div class="eyebrow">'+questionRef(i)+'</div><h3>'+questionText(i)+'</h3>'+q.o.map((s,j)=>'<button class="option '+(checked?(j===q.k?'good':j===state.checked?'wrong':''):'')+'" '+(checked?'disabled':'onclick="retry('+j+')"')+'><b>'+A[j]+'</b>'+s+'</button>').join('')+(checked?explain(i)+'<button class="main wide" onclick="advanceRetry()">繼續航行</button>':'')+'</section></div>')
+ const show=checked&&!examActive()
+ view('<div class="bar"><b>潮汐回顧　/　第 '+(i+1)+' 題</b><span class="chip">隔兩回再試 · 不改初答</span></div><div class="work '+(q.p?'':'single')+'">'+(q.p?'<section class="card reader"><button class="sub" onclick="zoom()">放大圖表</button>'+paper(q.p,i+1)+'</section>':'')+'<section class="card quiz"><div class="eyebrow">'+questionRef(i)+'</div><h3>'+questionText(i)+'</h3>'+q.o.map((s,j)=>'<button class="option '+(show?(j===q.k?'good':j===state.checked?'wrong':''):'')+'" '+(checked?'disabled':'onclick="retry('+j+')"')+'><b>'+A[j]+'</b>'+s+'</button>').join('')+(checked?(show?explain(i):'<p class="sub" role="status">重答已記錄 · 不改初答，考後開放詳解。</p>')+'<button class="main wide" onclick="advanceRetry()">繼續航行</button>':'')+'</section></div>')
  if(q.p)locateSource(i+1)
 }
 function recordRetry(i,j){readyState();let d=state.recall[i]??={count:0,ok:0};d.count++;d.last=j===Q[i].k;if(d.last){d.ok++;delete state.due[i]}else state.due[i]=state.mini+1;save()}
-function retry(j){state.checked=j;recordRetry(state.queue[0],j);drill()}
-function advanceRetry(){state.checked=null;state.queue.shift();if(state.queue.length){save();drill()}else afterBuild()}
+function retry(j){if(state.mode!=='recall'||state.checked!=null)return;state.checked=j;recordRetry(state.queue[0],j);drill()}
+function advanceRetry(){if(state.mode!=='recall'||state.checked==null)return;state.checked=null;state.queue.shift();if(state.queue.length){save();drill()}else afterBuild()}
 function afterBuild(){state.mode='quiz';if(nextBuild(state.to))return;let end=cuts[state.level+1]-1
  if(state.to===end&&ids().every(answered)){submitLevel();return}
  state.i=Math.min(end,state.to+1);save();draw()

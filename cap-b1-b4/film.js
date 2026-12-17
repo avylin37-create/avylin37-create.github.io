@@ -32,6 +32,7 @@ function sourcePages(ctx,idx){
 }
 let filmList=[],filmSeat=0,filmUrl,encoderReady,filmJob=0
 function chooseFilm(n){
+ if(examActive())return
  filmSeat=n||seat||0
  let d=n?students[n]:null
  let missed=d?[...d.miss]:range(0,100).filter(i=>answered(i)&&!correct(i))
@@ -172,6 +173,7 @@ function h264Samples(b){
  return {avcc,frames}
 }
 async function makeFilm(k){
+ if(examActive())return
  let list=filmList.slice(k*10,k*10+10),job=++filmJob
  if(filmUrl)URL.revokeObjectURL(filmUrl)
  popup('<h2>正在製作個人複習影片</h2><div id="filmProgress">準備影音元件…</div><p>請保持頁面開啟。資料留在這台裝置。</p>')
