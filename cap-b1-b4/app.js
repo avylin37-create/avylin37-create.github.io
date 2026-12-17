@@ -27,7 +27,7 @@ function host(r,p=1){
  const record=get('list.'+r)||{}
  students=Object.fromEntries(Object.entries(record).filter(([id,d])=>periods[p].includes(+id)&&d?.seat===+id&&(d.book??1)===currentBook))
  history.replaceState(null,'','#teacher&slot='+p)
- let qr=qrcode(0,'M');qr.addData(location.origin+location.pathname+'?v=reef115#join='+r+'&slot='+p+'&book='+currentBook);qr.make()
+ let qr=qrcode(0,'M');qr.addData(location.origin+location.pathname+'?v=cue115#join='+r+'&slot='+p+'&book='+currentBook);qr.make()
  view(`<div class="teacher"><div class="card center"><div class="eyebrow">老師　/　${r[0]=='P'?'備用 · 直連':'連線教室'}</div><h2>${periodTitle[p]}</h2><b>${bookName()}</b>${currentBook===2?'<a class="paperlink" href="guide115.html" target="_blank" rel="noopener">模擬 1～64 · 加強 65～100 · 對照表 ↗</a>':""}<button class="changeClass" onclick="switchClass(${3-p})">切換到${periodTitle[3-p]} ⇄</button><p class="scanLabel">請學生掃碼加入</p><div class="qr">${qr.createSvgTag({scalable:true,margin:12})}</div><div class="roomLabel">房間碼</div><div class="roomCode">${room}</div><p class="sub">${p===2?"本班只有 5 號海獺。選好對手後即可開始。":"每人選自己的固定座位，動物是座位代號。"}</p><button onclick="hostMenuNew()">更換教室</button><button class="wide" onclick="hostHelp()">連線說明</button></div>
  <div class="card"><div class="row"><h2 id="count">等候平板</h2><button onclick="showGraph=!showGraph;roster()">顯示／隱藏成績</button></div><div id="seats"></div><div id="ctrl" class="controls"></div>
  <div class="sep"></div><h3>全班聽力廣播</h3><p class="sub">僅老師裝置播音。開賽前先確認學生已選好對手。每題兩遍，間隔 3 秒，第二遍後留 5 秒。平板會自動翻題。</p>${playerUI()}<button class="wide" onclick="report()">課後成績與錯題統計</button></div></div>`)
@@ -43,7 +43,7 @@ function holdHost(){hostState.hold=!hostState.hold;if(hostState.hold)stopAudio()
 function broadcast(){hostState.rev++;put('control.'+room,hostState);tx?.(hostState)}
 const liveCount=()=>periods[activeClass].filter(s=>Date.now()-hostSeen[s]<15500).length
 function roster(){if(!$('#seats'))return;$('#count').textContent=liveCount()+' / '+periods[activeClass].length+' 已加入';$('#seats').innerHTML=periods[activeClass].map(s=>{let d=students[s],live=Date.now()-hostSeen[s]<15500;return `<div class="seat ${live?'live':''}"><b>${s} 號 · ${names[s-1]}</b>　${live?(d?.ready?'● 已加入 · 就緒':'● 已加入 · 選對手中'):d?'○ 連線中斷':'等待中'}　${d?d.done+' / 100 題':''} ${d&&showGraph?'　答對 '+d.score+' 題':''}<div class="progress" style="margin-bottom:1px"><div style="width:${d?.done||0}%"></div></div></div>`}).join('')}
-function report(){let data=Object.values(students),miss=range(0,100).map(i=>[i+1,data.filter(d=>d.miss.includes(i)).length]).filter(p=>p[1]).sort((a,b)=>b[1]-a[1]);popup('<h2>老師查看 · 首次作答</h2><p>投影中請先關閉大螢幕分享。未答題不計入錯題。</p><button class="main wide" onclick="pop.close();details()">開啟個人成績</button>');window.details=()=>popup('<h2>'+periodTitle[activeClass]+' · '+bookName()+' · 教室紀錄</h2>'+data.map(d=>'<p>'+d.seat+' 號　答對 '+d.score+' / 已答 '+d.done+'　聽力 '+d.listen+' / 21　筆試 '+(d.score-d.listen)+' / 79'+(currentBook===2?'<br>模擬 '+d.sim+' / 64　加強 '+d.work+' / 36':'')+'<br>最近重答正確 '+(d.fixed?.length||0)+' 題<br>錯題 '+(d.miss.map(x=>x+1).join('、')||'—')+'</p>').join('')+'<h3>最常錯的十題</h3>'+miss.slice(0,10).map(p=>'<details><summary>第 '+p[0]+' 題 · '+p[1]+' 人</summary>'+questionRef(p[0]-1)+'<br>'+Q[p[0]-1].q+'<br>'+explain(p[0]-1)+'</details>').join('')+data.map(d=>'<button class="wide main" onclick="chooseFilm('+d.seat+')">'+d.seat+' 號 · 製作個人 MP4</button>').join('')+'<button class="wide" onclick="csv()">儲存 CSV</button>')}
+function report(){let data=Object.values(students),miss=range(0,100).map(i=>[i+1,data.filter(d=>d.miss.includes(i)).length]).filter(p=>p[1]).sort((a,b)=>b[1]-a[1]);popup('<h2>老師查看 · 首次作答</h2><p>投影中請先關閉大螢幕分享。未答題不計入錯題。</p><button class="main wide" onclick="pop.close();details()">開啟個人成績</button>');window.details=()=>popup('<h2>'+periodTitle[activeClass]+' · '+bookName()+' · 教室紀錄</h2>'+data.map(d=>'<p>'+d.seat+' 號　答對 '+d.score+' / 已答 '+d.done+'　聽力 '+d.listen+' / 21　筆試 '+(d.score-d.listen)+' / 79'+(currentBook===2?'<br>模擬 '+d.sim+' / 64　加強 '+d.work+' / 36':'')+'<br>最近重答正確 '+(d.fixed?.length||0)+' 題<br>錯題 '+(d.miss.map(x=>x+1).join('、')||'—')+'</p>').join('')+'<h3>最常錯的十題</h3>'+miss.slice(0,10).map(p=>'<details><summary>第 '+p[0]+' 題 · '+p[1]+' 人</summary>'+questionRef(p[0]-1)+'<br>'+questionText(p[0]-1)+'<br>'+explain(p[0]-1)+'</details>').join('')+data.map(d=>'<button class="wide main" onclick="chooseFilm('+d.seat+')">'+d.seat+' 號 · 製作個人 MP4</button>').join('')+'<button class="wide" onclick="csv()">儲存 CSV</button>')}
 function csv(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff座號,已答,答對,聽力,筆試,重答正確,錯題,版本,模擬答對,加強答對\n'+Object.values(students).map(d=>[d.seat,d.done,d.score,d.listen,d.score-d.listen,d.fixed?.length||0,d.miss.map(x=>x+1).join(' '),bookName(),currentBook===2?d.sim:'',currentBook===2?d.work:''].join(',')).join('\n')],{type:'text/csv'}));a.download='Avy_Coral_Bay_Class'+activeClass+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function sendStats(){if(!tx||!state)return;readyState();let ids=range(0,100).filter(i=>state.a[i]!=null),miss=ids.filter(i=>!correct(i));tx({seat,book:currentBook,sim:score(64),work:score(100)-score(64),fixed:miss.filter(i=>state.recall[i]?.last),ready:state.mode!=='intro',done:ids.length,score:ids.length-miss.length,listen:ids.filter(i=>i<21&&correct(i)).length,miss})}
 function receive(m){
@@ -174,12 +174,12 @@ function quiz(){
  let prev=$('.reader'),scroll=prev?.dataset.id==read?prev.scrollTop:0
  let listen=i<21&&!review,controls=listen&&!room?'<div class="controls"><button onclick="startAudio('+i+',false)">▶ 聽兩遍</button><button onclick="startAudio('+i+',true)">從這題連播</button><button onclick="stopAudio()">停止</button><small id="now"></small></div>':listen?'<p class="sub">跟著老師播放的題號作答，平板不會出聲。</p>':''
  let html=`<div class="bar"><span class="chip">${review?'訂正模式':'第 '+(l+1)+' 站 · '+titles[l]}</span><b>${pos+1} / ${arr.length}</b>${review?'':'<span class="clock" id="clock"></span><button class="mini" onclick="island()"><img src="harbor.webp" alt="">我的島</button>'}<span class="spacer"></span>${review?'<button onclick="backReview()">結束訂正</button>':'<button id="flag" onclick="flag()"> '+(state.flags[i]?'★ 已標記':'☆ 標記')+'</button><button onclick="navigatorPanel()">題號表</button>'}</div>
- <div class="work ${read?'':'single'}">${read?'<section class="reader card" data-id="'+read+'"><div class="controls"><button class="sub" onclick="zoom()">放大圖表</button><button class="sub" onclick="highlight()">畫重點</button><button class="sub" onclick="clearInk()">清除</button></div><article class="marks">'+paper(read)+'</article></section>':''}
- <section class="quiz card"><div class="eyebrow">${l===7&&i>=100?'BONUS '+(i-99):'QUESTION '+String(i+1).padStart(2,'0')}　 /　${questionRef(i)}</div><h3>${q.q.replace(' / ','<br>')}</h3>${controls}
+ <div class="work ${read?'':'single'}">${read?'<section class="reader card" data-id="'+read+'"><div class="controls"><button class="sub" onclick="zoom()">放大圖表</button><button class="sub" onclick="highlight()">畫重點</button><button class="sub" onclick="clearInk()">清除</button></div><article class="marks">'+paper(read,i+1)+'</article></section>':''}
+ <section class="quiz card"><div class="eyebrow">${l===7&&i>=100?'BONUS '+(i-99):'QUESTION '+String(i+1).padStart(2,'0')}　 /　${questionRef(i)}</div><h3>${questionText(i)}</h3>${controls}
  <div id="answers" class="${pics?'pics':''}">${q.o.map((o,j)=>'<button class="option" onclick="selectAnswer('+j+')" '+(review&&review.show?'disabled':'')+'><b>'+A[j]+'</b>'+(pics?'<div class="picture">'+listenPic(i,j)+'</div>':o)+'</button>').join('')}</div>
  ${review?(review.show?'<div class="sub">初答 '+A[state.a[i]]+(review.try!=null?'　重答 '+A[review.try]:'')+'</div>'+explain(i):'<div class="controls"><button onclick="reveal()">查看解析</button>'+(i<21?'<button onclick="startAudio('+i+',false)">▶ 重聽</button><small id="now"></small>':'')+'</div>'):''}
  <div class="nav"><button onclick="move(-1)" ${pos===0?'disabled':''}>‹ 上一題</button><span class="sub" id="status"></span><button class="main" onclick="move(1)">${pos===arr.length-1?(review?'完成訂正':'檢查交卷') :(!review&&endAt[state.mini]===i?'去建設 ›':'下一題 ›')}</button></div></section></div>`
- view(html);if(read){$('.graphic').onclick=zoom;paint(read);$('.reader').scrollTop=scroll}styleOptions();tick()
+ view(html);if(read){$('.graphic').onclick=zoom;paint(read);$('.reader').scrollTop=scroll;locateSource(i+1)}styleOptions();tick()
 }
 function styleOptions(){let i=review?review.list[review.at]:state.i;document.querySelectorAll('.option').forEach((b,j)=>{b.className='option '+(review?(review.show?(j===Q[i].k?'good':j===(review.try??state.a[i])?'wrong':''):''):(state.a[i]===j?'selected':''));b.setAttribute('aria-pressed',String(b.classList.contains('selected')))})
  $('#status').textContent=review?'不影響初答':state.lock?.[i]?'已結算 '+A[state.a[i]]:answered(i)?'已選 '+A[state.a[i]]:'尚未作答'}
@@ -192,7 +192,33 @@ function flag(){state.flags[state.i]=!state.flags[state.i];save();$('#flag').tex
 function navigatorPanel(){let left=ids().filter(i=>!answered(i));popup(`<h2>${titles[state.level]} · ${left.length?'還有 '+left.length+' 題':'全部已作答'}</h2><div class="sub">淺綠已答，底部黃線是標記題。交卷後鎖定本關成績。</div><div class="numbers">${ids().map(i=>'<button class="num '+(answered(i)?'done ':'')+(state.flags[i]?'flag ':'')+(state.i===i?'current':'')+'" onclick="jump('+i+')">'+(i+1)+'</button>').join('')}</div>${left.length?'<button class="main wide" onclick="jump('+left[0]+')">前往未答題</button>':'<button class="main wide" onclick="submitLevel()">確認交卷</button>'}`)}
 function submitLevel(){if(ids().some(i=>!answered(i)))return;if(nextBuild(cuts[state.level+1]-1))return;pop.close();stopAudio();state.mode=state.level===7?'finish':'reward';save();draw()}
 function zoom(){popup('<div class="graphic">'+$('.graphic').innerHTML+'</div>')}
-function paint(id){let marks=state.ink[id]||[];document.querySelectorAll('.marks p').forEach((p,j)=>{let txt=p.textContent,ranges=marks.filter(m=>m[0]===j);if(!ranges.length)return;p.textContent='';for(let k=0;k<txt.length;){let on=ranges.some(m=>m[1]<=k&&k<m[2]),n=k+1;while(n<txt.length&&ranges.some(m=>m[1]<=n&&n<m[2])===on)n++;let el=document.createElement(on?'mark':'span');el.textContent=txt.slice(k,n);p.append(el);k=n}})}
+function paint(id){
+ const marks=state.ink[id]||[]
+ document.querySelectorAll('.marks p').forEach((p,j)=>{
+  const ranges=marks.filter(m=>m[0]===j)
+  if(!ranges.length)return
+  // Preserve existing inline markup, including a cue underneath a student's own ink.
+  p.querySelectorAll('mark').forEach(m=>m.replaceWith(...m.childNodes))
+  p.normalize()
+  const walk=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),nodes=[]
+  while(walk.nextNode())nodes.push(walk.currentNode)
+  let offset=0
+  for(const node of nodes){
+   const text=node.data,fragment=document.createDocumentFragment()
+   const marked=k=>ranges.some(m=>m[1]<=offset+k&&offset+k<m[2])
+   for(let k=0;k<text.length;){
+    const on=marked(k)
+    let end=k+1
+    while(end<text.length&&marked(end)===on)end++
+    const part=document.createTextNode(text.slice(k,end))
+    if(on){const mark=document.createElement('mark');mark.append(part);fragment.append(mark)}
+    else fragment.append(part)
+    k=end
+   }
+   node.replaceWith(fragment);offset+=text.length
+  }
+ })
+}
 function highlight(){let sel=getSelection(),i=+$('.reader').dataset.id;if(sel.rangeCount&&!sel.isCollapsed){let r=sel.getRangeAt(0),p=[...document.querySelectorAll('.marks p')],j=p.findIndex(x=>x.contains(r.commonAncestorContainer));if(j>=0){let before=r.cloneRange();before.selectNodeContents(p[j]);before.setEnd(r.startContainer,r.startOffset);let a=before.toString().length;(state.ink[i]??=[]).push([j,a,a+r.toString().length]);sel.removeAllRanges();paint(i);save();return}}popup('長按選取同一段落的文字，再點「畫重點」。')}
 function clearInk(){delete state.ink[$('.reader').dataset.id];save();quiz()}
 function race(end){let me=wood(end),bot=cpu(end),max=Math.max(100,me,bot);return '<div class="controls"><b>你　'+me+' 木材</b><span class="spacer"></span>電腦 · '+bots[state.bot]+'　'+bot+'</div><div class="progress"><div style="width:'+100*me/max+'%"></div></div><div class="progress cpu"><div style="width:'+100*bot/max+'%"></div></div>'}

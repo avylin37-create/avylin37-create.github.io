@@ -132,7 +132,83 @@ function legacyPaper(id){
 }
 
 const engFace='Comic Sans MS, Comic Neue, Trebuchet MS, sans-serif'
-function readVisual(id){
+// 115 book only. Source paragraph indices exclude title and tag; -1 = inline dialogue.
+// Each entry identifies a unique context and, optionally, a smaller span within it.
+const sourceCues={
+ 45:[['figure','Some view!']],
+ 48:[[2,'I miss what came before this']],
+ 49:[[0,'Our little friend'],[1,'The same sweet notes'],[1,'a recording'],[1,'she played it','it']],
+ 51:[[1,'film teacher']],
+ 53:[[0,null]],
+ 56:[[2,'a little room in the plan']],
+ 70:[[-1,'thank her for','her']],
+ 77:[[-1,'My dad’s car is right there.']],
+ 80:[[-1,'I only broke','only'],[-1,'Only?']],
+ 94:[[1,'a tiny silver bell under the seat']],
+ 96:[[0,'a lot easier','easier'],[2,'the easy idea','easy']],
+ 97:[[0,'12'],[0,'30']],
+ 99:[[1,'I love music']],
+ 106:[[-1,'But the game doesn’t start until four.']],
+ 112:[[2,'Same shelf'],[2,'different story']],
+ 115:[[2,'a different clock']]
+}
+function sourceRanges(text,num,part){
+ if(currentBook!==2||!sourceCues[num])return []
+ let ranges=[]
+ for(let [p,context,target] of sourceCues[num]){
+  if(p!==part)continue
+  context??=text
+  const start=text.indexOf(context)
+  if(start<0||start!==text.lastIndexOf(context))continue
+  target??=context
+  const at=context.indexOf(target)
+  if(at>=0)ranges.push([start+at,start+at+target.length])
+ }
+ return ranges.sort((a,b)=>a[0]-b[0])
+}
+function sourceMarkup(text,num,part){
+ let html='',pos=0
+ for(const [a,b] of sourceRanges(text,num,part)){
+  const tag=part==='figure'?'tspan':'u'
+  html+=text.slice(pos,a)+'<'+tag+' class="examCue">'+text.slice(a,b)+'</'+tag+'>'
+  pos=b
+ }
+ return html+text.slice(pos)
+}
+function questionText(i){return sourceMarkup(Q[i].q,i+1,-1).replace(' / ','<br>')}
+
+// Move only the reading pane. Keep the underline in the text during scrolling and review.
+function locateSource(num){
+ const pane=document.querySelector('.work .reader')
+ if(!pane)return
+ const cues=[...pane.querySelectorAll('.examCue')]
+ if(!cues.length)return
+ function locate(index){
+  if(!pane.isConnected)return
+  const r=pane.getBoundingClientRect(),first=cues[index].getBoundingClientRect()
+  const last=index===0?cues.at(-1).getBoundingClientRect():first
+  const h=pane.clientHeight
+  const end=last.bottom-first.top<h-42?last.bottom:first.bottom
+  let top=first.top-Math.max(20,(h-(end-first.top))/2)
+  const heading=num===56&&pane.querySelector('.letter')
+  if(heading){
+   const y=heading.getBoundingClientRect().top
+   if(end-y<h-54)top=Math.min(top,y-12)
+  }
+  pane.scrollTop+=top-r.top
+ }
+ const btn=document.createElement('button')
+ btn.type='button';btn.className='cueJump'
+ btn.textContent=num===56?'看畫線處 · A 篇 Lin 第 2 段':cues.length===1?'看原文畫線處':'逐一看畫線處 · 共 '+cues.length+' 處'
+ let next=0
+ btn.onclick=()=>{locate(next);next=(next+1)%cues.length}
+ document.querySelector('.work .quiz .eyebrow').append(btn)
+ locate(0)
+ const initial=pane.scrollTop
+ document.fonts.ready.then(()=>{if(pane.scrollTop===initial)locate(0)})
+}
+
+function readVisual(id,num){
  const imgs=photoIds[id]||[]
  const scene=(h,v)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 '+h+'" fill="#171717" font-family="'+engFace+'" font-weight="700">'+v+'</svg>'
  const photo=(name,x,y,w,h,fit='slice')=>'<image x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid '+fit+'" href="'+plates[name]+'"/>'
@@ -158,7 +234,7 @@ function readVisual(id){
  return scene(526,v)
  }
  if(id==44){
- return scene(538,block(0,0,720,538,'#f3f4f2')+photo('pier',8,8,315,237)+photo('mist',8,292,315,237)+label(344,47,'Jo   /   Before the trip',25,'start')+label(344,88,'“Look at Brighton Pier!',26,'start')+label(344,125,'What will you do there?”',26,'start')+label(344,172,'Eli    “Get a photo of the',25,'start')+label(344,204,'far end from the beach.',25,'start')+label(344,236,'I’ll send you one.”',25,'start')+road('M10 268H710','#aaa',2,'6 7')+label(344,345,'Eli   /   At the beach',25,'start')+label(344,400,'“Some view!',31,'start')+label(344,444,'Can you find the end',26,'start')+label(344,480,'for me?”',26,'start'))
+ return scene(538,block(0,0,720,538,'#f3f4f2')+photo('pier',8,8,315,237)+photo('mist',8,292,315,237)+label(344,47,'Jo   /   Before the trip',25,'start')+label(344,88,'“Look at Brighton Pier!',26,'start')+label(344,125,'What will you do there?”',26,'start')+label(344,172,'Eli    “Get a photo of the',25,'start')+label(344,204,'far end from the beach.',25,'start')+label(344,236,'I’ll send you one.”',25,'start')+road('M10 268H710','#aaa',2,'6 7')+label(344,345,'Eli   /   At the beach',25,'start')+label(344,400,sourceMarkup('“Some view!',num,'figure'),31,'start')+label(344,444,'Can you find the end',26,'start')+label(344,480,'for me?”',26,'start'))
  }
  if(id==46)return scene(237,photo('bread',0,0,396,188,'meet')+photo('apple',433,0,259,188,'meet')+label(197,225,'Sliced bread',27)+label(559,225,'Apple',27))
  if(id==53)return scene(372,photo('pulp',0,0,261,372)+[ 'Mix old paper with water','Spread the pulp in a frame','Cover with a second layer','Dry slowly in the air'].map((s,j)=>{let y=4+98*j;return block(279,y,438,66,'#f4f4f4','#333',7)+label(498,y+42,s,25)+(j==3?'':road('M498 '+(y+67)+'v26m-9 -9l9 9l9 -9','#171717',4))}).join(''))
@@ -191,10 +267,10 @@ function readVisual(id){
  if(id==22)return scene(424,photo('bike',0,0,720,424,'meet'))
  return scene(284,photo(imgs[0],0,0,720,284))
 }
-function paper(id){
+function paper(id,num){
  if(currentBook===1)return legacyPaper(id)
- let [title,tag,...ps]=P[id],v=readVisual(+id)
+ let [title,tag,...ps]=P[id],v=readVisual(+id,num)
  if(tag==='strip')ps=ps.slice(-1)
  let credit=v?'<a class="byline" target="_blank" rel="noopener" href="sources115.html#p'+(id==81?56:id)+'">'+(id==41?'虛構園區 · 各地實景示意':id==44?'同一碼頭 · 不同年代實拍':'情境實拍')+'  /  照片來源 ↗</a>':''
- return '<h2>'+title+'</h2><div class="graphic">'+v+'</div>'+credit+ps.map(s=>'<p class="'+(/^[AB] •/.test(s)?'letter':/[\u3400-\u9fff]/.test(s)?'gloss':'')+'">'+s.replace(/\[(\d+)\]/g,'<strong>__($1)__</strong>')+'</p>').join('')
+ return '<h2>'+title+'</h2><div class="graphic">'+v+'</div>'+credit+ps.map((s,j)=>'<p class="'+(/^[AB] •/.test(s)?'letter':/[\u3400-\u9fff]/.test(s)?'gloss':'')+'">'+sourceMarkup(s,num,j).replace(/\[(\d+)\]/g,'<strong>__($1)__</strong>')+'</p>').join('')
 }

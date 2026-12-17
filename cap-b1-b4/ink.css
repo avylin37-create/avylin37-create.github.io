@@ -20,3 +20,7 @@ body .quiz h3{white-space:pre-line}
 @media(max-width:830px){body .reader{max-height:46dvh;scrollbar-gutter:auto}body .quiz .eyebrow{font-size:13px}body .work{grid-template-columns:1fr}}
 @media(max-width:600px){body .quiz #answers.pics{display:grid;grid-template-columns:1fr;gap:6px}body .quiz .pics .option{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;padding:4px 7px;margin:0;align-items:center}body .quiz .pics .picture svg{height:clamp(108px,16svh,152px);max-height:none;width:100%}body .quiz .pics .picture:has(svg[viewBox="0 0 500 290"]) svg{height:clamp(115px,17svh,160px)}body .reader .controls{gap:5px}body .reader button{padding:6px 9px}body .reader h2{font-size:1.12em}body .quiz .option{font-size:17px}body .reader p{font-size:17px}body .reader{padding:12px}body dialog .graphic{overflow-x:auto}}
 
+
+.examCue{text-decoration:underline solid #093c47;text-decoration-thickness:max(2px,.11em);text-underline-offset:.17em;text-decoration-skip-ink:none}
+body .quiz .cueJump{display:inline-flex;vertical-align:middle;margin:3px 0 3px 9px;padding:6px 10px;min-height:34px;align-items:center;border:1px solid #94c4bc;border-radius:9px;background:#eaf8f3;box-shadow:none;color:#085449;font:700 14px/1.35 system-ui;letter-spacing:0}
+body .quiz .cueJump:hover,body .quiz .cueJump:focus-visible{background:#d1eee5}

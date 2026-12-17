@@ -429,7 +429,8 @@ function built(){
 }
 function drill(){
  let i=state.queue[0],q=Q[i],checked=state.checked!=null
- view('<div class="bar"><b>潮汐回顧　/　第 '+(i+1)+' 題</b><span class="chip">隔兩回再試 · 不改初答</span></div><div class="work '+(q.p?'':'single')+'">'+(q.p?'<section class="card reader"><button class="sub" onclick="zoom()">放大圖表</button>'+paper(q.p)+'</section>':'')+'<section class="card quiz"><div class="eyebrow">'+questionRef(i)+'</div><h3>'+q.q.replace(' / ','<br>')+'</h3>'+q.o.map((s,j)=>'<button class="option '+(checked?(j===q.k?'good':j===state.checked?'wrong':''):'')+'" '+(checked?'disabled':'onclick="retry('+j+')"')+'><b>'+A[j]+'</b>'+s+'</button>').join('')+(checked?explain(i)+'<button class="main wide" onclick="advanceRetry()">繼續航行</button>':'')+'</section></div>')
+ view('<div class="bar"><b>潮汐回顧　/　第 '+(i+1)+' 題</b><span class="chip">隔兩回再試 · 不改初答</span></div><div class="work '+(q.p?'':'single')+'">'+(q.p?'<section class="card reader"><button class="sub" onclick="zoom()">放大圖表</button>'+paper(q.p,i+1)+'</section>':'')+'<section class="card quiz"><div class="eyebrow">'+questionRef(i)+'</div><h3>'+questionText(i)+'</h3>'+q.o.map((s,j)=>'<button class="option '+(checked?(j===q.k?'good':j===state.checked?'wrong':''):'')+'" '+(checked?'disabled':'onclick="retry('+j+')"')+'><b>'+A[j]+'</b>'+s+'</button>').join('')+(checked?explain(i)+'<button class="main wide" onclick="advanceRetry()">繼續航行</button>':'')+'</section></div>')
+ if(q.p)locateSource(i+1)
 }
 function recordRetry(i,j){readyState();let d=state.recall[i]??={count:0,ok:0};d.count++;d.last=j===Q[i].k;if(d.last){d.ok++;delete state.due[i]}else state.due[i]=state.mini+1;save()}
 function retry(j){state.checked=j;recordRetry(state.queue[0],j);drill()}

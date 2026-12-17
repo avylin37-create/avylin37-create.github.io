@@ -41,11 +41,11 @@ main{max-width:1320px}main.start{max-width:1090px}
 @media(max-width:830px){.reader{max-height:none}.graphic svg{max-height:none}.top{gap:7px}.top button,.top select{padding:7px 10px}.grid a{padding:13px;gap:11px}.grid small{font-size:13px}}
 @media(max-width:670px){.grid{grid-template-columns:1fr;gap:9px}.grid a{padding:10px 14px}.grid b{font-size:18px}.grid em{height:44px;min-width:44px;font-size:18px}.cove{padding:16px;background-position:center,right center;background-size:auto,64%;margin-bottom:13px}.cove p{font-size:13px;max-width:55%}.cove b{font-size:11px}.cove h1{font-size:26px}.links{gap:5px;margin:9px 0}.links strong{width:100%}.links a{font-size:13px;padding:8px 10px;min-height:36px}.top select{order:-1;width:100%}.top button{flex:1;font-size:14px}.top{margin-bottom:12px}.quiz,.reader{padding:14px}.nav{gap:4px}.nav button{font-size:14px;padding:6px 9px}header span{font-size:12px}header{gap:4px;padding:8px 12px}header b{font-size:15px}header a{font-size:13px;padding:7px 10px}.audioBox{padding:10px}.audioBox button{padding:7px 9px;font-size:14px}.pics{gap:5px}.pics .option{min-width:0}.reader .controls{margin:0 0 8px}dialog{padding:14px}.sub{font-size:13px}}
 </style>
-<link rel="stylesheet" href="ink.css?v=reef115">
-<header><b><i>✦</i> Avy English</b><span>試做專用 · 不計分</span><a href="./?v=reef115">遊戲首頁</a></header>
+<link rel="stylesheet" href="ink.css?v=cue115">
+<header><b><i>✦</i> Avy English</b><span>試做專用 · 不計分</span><a href="./?v=cue115">遊戲首頁</a></header>
 <main id="trial"></main>
 <dialog id="panel"></dialog><dialog id="zoomed"></dialog>
-<script src="bank.js"></script><script src="cap115.js?v=reef115"></script><script src="byline.js?v=reef115"></script><script src="real1.js?v=reef115"></script><script src="real2.js?v=reef115"></script><script src="real3.js?v=reef115"></script><script src="real4.js?v=reef115"></script><script src="real5.js?v=reef115"></script><script src="real6.js?v=reef115"></script><script src="art.js?v=reef115"></script>
+<script src="bank.js"></script><script src="cap115.js?v=reef115"></script><script src="byline.js?v=reef115"></script><script src="real1.js?v=reef115"></script><script src="real2.js?v=reef115"></script><script src="real3.js?v=reef115"></script><script src="real4.js?v=reef115"></script><script src="real5.js?v=reef115"></script><script src="real6.js?v=reef115"></script><script src="art.js?v=cue115"></script>
 <script>
 'use strict'
 const stages=['潮間帶聽力','森林補給','海灣調查','古道探險','營地修復','海圖解密','燈塔決戰','自由加練']
@@ -79,15 +79,15 @@ function render(){
  <div class="top"><button onclick="go(0)">‹ 全部關卡</button><select aria-label="切換關卡" onchange="go(starts[+this.value])">${stages.map((v,l)=>'<option value="'+l+'" '+(l===level?'selected':'')+'>'+label(l)+'　'+rangeTitle(l)+'</option>').join('')}</select><button class="main" onclick="numbers()">題號表　${n} ▾</button></div>
  ${listen?quick():''}
  <div class="work ${q.p?'':'single'}">
- ${q.p?'<section class="reader card" data-id="'+q.p+'"><div class="controls"><button class="sub" onclick="enlarge()">放大圖表</button></div><article class="marks">'+paper(q.p)+'</article></section>':''}
+ ${q.p?'<section class="reader card" data-id="'+q.p+'"><div class="controls"><button class="sub" onclick="enlarge()">放大圖表</button></div><article class="marks">'+paper(q.p,n)+'</article></section>':''}
  <section class="quiz card">
  <div class="eyebrow">第 ${n} 題　/　${questionRef(n-1)}</div>
- <h3>${q.q.replace(' / ','<br>')}</h3>
+ <h3>${questionText(n-1)}</h3>
  ${listen?'<div class="audioBox"><div class="controls"><button class="main" id="twice" onclick="playTrack(2)">▶ 聽兩遍</button><button id="once" onclick="playTrack(1)">聽一遍</button><button onclick="stopSound()">停止</button></div><small class="sub" id="now" role="status">點按播放，兩遍之間停 3 秒。</small></div>':''}
  <div id="answers" class="${pic?'pics':''}">${q.o.map((v,j)=>'<button class="option" onclick="pick('+j+')"><b>'+letters[j]+'</b>'+(pic?'<div class="picture">'+listenPic(n-1,j)+'</div>':v)+'</button>').join('')}</div>
  <div class="nav"><button onclick="go(${n-1})" ${n===1?'disabled':''}>‹ 上一題</button><button id="check" onclick="showKey()">看解析</button><button class="main" id="next" onclick="go(${n===Q.length?0:n+1})">${n===Q.length?'全部關卡':n+1===starts[level+1]?'下一關 ›':'下一題 ›'}</button></div>
  <div id="feedback" class="hint" aria-live="polite"></div></section></div></div>`
- if(q.p){find('.graphic').onclick=enlarge;find('.reader').scrollTop=scroll}
+ if(q.p){find('.graphic').onclick=enlarge;find('.reader').scrollTop=scroll;locateSource(n)}
  showOptions()
 }
 function showOptions(){

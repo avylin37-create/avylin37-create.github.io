@@ -12,15 +12,15 @@ function filmCard(ctx,title,lines,size,tag){
  ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.font=videoFace(29);ctx.fillText(title,46,20,895)
  ctx.fillStyle='#ffdf98';ctx.font=videoFace(23);ctx.fillText(tag,971,26,276)
  ctx.fillStyle='#152f34';ctx.font=videoFace(size)
- lines.forEach((l,i)=>ctx.fillText(l,52,115+i*size*1.4,1176))
+ lines.forEach((l,i)=>filmLine(ctx,l,52,115+i*size*1.4,size))
 }
 function sourcePages(ctx,idx){
  let id=Q[idx].p
  if(!id||currentBook!==2)return []
- let lines=fitLines(ctx,partsOf(id).join('\n\n'),1160,28),out=[]
+ let lines=fitLines(ctx,partsOf(id).join('\n\n'),1160,28,false,idx+1),out=[]
  if(lines.length<5)return out
  if(id==56)return [partsOf(id).slice(0,3),partsOf(id).slice(3)].flatMap(section=>{
- let rows=fitLines(ctx,section.join('\n'),1160,28)
+ let rows=fitLines(ctx,section.join('\n'),1160,28,false,idx+1)
  return rows.length<=14?[rows]:[rows.slice(0,12),rows.slice(12)]})
  while(lines.length){
  let n=Math.min(lines.length,14)
@@ -59,21 +59,39 @@ async function questionSound(i){
  }
  return sounds.get(i)
 }
-function fitLines(ctx,s,w,size,bold=false){
+function filmLine(ctx,line,x,y,size){
+ if(typeof line==='string'){ctx.fillText(line,x,y);return}
+ const {text,cues}=line
+ ctx.fillText(text,x,y)
+ const yLine=y+Math.ceil(ctx.measureText('Mg').actualBoundingBoxDescent||size)+1
+ const dx=k=>ctx.measureText(text.slice(0,k)).width
+ for(const [a,b] of cues)ctx.fillRect(x+dx(a),yLine,dx(b)-dx(a),Math.max(2,size*.09))
+}
+function fitLines(ctx,s,w,size,bold=false,num=0){
  ctx.font=videoFace(size)
  let out=[]
  for(let p of s.split('\n')){
-  let line=''
-  for(let t of p.match(/[\x21-\x7e]+\s*|[^\x21-\x7e]/g)||[]){if(line&&ctx.measureText(line+t).width>w){out.push(line.trim());line=''}line+=t}
-  out.push(line.trim())
+  let line='',offset=0
+  // Match the source before wrapping, then intersect each cue with the visible line.
+  const id=num&&Q[num-1].p
+  const part=id?P[id].slice(2).indexOf(p):-1
+  const ranges=sourceRanges(p,num,part)
+  function flush(){
+   const text=line.trim(),start=offset+line.length-line.trimStart().length
+   const cues=ranges.map(([a,b])=>[Math.max(a-start,0),Math.min(b-start,text.length)]).filter(([a,b])=>a<b)
+   out.push(cues.length?{text,cues}:text)
+   offset+=line.length;line=''
+  }
+  for(let t of p.match(/[\x21-\x7e]+\s*|[^\x21-\x7e]/g)||[]){if(line&&ctx.measureText(line+t).width>w){flush()}line+=t}
+  flush()
  }
  return out
 }
 async function slide(c,i,ans,seq,n,wait){
  const q=Q[i],ctx=c.getContext('2d',{willReadFrequently:true}),ink='#103a43',teal='#006c64',gold='#ffda80'
  const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
- const word=(s,x,y,size,color=ink,bold=false)=>{ctx.fillStyle=color;ctx.font=videoFace(size);ctx.textBaseline='top';ctx.fillText(s,x,y)}
- const paragraph=(s,x,y,w,h,size,color=ink,bold=false)=>{let lines;while((lines=fitLines(ctx,s,w,size,bold)).length*size*1.25>h&&size>10)size--
+ const word=(s,x,y,size,color=ink,bold=false)=>{ctx.fillStyle=color;ctx.font=videoFace(size);ctx.textBaseline='top';filmLine(ctx,s,x,y,size)}
+ const paragraph=(s,x,y,w,h,size,color=ink,bold=false,num=0)=>{let lines;while((lines=fitLines(ctx,s,w,size,bold,num)).length*size*1.25>h&&size>10)size--
  lines.forEach((t,j)=>word(t,x,y+j*size*1.25,size,color,bold));return size*1.25*lines.length}
  async function diagram(mark,x,y,w,h){
  let m=mark.match(/viewBox="0 0 (\d+) (\d+)"/);if(!m)return
@@ -91,7 +109,12 @@ async function slide(c,i,ans,seq,n,wait){
  ctx.font=videoFace(el.getAttribute('font-size')||22)
  ctx.textAlign=el.getAttribute('text-anchor')==='start'?'left':'center'
  ctx.fillStyle=el.getAttribute('fill')||'#151515'
- ctx.fillText(el.textContent,+el.getAttribute('x'),+el.getAttribute('y'))
+ const tx=+el.getAttribute('x'),ty=+el.getAttribute('y')
+ ctx.fillText(el.textContent,tx,ty)
+ for(const [a,b] of sourceRanges(el.textContent,i+1,'figure')){
+  const dx=k=>ctx.measureText(el.textContent.slice(0,k)).width
+  ctx.fillRect(tx+dx(a),ty+5,dx(b)-dx(a),4)
+ }
  }
  ctx.restore();return dh
  }
@@ -101,7 +124,7 @@ async function slide(c,i,ans,seq,n,wait){
  rect(24,98,606,578,'white');rect(648,98,608,578,'white')
  let x=46,y=120
  if(q.p){
- let [title,tag,...text]=P[q.p],wrap=document.createElement('div');wrap.innerHTML=paper(q.p)
+ let [title,tag,...text]=P[q.p],wrap=document.createElement('div');wrap.innerHTML=paper(q.p,i+1)
  y+=paragraph(title,x,y,562,45,27,ink,true)+8
  if(currentBook===2){
  let visual=wrap.querySelector('svg'),essential=[22,41,44,46,53,81,85,89].includes(q.p)
@@ -112,7 +135,7 @@ async function slide(c,i,ans,seq,n,wait){
  if(q.p===41)clue=[all[i===42?0:1]]
  if(q.p===53)clue=[all[i===52?0:1]]
  if(q.p===89)clue=[all[i===88?0:1]]
- paragraph(clue.join('\n'),x,y,558,656-y,23,'#111')
+ paragraph(clue.join('\n'),x,y,558,656-y,23,'#111',false,i+1)
  }else{
  let sv=wrap.querySelector('svg'),rows=tag.split(' ').slice(1).join(' ').split(';')
  if(tag.startsWith('table')){
@@ -132,7 +155,7 @@ async function slide(c,i,ans,seq,n,wait){
  else{for(let j=0;j<41;j++){let h=24+88*Math.abs(Math.sin(j*.43)*Math.sin(j*.18));rect(69+12.3*j,322-h/2,6,h,teal)}paragraph('仔細聽問題問的是誰、時間、地點，還是說話者的用意。\n\n先排除不合理的回應，再選最合適的答案。',x,460,548,172,26)}
  }else{
  word('VOCABULARY  /  GRAMMAR',x,y,21,teal,true)
- paragraph(q.q.replace(' / ','\n\n'),x,212,544,345,36,ink,true)
+ paragraph(q.q.replace(' / ','\n\n'),x,212,544,345,36,ink,true,i+1)
  }
  x=671;y=121;word('Q'+(i+1)+'   '+questionRef(i),x,y,18,teal,true);y+=43
  if(q.p||i<21)y+=paragraph(q.q,x,y,560,103,26,ink,true)+12
