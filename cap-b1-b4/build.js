@@ -13,7 +13,7 @@ function readyState(){
 function free(){return plots.map((_,i)=>i).filter(i=>!state.houses.some(h=>h.plot===i))}
 function altPlot(){let a=free();selectedPlot=a[(a.indexOf(selectedPlot)+1)%a.length];draw3();updatePlan()}
 function updatePlan(){if(!$('#plans'))return;$('#plans').innerHTML=inventory[state.mini].map((label,j)=>'<button class="'+(plan===j?'inverted':'')+'" onclick="plan='+j+';updatePlan();draw3()">'+(plan===j?'✓ ':'')+label+'</button>').join('');$('#pnum').textContent=ports[selectedPlot]}
-function buildPanel(preview=false){
+function buildPanel(preview=false){if(sitting())return
  readyState();dispose3();let n=state.mini;plan=0;selectedPlot=free().includes(5)?5:free()[0]
  let label=preview?'我的島嶼':('建設任務 '+(n+1)+' / '+endAt.length)
  let scoreline=preview?'拖動旋轉，查看你的建築。':'第 '+((endAt[n-1]??-1)+2)+'～'+(endAt[n]+1)+' 題已鎖定，答對 '+range((endAt[n-1]??-1)+1,endAt[n]+1).filter(correct).length+' 題。'
@@ -408,12 +408,12 @@ async function launch3(target,preview,hero=false){
  if(!preview&&role==='demo'&&params().has('shop')){plan=1;updatePlan();draw3();focusLot()}
  raf=requestAnimationFrame(tick)
 }
-function nextBuild(to){
+function nextBuild(to){if(sitting())return false
  readyState()
  if(state.mini>=endAt.length||endAt[state.mini]>to)return false
  let first=(endAt[state.mini-1]??-1)+1,through=endAt[state.mini],seq=range(first,through+1)
  let hole=seq.find(i=>!answered(i))
- if(hole!=null){jump(hole);popup('這一小回還有題目未作答。完成第 '+(first+1)+'～'+(through+1)+' 題就可以選建築。');return true}
+ if(hole!=null&&!(formal()&&to===63&&state.exam.phase===2)){jump(hole);popup('這一小回還有題目未作答。完成第 '+(first+1)+'～'+(through+1)+' 題就可以選建築。');return true}
  if(state.mode!=='build'){
  state.mode='build';state.to=to
  for(let i of seq){state.lock[i]=true;if(!correct(i))state.due[i]=state.mini+2}
@@ -436,7 +436,7 @@ function drill(){
 function recordRetry(i,j){readyState();let d=state.recall[i]??={count:0,ok:0};d.count++;d.last=j===Q[i].k;if(d.last){d.ok++;delete state.due[i]}else state.due[i]=state.mini+1;save()}
 function retry(j){if(state.mode!=='recall'||state.checked!=null)return;state.checked=j;recordRetry(state.queue[0],j);drill()}
 function advanceRetry(){if(state.mode!=='recall'||state.checked==null)return;state.checked=null;state.queue.shift();if(state.queue.length){save();drill()}else afterBuild()}
-function afterBuild(){state.mode='quiz';if(nextBuild(state.to))return;let end=cuts[state.level+1]-1
+function afterBuild(){if(formal()&&state.to===63&&state.mini===9){state.mode='reward';save();draw();return}state.mode='quiz';if(nextBuild(state.to))return;let end=cuts[state.level+1]-1
  if(state.to===end&&ids().every(answered)){submitLevel();return}
  state.i=Math.min(end,state.to+1);save();draw()
 }

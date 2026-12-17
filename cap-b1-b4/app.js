@@ -5,7 +5,7 @@ let state,room='',seat=0,key='',role='',online=false,last=0,onlineMsg='',paused=
 function view(t){dispose3();root.innerHTML=t;document.body.classList.toggle('atPort',!!root.querySelector('.port'));window.scrollTo(0,0);let hero=root.querySelector('.bayHero');if(hero)launch3(hero,true,true).catch(e=>{console.error(e);bayFail(hero)})}
 function popup(t){pop.innerHTML=t+'<button class="wide" onclick="pop.close()">關閉</button>';if(!pop.open)pop.showModal()}
 function sea(n,extra=''){return '<div class="sea bayHero">'+bayMarkup(extra)+'</div>'}
-function home(){if(!role||role==='demo'||confirm(role=='host'?'離開後暫停連線，原房號可在這台裝置重開。':'進度已存在這個瀏覽器，回到入口？'))location.replace(location.pathname+'?home='+Date.now())}
+function home(){if(proctorHost()&&hostState.from&&phaseAt(hostState,Date.now())<3){if(confirm('考試倒數不會暫停。離開後須重開原教室才能繼續收卷，確定離開？'))location.replace(location.pathname);return}if(!role||role==='demo'||confirm(role=='host'?'離開後暫停連線，原房號可在這台裝置重開。':'進度已存在這個瀏覽器，回到入口？'))location.replace(location.pathname+'?home='+Date.now())}
 function solo(fresh=false,version=2){
  if(!fresh&&get('solo')&&version===2&&!get('solo.115')&&!role)return pickSolo()
  let dest=version===1?'solo':'solo.115'
@@ -22,35 +22,41 @@ function host(r,p=1){
  put('archive.'+p,archive)
  if(old&&old!==r)put('olderRoom.'+p,old)
  pop.close();role='host';activeClass=p;room=r;put(p===2?'lastHost5':'lastHost',r);put('slot.'+r,p)
- hostState=get('control.'+r)||{run:false,hold:false,index:-1,rev:0,more:0}
+ hostState=get('control.'+r)||{timed:1,from:0,run:false,hold:false,index:-1,rev:0,more:0}
+ if(!hostState.run&&!get("list."+r)&&!hostState.timed&&hostState.book===2){hostState.timed=1;hostState.from=0}
  hostState.book=hostState.book??(get('control.'+r)||get('list.'+r)?1:2);useBook(hostState.book);hostState.slot=p;put('control.'+r,hostState)
  const record=get('list.'+r)||{}
  students=Object.fromEntries(Object.entries(record).filter(([id,d])=>periods[p].includes(+id)&&d?.seat===+id&&(d.book??1)===currentBook))
  history.replaceState(null,'','#teacher&slot='+p)
- let qr=qrcode(0,'M');qr.addData(location.origin+location.pathname+'?v=solo21a#join='+r+'&slot='+p+'&book='+currentBook);qr.make()
+ let qr=qrcode(0,'M');qr.addData(location.origin+location.pathname+'?v=exam85b#join='+r+'&slot='+p+'&book='+currentBook);qr.make()
  view(`<div class="teacher"><div class="card center"><div class="eyebrow">老師　/　${r[0]=='P'?'備用 · 直連':'連線教室'}</div><h2>${periodTitle[p]}</h2><b>${bookName()}</b>${currentBook===2?'<a class="paperlink" href="guide115.html" target="_blank" rel="noopener">模擬 1～64 · 加強 65～100 · 對照表 ↗</a>':""}<button class="changeClass" onclick="switchClass(${3-p})">切換到${periodTitle[3-p]} ⇄</button><p class="scanLabel">請學生掃碼加入</p><div class="qr">${qr.createSvgTag({scalable:true,margin:12})}</div><div class="roomLabel">房間碼</div><div class="roomCode">${room}</div><p class="sub">${p===2?"本班只有 5 號海獺。選好對手後即可開始。":"每人選自己的固定座位，動物是座位代號。"}</p><button onclick="hostMenuNew()">更換教室</button><button class="wide" onclick="hostHelp()">連線說明</button></div>
- <div class="card"><div class="row"><h2 id="count">等候平板</h2><button onclick="showGraph=!showGraph;roster()">顯示／隱藏成績</button></div><div id="seats"></div><div id="ctrl" class="controls"></div>
- <div class="sep"></div><h3>學生個別聽力</h3><p class="sub">請學生戴好耳機。老師開始挑戰後，每人在自己的平板按一次「開始聽力」。第 1～21 題各播兩遍，間隔 3 秒，第二遍後留 5 秒自動換題。各自與電腦比賽，無須等其他人。</p><button class="wide" onclick="report()">課後成績與錯題統計</button></div></div>`)
+ <div class="card"><div class="row"><h2 id="count">等候平板</h2><button id="graph" onclick="showGraph=!showGraph;roster()">顯示／隱藏成績</button></div><div id="seats"></div><div id="ctrl" class="controls"></div>
+ <div class="sep"></div><h3>學生個別聽力</h3><p class="sub">請學生戴好耳機。老師開始挑戰後，每人在自己的平板按一次「開始聽力」。第 1～21 題各播兩遍，間隔 3 秒，第二遍後留 5 秒自動換題。各自與電腦比賽，無須等其他人。</p><button id="goReport" class="wide" onclick="report()">課後成績與錯題統計</button></div></div>`)
+ if(proctorHost()){
+ $('#ctrl').parentElement.querySelector('h3').textContent='正式監考 · 64 題'
+ $('#ctrl').parentElement.querySelector('p.sub').textContent='各自戴耳機，按一次準備聽力。聽力 25 分鐘，接著閱讀 60 分鐘。到時自動收卷，請保持此頁開啟。'
+ }
  ctrl();roster();network();wake();cacheMedia();audioControls()
 }
 function hostMenuNew(){switchClass(activeClass)}
 function hostHelp(){popup('<h2>課堂連線</h2>學生掃碼後確認自己的固定座位。若無法連線，請在「老師開房」選好班別，再展開「連線說明與備用方式」。<p>續玩請選原班「延續進度」，學生在同一瀏覽器用原房間與座位加入。無痕模式、清除網站資料或更換裝置可能造成進度遺失。</p>')}
-function ctrl(){
+function ctrl(){if(proctorHost())return rosterExam()
  $('#ctrl').innerHTML=(!hostState.run?'<button class="main" onclick="goHost()">開始挑戰</button>':'<button class="main" onclick="holdHost()">'+(hostState.hold?'繼續挑戰':'暫停挑戰')+'</button><button onclick="hostState.more++;broadcast()">各加 5 分鐘</button>')+'<b id="notice"></b>'
 }
-function goHost(){hostState.run=true;broadcast();ctrl()}
+function goHost(){if(proctorHost())return startExam();hostState.run=true;broadcast();ctrl()}
 function holdHost(){hostState.hold=!hostState.hold;if(hostState.hold)stopAudio();broadcast();ctrl()}
 function broadcast(){hostState.rev++;put('control.'+room,hostState);tx?.(hostState)}
 const liveCount=()=>periods[activeClass].filter(s=>Date.now()-hostSeen[s]<15500).length
-function roster(){if(!$('#seats'))return;$('#count').textContent=liveCount()+' / '+periods[activeClass].length+' 已加入';$('#seats').innerHTML=periods[activeClass].map(s=>{let d=students[s],live=Date.now()-hostSeen[s]<15500;return `<div class="seat ${live?'live':''}"><b>${s} 號 · ${names[s-1]}</b>　${live?(d?.ready?'● 已加入 · 就緒':'● 已加入 · 選對手中'):d?'○ 連線中斷':'等待中'}　${d?d.done+' / 100 題':''} ${d&&showGraph?'　答對 '+d.score+' 題':''}<div class="progress" style="margin-bottom:1px"><div style="width:${d?.done||0}%"></div></div></div>`}).join('')}
-function report(){let data=Object.values(students),miss=range(0,100).map(i=>[i+1,data.filter(d=>d.miss.includes(i)).length]).filter(p=>p[1]).sort((a,b)=>b[1]-a[1]);popup('<h2>老師查看 · 首次作答</h2><p>投影中請先關閉大螢幕分享。未答題不計入錯題。</p><button class="main wide" onclick="pop.close();details()">開啟個人成績</button>');window.details=()=>popup('<h2>'+periodTitle[activeClass]+' · '+bookName()+' · 教室紀錄</h2>'+data.map(d=>'<p>'+d.seat+' 號　答對 '+d.score+' / 已答 '+d.done+'　聽力 '+d.listen+' / 21　筆試 '+(d.score-d.listen)+' / 79'+(currentBook===2?'<br>模擬 '+d.sim+' / 64　加強 '+d.work+' / 36':'')+'<br>最近重答正確 '+(d.fixed?.length||0)+' 題<br>錯題 '+(d.miss.map(x=>x+1).join('、')||'—')+'</p>').join('')+'<h3>最常錯的十題</h3>'+miss.slice(0,10).map(p=>'<details><summary>第 '+p[0]+' 題 · '+p[1]+' 人</summary>'+questionRef(p[0]-1)+'<br>'+questionText(p[0]-1)+'<br>'+explain(p[0]-1)+'</details>').join('')+data.map(d=>'<button class="wide main" onclick="chooseFilm('+d.seat+')">'+d.seat+' 號 · 製作個人 MP4</button>').join('')+'<button class="wide" onclick="csv()">儲存 CSV</button>')}
+function roster(){if(proctorHost())return rosterExam();if(!$('#seats'))return;$('#count').textContent=liveCount()+' / '+periods[activeClass].length+' 已加入';$('#seats').innerHTML=periods[activeClass].map(s=>{let d=students[s],live=Date.now()-hostSeen[s]<15500;return `<div class="seat ${live?'live':''}"><b>${s} 號 · ${names[s-1]}</b>　${live?(d?.ready?'● 已加入 · 就緒':'● 已加入 · 選對手中'):d?'○ 連線中斷':'等待中'}　${d?d.done+' / 100 題':''} ${d&&showGraph?'　答對 '+d.score+' 題':''}<div class="progress" style="margin-bottom:1px"><div style="width:${d?.done||0}%"></div></div></div>`}).join('')}
+function report(){if(proctorHost())return examReport();let data=Object.values(students),miss=range(0,100).map(i=>[i+1,data.filter(d=>d.miss.includes(i)).length]).filter(p=>p[1]).sort((a,b)=>b[1]-a[1]);popup('<h2>老師查看 · 首次作答</h2><p>投影中請先關閉大螢幕分享。未答題不計入錯題。</p><button class="main wide" onclick="pop.close();details()">開啟個人成績</button>');window.details=()=>popup('<h2>'+periodTitle[activeClass]+' · '+bookName()+' · 教室紀錄</h2>'+data.map(d=>'<p>'+d.seat+' 號　答對 '+d.score+' / 已答 '+d.done+'　聽力 '+d.listen+' / 21　筆試 '+(d.score-d.listen)+' / 79'+(currentBook===2?'<br>模擬 '+d.sim+' / 64　加強 '+d.work+' / 36':'')+'<br>最近重答正確 '+(d.fixed?.length||0)+' 題<br>錯題 '+(d.miss.map(x=>x+1).join('、')||'—')+'</p>').join('')+'<h3>最常錯的十題</h3>'+miss.slice(0,10).map(p=>'<details><summary>第 '+p[0]+' 題 · '+p[1]+' 人</summary>'+questionRef(p[0]-1)+'<br>'+questionText(p[0]-1)+'<br>'+explain(p[0]-1)+'</details>').join('')+data.map(d=>'<button class="wide main" onclick="chooseFilm('+d.seat+')">'+d.seat+' 號 · 製作個人 MP4</button>').join('')+'<button class="wide" onclick="csv()">儲存 CSV</button>')}
 function csv(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff座號,已答,答對,聽力,筆試,重答正確,錯題,版本,模擬答對,加強答對\n'+Object.values(students).map(d=>[d.seat,d.done,d.score,d.listen,d.score-d.listen,d.fixed?.length||0,d.miss.map(x=>x+1).join(' '),bookName(),currentBook===2?d.sim:'',currentBook===2?d.work:''].join(',')).join('\n')],{type:'text/csv'}));a.download='Avy_Coral_Bay_Class'+activeClass+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-function sendStats(){if(!tx||!state)return;readyState();let ids=range(0,100).filter(i=>state.a[i]!=null),miss=ids.filter(i=>!correct(i));tx({seat,book:currentBook,sim:score(64),work:score(100)-score(64),fixed:miss.filter(i=>state.recall[i]?.last),ready:state.mode!=='intro',done:ids.length,score:ids.length-miss.length,listen:ids.filter(i=>i<21&&correct(i)).length,miss})}
+function sendStats(){if(!tx||!state)return;readyState();let ids=range(0,100).filter(i=>state.a[i]!=null),miss=ids.filter(i=>!correct(i));tx({...(room?examPacket():{}),seat,book:currentBook,sim:score(64),work:score(100)-score(64),fixed:miss.filter(i=>state.recall[i]?.last),ready:state.mode!=='intro',done:ids.length,score:ids.length-miss.length,listen:ids.filter(i=>i<21&&correct(i)).length,miss})}
 function receive(m){
  if(!m||typeof m!='object')return
  if(role=='host'){
  if((m.book??1)!==currentBook){if(m.book)tx?.(hostState);if(!m.book&&$('#notice'))$('#notice').textContent='請舊頁面的學生重新掃碼';return}
  if(!Array.isArray(m.fixed)||!m.fixed.every(i=>Number.isInteger(i)&&i>=0&&i<100)||!periods[activeClass].includes(m.seat)||![m.score,m.listen,m.done].every(n=>Number.isInteger(n)&&n>=0&&n<=100)||!Array.isArray(m.miss)||m.miss.length>100||!m.miss.every(n=>Number.isInteger(n)&&n>=0&&n<100))return
+ if(proctorHost())return acceptExam(m)
  if(students[m.seat]?.done>m.done){tx?.(hostState);return}
  let fresh=!hostSeen[m.seat]||Date.now()-hostSeen[m.seat]>10000;students[m.seat]=m;hostSeen[m.seat]=Date.now();put('list.'+room,students);roster();if(fresh)tx?.(hostState)
  }else{
@@ -72,6 +78,8 @@ function receive(m){
  put('slot.'+room,activeClass)
  last=Date.now();online=true
  if(m.rev<(state.rev??-1))return
+ if(m.timed===1)return receiveExam(m)
+ if(formal())return
  let first=!running,change=paused!==m.hold;paused=m.hold;running=m.run
  if(m.more>state.more){state.extra+=(m.more-state.more)*300;state.more=m.more}
  state.rev=m.rev
@@ -86,7 +94,7 @@ async function network(){
  if(!crypto.subtle){onlineMsg='請用 HTTPS 開啟';return}
  let enc=new TextEncoder(),digest=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(t))),id=Array.from(await digest('bay:'+room),b=>b.toString(16).padStart(2,'0')).join('').slice(0,32),hostSide=role==='host'
  let secret=await crypto.subtle.importKey('raw',await digest('avylink/'+room),'AES-GCM',false,['encrypt','decrypt'])
- async function pack(d){let iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},secret,enc.encode(JSON.stringify({h:hostSide,d})));return btoa(String.fromCharCode(...iv,...new Uint8Array(c)))}
+ async function pack(d){let iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},secret,enc.encode(JSON.stringify({h:hostSide,d:hostSide&&d.timed?{...d,sent:Date.now()}:d})));return btoa(String.fromCharCode(...iv,...new Uint8Array(c)))}
  async function unpack(x){try{if(typeof x!='string'||x.length>4096)return;let v=Uint8Array.from(atob(x),c=>c.charCodeAt(0)),m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.slice(0,12)},secret,v.slice(12))));if(m.h===!hostSide)receive(m.d)}catch{}}
  if(room[0]=='R'){
  let topic='avycb/v1/'+id+'/',client=new Paho.Client('wss://broker.emqx.io:8084/mqtt','bay'+rand(15))
@@ -146,14 +154,14 @@ function resetTrack(){
  audio.pause();playing=0
 }
 function stopAudio(){resetTrack();if(inListening())audioControls();else now('已停止')}
-window.addEventListener('pagehide',stopAudio)
+window.addEventListener('pagehide',()=>{if(audioBusy()){beganOnPage=false;armed=false}stopAudio()})
 window.addEventListener('storage',e=>{
  if(!inListening()||e.key!=='bay4.'+audioKey())return
  if(playing){checkpoint=null;stopAudio();now('這份進度已在另一頁更新，請只使用一個分頁。')}
  else audioControls()
 })
 function startListening(){
- if(!inListening()||!running||paused||playing)return
+ if(!inListening()||!running||paused||playing||sitting()&&(!armed||!examCanEdit(remainingTrack())))return
  const first=remainingTrack()
  if(first>=21)return audioControls()
  pop.close();resetTrack()
@@ -161,13 +169,14 @@ function startListening(){
  function validRun(){return token===turn&&inListening()&&running&&!paused}
  function fail(){
   if(!validRun())return
-  stopAudio();now('播放中斷，請檢查音量或網路，再按接續聽力。')
+  stopAudio();if(sitting()){armed=false;beganOnPage=false;preparation();return}draw();now('播放中斷，請檢查音量或網路，再按接續聽力。')
  }
  function next(i){
   if(!validRun())return
-  if(i>=21){playing=0;audioControls();return}
+  if(i>=21){playing=0;draw();audioControls();return}
   playing=i+1
-  if(state.i!==i){state.i=i;save();draw()}
+  if(sitting()&&!examCanEdit(i))return
+  state.i=i;save();listenPair(i)
   audioControls()
   once(i)
  }
@@ -177,7 +186,7 @@ function startListening(){
   if(round>2){next(remainingTrack());return}
   now('第 '+(i+1)+' 題　•　第 '+round+' 遍 / 2　｜　自動連播中')
   let saved=rec.time||0
-  audio.src='a'+(i+1)+'.mp3?v=ka'
+  audio.src=formal()?clips[i]:'a'+(i+1)+'.mp3?v=ka'
   audio.defaultPlaybackRate=audio.playbackRate=1
   audio.onloadedmetadata=()=>{
    if(validRun()&&saved>0)audio.currentTime=Math.min(saved,audio.duration)
@@ -228,11 +237,11 @@ function cacheMedia(){
  load();load()
 }
 function intro(){
- view('<div class="hero">'+sea(0,'<span class="tag">DAY 01　/　登陸</span>')+`<div class="intro"><div class="eyebrow">${seat?seat+' 號 · '+names[seat-1]:'單機模式'}</div><h2>選擇你的電腦對手</h2><b>${room?"跟隨老師的題庫":bookName()}</b><p class="sub">${room?"開始後會顯示題庫與題型。":currentBook===2?"模擬 64 題 ＋ 加強 36 題。另有 20 題自由加練。":""}</p><p>每答對一題得 10 木材。每關結束選一份物資。最後比誰的木材多。每完成一小回就能挑建物和位置，兩回後有機會遇到先前的錯題。答得快沒有額外分數。</p>${bots.map((b,i)=>'<button class="wide '+(i===1?'main':'')+'" onclick="choose('+i+')">'+b+'　 /　'+['輕鬆航線','標準航線','挑戰航線'][i]+'　 ·　目標 '+Math.round(100*rates[i])+' 題</button>').join('')}<p class="sub">三條航線的 100 題都一樣，只有電腦的得分不同。個人成績不含物資加分。</p></div></div>`)
+ view('<div class="hero">'+sea(0,'<span class="tag">DAY 01　/　登陸</span>')+`<div class="intro"><div class="eyebrow">${seat?seat+' 號 · '+names[seat-1]:'單機模式'}</div><h2>選擇你的電腦對手</h2><b>${room?"跟隨老師的題庫":bookName()}</b><p class="sub">${room?"開始後會顯示題庫與題型。":currentBook===2?"模擬 64 題 ＋ 加強 36 題。另有 20 題自由加練。":""}</p><p>每答對一題得 10 木材。${room?'正式考試共 64 題，交卷後才會開放建設與潮汐回顧。':'每關結束選一份物資。完成一小回可選建物和位置。'}答得快沒有額外分數。</p>${bots.map((b,i)=>'<button class="wide '+(i===1?'main':'')+'" onclick="choose('+i+')">'+b+'　 /　'+['輕鬆航線','標準航線','挑戰航線'][i]+'　 ·　目標 '+Math.round(100*rates[i])+' 題</button>').join('')}<p class="sub">三條航線的 100 題都一樣，只有電腦的得分不同。個人成績不含物資加分。</p></div></div>`)
 }
-function waiting(){view('<div class="card smallhero center">'+sea(Math.min(state.level,7))+'<h2>'+seat+' 號 · '+names[seat-1]+' 已就位</h2><p id="wait">正在連線，請等老師開始。</p><button onclick="detach()">不等連線，直接在本機開始</button></div>')}
-function detach(){if(!confirm('將保留本機進度。老師無法同步控制這台平板，重新進房可恢復連線。'))return;location.href=location.pathname+'?offline=1#join='+room+'&slot='+activeClass}
-function choose(i){state.bot=i;state.mode='quiz';save();if(running)draw();else waiting()}
+function waiting(){if(formal()&&state.exam.from){running=true;staged=true;if(state.exam.phase===0&&remainingTrack()<21)preparation();else draw();enforceExam();return}view('<div class="card smallhero center">'+sea(Math.min(state.level,7))+'<h2>'+seat+' 號 · '+names[seat-1]+' 已就位</h2><p id="wait">正在連線，請等老師開始。</p></div>')}
+function detach(){if(formal())return;if(!confirm('將保留本機進度。老師無法同步控制這台平板，重新進房可恢復連線。'))return;location.href=location.pathname+'?offline=1#join='+room+'&slot='+activeClass}
+function choose(i){state.bot=i;state.mode='quiz';save();if(formal()){if(!state.exam.phase)preparation();enforceExam();return}if(running)draw();else waiting()}
 function save(){if(role==='student'){put(key,state);sendStats()}}
 function correct(i){return state.a[i]===Q[i].k}
 function answered(i){return state.a[i]!=null}
@@ -242,14 +251,14 @@ function cpu(end){return Math.round(rates[state.bot]*Math.min(end,100))*10}
 function wood(end){return score(Math.min(end,100))*10+state.bonus}
 // Classroom reports are teacher-only. On a student's device solutions are
 // available after submission, including when a saved final result is reopened.
-function examActive(){return role==='student'&&state&&state.mode!=='finish'}
+function examActive(){return role==='student'&&state&&state.mode!=='finish'&&!(formal()&&state.exam.phase===2&&state.level<=3)}
 function canReview(i){
- return role!=='student'||(!examActive()&&answered(i)&&(i<100||ids(7).every(answered)))
+ return role!=='student'||formal()&&state.exam.phase===2&&i<64||(!examActive()&&answered(i)&&(i<100||ids(7).every(answered)))
 }
 function explain(i){if(!canReview(i))return '';let q=Q[i];return '<div class="hint"><b>答案 '+A[q.k]+'　'+(i>=3?q.o[q.k]:'')+'</b><br>'+q.e+(q.s?'<p>'+q.s.split('~').map(l=>l.slice(1)).join(' ')+'</p><button onclick="startAudio('+i+',false)">▶ 重聽</button> <button onclick="stopAudio()">停止</button><div id="now"></div>':'')+'</div>'}
 function remaining(){return Math.max(0,minutes[state.level]*60+state.extra-state.elapsed)}
 function tick(){
- if(!$('#clock'))return;let t=remaining();$('#clock').textContent=t?String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'):'可繼續作答'
+ if(!$('#clock'))return;if(sitting()){$('#clock').textContent=stageLabel(state.exam,teacherTime());return}let t=remaining();$('#clock').textContent=t?String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'):'可繼續作答'
 }
 setInterval(()=>{
  if(role==='host')roster()
@@ -264,6 +273,7 @@ function draw(){
  readyState();dispose3();
  if(paused)return view('<section class="card center smallhero">'+sea(Math.min(state.level,7))+'<h2>暫時靠岸</h2>老師已暫停，進度已保留。</section>')
  if(review)return quiz()
+ if(state.mode==='submitted')return submitted()
  if(state.mode==='build')return buildPanel()
  if(state.mode==='recall')return drill()
  if(state.mode==='intro')return intro()
@@ -275,25 +285,31 @@ function quiz(){
  readyState();if(review&&!canReview(review.list[review.at]))review=null;
  let i=review?review.list[review.at]:state.i,q=Q[i],l=state.level,read=q.p,arr=review?review.list:ids(),pos=arr.indexOf(i),pics=i<3
  let prev=$('.reader'),scroll=prev?.dataset.id==read?prev.scrollTop:0
+ if(sitting()) { arr=state.exam.phase?range(21,64):range(0,21);pos=arr.indexOf(i) }
  let listen=i<21&&!review,controls=listen&&role==='student'?listeningPanel():''
- let html=`<div class="bar"><span class="chip">${review?'訂正模式':'第 '+(l+1)+' 站 · '+titles[l]}</span><b>${pos+1} / ${arr.length}</b>${review?'':'<span class="clock" id="clock"></span><button class="mini" onclick="island()"><img src="harbor.webp" alt="">我的島</button>'}<span class="spacer"></span>${review?'<button onclick="backReview()">結束訂正</button>':'<button id="flag" onclick="flag()"> '+(state.flags[i]?'★ 已標記':'☆ 標記')+'</button><button onclick="navigatorPanel()">題號表</button>'}</div>
+ let html=`<div class="bar"><span class="chip">${review?'訂正模式':sitting()?(i<21?'聽力檢查':'閱讀 · 第 '+(i+1)+' 題'):'第 '+(l+1)+' 站 · '+titles[l]}</span><b>${pos+1} / ${arr.length}</b>${review?'':'<span class="clock" id="clock"></span><button class="mini" onclick="island()"><img src="harbor.webp" alt="">我的島</button>'}<span class="spacer"></span>${review?'<button onclick="backReview()">結束訂正</button>':'<button id="flag" onclick="flag()"> '+(state.flags[i]?'★ 已標記':'☆ 標記')+'</button><button onclick="navigatorPanel()">題號表</button>'}</div>
  <div class="work ${read?'':'single'}">${read?'<section class="reader card" data-id="'+read+'"><div class="controls"><button class="sub" onclick="zoom()">放大圖表</button><button class="sub" onclick="highlight()">畫重點</button><button class="sub" onclick="clearInk()">清除</button></div><article class="marks">'+paper(read,i+1)+'</article></section>':''}
  <section class="quiz card"><div class="eyebrow">${l===7&&i>=100?'BONUS '+(i-99):'QUESTION '+String(i+1).padStart(2,'0')}　 /　${questionRef(i)}</div><h3>${questionText(i)}</h3>${controls}
  <div id="answers" class="${pics?'pics':''}">${q.o.map((o,j)=>'<button class="option" onclick="selectAnswer('+j+')" '+(review&&review.show?'disabled':'')+'><b>'+A[j]+'</b>'+(pics?'<div class="picture">'+listenPic(i,j)+'</div>':o)+'</button>').join('')}</div>
- ${review?(review.show?'<div class="sub">初答 '+A[state.a[i]]+(review.try!=null?'　重答 '+A[review.try]:'')+'</div>'+explain(i):'<div class="controls"><button onclick="reveal()">查看解析</button>'+(i<21?'<button onclick="startAudio('+i+',false)">▶ 重聽</button><small id="now"></small>':'')+'</div>'):''}
+ ${review?(review.show?'<div class="sub">初答 '+(A[state.a[i]]||'未答')+(review.try!=null?'　重答 '+A[review.try]:'')+'</div>'+explain(i):'<div class="controls"><button onclick="reveal()">查看解析</button>'+(i<21?'<button onclick="startAudio('+i+',false)">▶ 重聽</button><small id="now"></small>':'')+'</div>'):''}
  <div class="nav"><button onclick="move(-1)" ${pos===0?'disabled':''}>‹ 上一題</button><span class="sub" id="status"></span><button class="main" onclick="move(1)">${pos===arr.length-1?(review?'完成訂正':'檢查交卷') :(!review&&endAt[state.mini]===i?'去建設 ›':'下一題 ›')}</button></div></section></div>`
  view(html);if(read){$('.graphic').onclick=zoom;paint(read);$('.reader').scrollTop=scroll;locateSource(i+1)}styleOptions();tick();if(listen)audioControls()
+ if(sitting()){
+  $('.mini')?.remove()
+  $('.nav .main').textContent=pos===arr.length-1?'檢查作答':'下一題 ›'
+ }
 }
-function styleOptions(){let i=review?review.list[review.at]:state.i;document.querySelectorAll('.option').forEach((b,j)=>{b.className='option '+(review?(review.show?(j===Q[i].k?'good':j===(review.try??state.a[i])?'wrong':''):''):(state.a[i]===j?'selected':''));b.setAttribute('aria-pressed',String(b.classList.contains('selected')))})
- $('#status').textContent=review?'不影響初答':state.lock?.[i]?'已結算 '+A[state.a[i]]:answered(i)?'已選 '+A[state.a[i]]:'尚未作答'}
-function selectAnswer(j){if(review){if(!canReview(review.list[review.at]))return;recordRetry(review.list[review.at],j);review.try=j;reveal();return}if(state.lock?.[state.i])return;state.a[state.i]=j;styleOptions();save()}
+function styleOptions(){let i=review?review.list[review.at]:state.i;document.querySelectorAll('#answers .option,.currentQ:not([inert]) .option').forEach((b,j)=>{b.className='option '+(review?(review.show?(j===Q[i].k?'good':j===(review.try??state.a[i])?'wrong':''):''):(state.a[i]===j?'selected':''));b.setAttribute('aria-pressed',String(b.classList.contains('selected')))})
+ $('#status').textContent=review?'不影響初答':state.lock?.[i]?'已結算 '+(A[state.a[i]]||'未答'):answered(i)?'已選 '+A[state.a[i]]:'尚未作答'}
+function selectAnswer(j){if(sitting()){if(!examCanEdit(state.i))return;state.exam.serial++}if(review){if(!canReview(review.list[review.at]))return;recordRetry(review.list[review.at],j);review.try=j;reveal();return}if(state.lock?.[state.i])return;state.a[state.i]=j;styleOptions();save()}
 function reveal(){if(!review||!canReview(review.list[review.at]))return;stopAudio();review.show=true;quiz()}
 function move(step){if(audioBusy())return;stopAudio();if(review){if(review.at+step>=review.list.length)return backReview();review.at+=step;review.show=false;review.try=null;return quiz()}
+ if(sitting()){let target=state.i+step;return target>=(state.exam.phase?64:21)?examNumbers():jump(target)}
  if(state.i+step>=cuts[state.level+1])return navigatorPanel();if(step>0&&endAt.includes(state.i)&&nextBuild(state.i))return;jump(state.i+step)}
-function jump(i){if(audioBusy()||review||state.mode!=="quiz"||!ids().includes(i))return;pop.close();stopAudio();state.i=i;save();draw()}
+function jump(i){if(sitting()){if(playing||!Number.isInteger(i)||!examCanEdit(i)||!state.exam.phase&&remainingTrack()<21)return;pop.close();state.i=i;state.level=cuts.findIndex(k=>k>i)-1;save();return draw()}if(audioBusy()||review||state.mode!=="quiz"||!ids().includes(i))return;pop.close();stopAudio();state.i=i;save();draw()}
 function flag(){state.flags[state.i]=!state.flags[state.i];save();$('#flag').textContent=state.flags[state.i]?'★ 已標記':'☆ 標記'}
-function navigatorPanel(){if(audioBusy()||review||state.mode!=="quiz")return;let pendingAudio=inListening()&&remainingTrack()<21,left=ids().filter(i=>!answered(i));popup(`<h2>${titles[state.level]} · ${left.length?'還有 '+left.length+' 題':'全部已作答'}</h2><div class="sub">淺綠已答，底部黃線是標記題。交卷後鎖定本關成績。</div><div class="numbers">${ids().map(i=>'<button class="num '+(answered(i)?'done ':'')+(state.flags[i]?'flag ':'')+(state.i===i?'current':'')+'" onclick="jump('+i+')">'+(i+1)+'</button>').join('')}</div>${pendingAudio?'<button class="main wide" onclick="startListening()">開始或接續聽力</button>':left.length?'<button class="main wide" onclick="jump('+left[0]+')">前往未答題</button>':'<button class="main wide" onclick="submitLevel()">確認交卷</button>'}`)}
-function submitLevel(){if(inListening()&&(playing||remainingTrack()<21))return;if(review||state.mode!=="quiz")return;if(ids().some(i=>!answered(i)))return;if(nextBuild(cuts[state.level+1]-1))return;pop.close();stopAudio();state.mode=state.level===7?'finish':'reward';save();draw()}
+function navigatorPanel(){if(sitting())return examNumbers();if(audioBusy()||review||state.mode!=="quiz")return;let pendingAudio=inListening()&&remainingTrack()<21,left=ids().filter(i=>!answered(i));popup(`<h2>${titles[state.level]} · ${left.length?'還有 '+left.length+' 題':'全部已作答'}</h2><div class="sub">淺綠已答，底部黃線是標記題。交卷後鎖定本關成績。</div><div class="numbers">${ids().map(i=>'<button class="num '+(answered(i)?'done ':'')+(state.flags[i]?'flag ':'')+(state.i===i?'current':'')+'" onclick="jump('+i+')">'+(i+1)+'</button>').join('')}</div>${pendingAudio?'<button class="main wide" onclick="startListening()">開始或接續聽力</button>':left.length?'<button class="main wide" onclick="jump('+left[0]+')">前往未答題</button>':'<button class="main wide" onclick="submitLevel()">確認交卷</button>'}`)}
+function submitLevel(){if(sitting())return;if(inListening()&&(playing||remainingTrack()<21))return;if(review||state.mode!=="quiz")return;if(ids().some(i=>!answered(i)))return;if(nextBuild(cuts[state.level+1]-1))return;pop.close();stopAudio();state.mode=state.level===7?'finish':'reward';save();draw()}
 function zoom(){popup('<div class="graphic">'+$('.graphic').innerHTML+'</div>')}
 function paint(id){
  const marks=state.ink[id]||[]
@@ -325,7 +341,7 @@ function paint(id){
 function highlight(){let sel=getSelection(),i=+$('.reader').dataset.id;if(sel.rangeCount&&!sel.isCollapsed){let r=sel.getRangeAt(0),p=[...document.querySelectorAll('.marks p')],j=p.findIndex(x=>x.contains(r.commonAncestorContainer));if(j>=0){let before=r.cloneRange();before.selectNodeContents(p[j]);before.setEnd(r.startContainer,r.startOffset);let a=before.toString().length;(state.ink[i]??=[]).push([j,a,a+r.toString().length]);sel.removeAllRanges();paint(i);save();return}}popup('長按選取同一段落的文字，再點「畫重點」。')}
 function clearInk(){delete state.ink[$('.reader').dataset.id];save();quiz()}
 function race(end){let me=wood(end),bot=cpu(end),max=Math.max(100,me,bot);return '<div class="controls"><b>你　'+me+' 木材</b><span class="spacer"></span>電腦 · '+bots[state.bot]+'　'+bot+'</div><div class="progress"><div style="width:'+100*me/max+'%"></div></div><div class="progress cpu"><div style="width:'+100*bot/max+'%"></div></div>'}
-function island(){if(audioBusy())return;return buildPanel(true)}
+function island(){if(sitting()||audioBusy())return;return buildPanel(true)}
 function reward(){
  let l=state.level,c=ids().filter(correct).length,miss=ids().length-c
  view('<section class="hero">'+sea(l+1,'<span class="tag">已解鎖　'+rewards[l+1]+'</span>')+`<div class="intro"><div class="eyebrow">MISSION 0${l+1}　/　COMPLETE</div><h2>${rewards[l+1]}建好了！</h2><p>本站答對 ${c} / ${ids().length} 題。${l===3?'完成 64 題模擬，現在休息 5 分鐘。':''}</p>${race(cuts[l+1])}
@@ -348,7 +364,7 @@ if(!params().has('demo')&&!params().has('sample')){
  if(params().has('join')&&!offlineSeat())joinMenu()
  else if(params().has('teacher'))hostMenu()
 }
-if(offlineSeat()){let r=params().get('join'),s=offlineSeat();activeClass=s===5?2:1;role='student';seat=s;key=r+'.'+s;state=get(key);if(state){useBook(state.book??1);running=true;draw()}else location.replace(location.pathname)}
+if(offlineSeat()){let r=params().get('join'),s=offlineSeat();activeClass=s===5?2:1;role='student';seat=s;key=r+'.'+s;state=get(key);if(state){useBook(state.book??1);if(formal()){network();waiting();enforceExam()}else{running=true;draw()}}else location.replace(location.pathname)}
 function demo(){
  useBook(2);
  role='demo';seat=0;key='example';running=true

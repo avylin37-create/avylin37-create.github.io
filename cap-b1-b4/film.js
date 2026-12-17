@@ -35,12 +35,13 @@ function chooseFilm(n){
  if(examActive())return
  filmSeat=n||seat||0
  let d=n?students[n]:null
- let missed=d?[...d.miss]:range(0,100).filter(i=>answered(i)&&!correct(i))
+ const timedFilm=d?d.closed===2:formal()&&state.exam.phase===2&&state.level<=3
+ let missed=d?[...d.miss]:range(0,timedFilm?64:100).filter(i=>(timedFilm||answered(i))&&!correct(i))
  let fixed=d?d.fixed||[]:missed.filter(i=>state.recall[i]?.last)
- if(d&&!d.done)return popup('這個座號還沒有作答。')
+ if(d&&!d.done&&!timedFilm)return popup('這個座號還沒有作答。')
  let mode=missed.length?'錯題複習':'全對精選'
- if(!missed.length&&d&&d.done<100)return popup('目前沒有錯題，請完成 100 題後再製作全對精選。')
- filmList=missed.length?[...missed.filter(i=>!fixed.includes(i)),...missed.filter(i=>fixed.includes(i))]:[2,16,33,42,49,62,77,88,97]
+ if(!timedFilm&&!missed.length&&d&&d.done<100)return popup('目前沒有錯題，請完成 100 題後再製作全對精選。')
+ filmList=missed.length?[...missed.filter(i=>!fixed.includes(i)),...missed.filter(i=>fixed.includes(i))]:timedFilm?[2,16,33,42,49,62]:[2,16,33,42,49,62,77,88,97]
  popup('<h2>'+(filmSeat?filmSeat+' 號 · ':'')+mode+' MP4</h2><p>先重答，再看中文解析。聽力含原音兩遍，筆試以文字講解。每支最多 10 題，還沒訂正成功的排在前面。影片只在本機製作，請逐支下載。</p>'+range(0,Math.ceil(filmList.length/10)).map(k=>'<button class="main wide" onclick="makeFilm('+k+')">第 '+(k+1)+' 支 · 題號 '+filmList.slice(10*k,10*k+10).map(i=>i+1).join('、')+'</button>').join(''))
 }
 async function codecReady(){

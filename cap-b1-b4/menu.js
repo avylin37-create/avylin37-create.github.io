@@ -49,9 +49,9 @@ function hostMenu(p=params().get('slot')==='2'?2:1){
  const t=previousRoom(p),back=valid(t),other=get('olderRoom.'+p)
  const past=[...new Set([other,...(get('archive.'+p)||[])])].filter(v=>valid(v)&&v!==t&&v!==previousRoom(3-p)&&(!get('slot.'+v)||get('slot.'+v)===p))
  sheet('老師開房',`<div class="classTabs">${[1,2].map(i=>'<button aria-pressed="'+(i===p)+'" onclick="hostMenu('+i+')">'+periodTitle[i]+'</button>').join('')}</div>
- <p>開房後自動顯示房間碼和 QR Code。請保持老師畫面開啟。${p===2?'只有 5 號，選好對手就能開始。':'只需 1～4 號，缺席也可開始。'}</p>
- ${back?'<button id="resumeRoom" class="wide main" onclick="host(previousRoom('+p+'),'+p+')">重開'+(p===2?'第二班':'第一班')+' · 延續進度（'+(get("control."+t)?.book===2?"115 題型版":"原題版")+'）</button>':''}
- <button class="wide ${back?'':'main'}" id="newRoom" onclick="newClass(${p},'R')">${p===2?'第二班':'第一班'} · 開新教室（115 題型版）</button>
+ <p>新教室採聽力 25 分鐘、閱讀 60 分鐘，到時自動收卷。請保持老師畫面開啟。${p===2?'只有 5 號，選好對手就能開始。':'只需 1～4 號，缺席也可開始。'}</p>
+ ${back?'<button id="resumeRoom" class="wide main" onclick="host(previousRoom('+p+'),'+p+')">重開'+(p===2?'第二班':'第一班')+' · 延續進度（'+(get("control."+t)?.timed?"正式監考":get("control."+t)?.book===2?"舊版挑戰":"原題版")+'）</button>':''}
+ <button class="wide ${back?'':'main'}" id="newRoom" onclick="newClass(${p},'R')">${p===2?'第二班':'第一班'} · 開新教室（115 正式監考）</button>
  ${past.length?'<details><summary>先前教室與成績（'+past.length+'）</summary>'+past.map(v=>'<button class="wide" onclick="host(&quot;'+v+'&quot;,'+p+')">'+(get('control.'+v)?.book===2?'115 題型版':'原題版')+' · '+v+'</button>').join('')+'</details>':''}
  <details><summary>連線說明與備用方式</summary><p class="sub">不同教室的進度分開保存。請使用原瀏覽器，不要清除網站資料。一般連線透過 EMQX 公開服務中轉加密訊息。備用由 PeerJS 協助配對。只同步座號、作答狀態和成績，請勿公開房間碼。</p><button class="wide" onclick="newClass(${p},'P')">備用 · 裝置直連</button>${valid(other)&&other!==t?'<button class="wide" onclick="host(get(\'olderRoom.'+p+'\'),'+p+')">回到本班前一間教室</button>':''}</details>`)
 }
@@ -62,9 +62,9 @@ function newClass(p,type){
  host(r,p)
 }
 async function switchClass(p){
- if(!confirm('切換教室會中斷本班連線，成績與進度會保留。要切換嗎？'))return
+ if(!confirm(proctorHost()&&hostState.from&&phaseAt(hostState,Date.now())<3?'切換教室後，原班倒數不會暫停。需重開原教室收卷。要切換嗎？':'切換教室會中斷本班連線，成績與進度會保留。要切換嗎？'))return
  stopAudio()
- if(hostState.run&&!hostState.hold){hostState.hold=true;hostState.rev++;put('control.'+room,hostState);await tx?.(hostState)}
+ if(!proctorHost()&&hostState.run&&!hostState.hold){hostState.hold=true;hostState.rev++;put('control.'+room,hostState);await tx?.(hostState)}
  location.replace(location.pathname+'?change='+Date.now()+'#teacher&slot='+p)
 }
 function joinMenu(){
