@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#083f53">
+<title>海島生存戰｜逐關試做 · Avy English</title>
+<link rel="stylesheet" href="ui.css?v=bay6">
+<style>
+body{background:#eaf6f4}header{background:#083f53;gap:10px;justify-content:space-between}
+header span{font-size:14px;color:#dcfff3}header b{color:white}header i{font-style:normal;color:#ffda70}
+header a{color:inherit;text-decoration:none;border:1px solid #ffffff70;border-radius:30px;padding:6px 13px;font-size:14px}
+main{max-width:1320px}main.start{max-width:1090px}
+.cove{background:linear-gradient(90deg,#074764 4%,#065873 43%,#06789728 76%),url(harbor.webp) right 48% / 59% auto no-repeat,#07566f;color:white;padding:24px 30px;border-radius:24px;margin-bottom:20px}
+.cove h1{font-size:clamp(28px,4vw,46px);margin:6px 0 12px}.cove p{margin:0;font-size:15px}.cove b{font-size:13px;color:#ffe599;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid a,.links a{text-decoration:none;color:inherit}
+.grid a{display:flex;align-items:center;background:white;gap:15px;padding:16px 19px;border-radius:18px;border:1px solid #d4e8e6;box-shadow:0 3px #d3e8e5}
+.grid a:hover,.grid a:focus-visible{border-color:#008c82;background:#f7fffc}
+.grid a:after{content:'›';margin-left:auto;font-size:25px;color:#006b71}
+.grid em{font:bold 21px/1 Arial;color:#045d62;display:grid;place-items:center;min-width:51px;height:51px;border-radius:16px;background:#daf5ef}
+.grid a:first-child em,.grid a:last-child em{background:#ffe6a0;color:#714000}
+.grid b{font-size:20px;display:block}.grid small{display:block;color:#335d64}
+.links{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0}
+.links a,.links button{background:white;border:1px solid #aad2ce;border-radius:30px;font-size:14px;padding:9px 14px;font-weight:bold;min-height:40px}
+.links .active,.links a:hover{background:#09645c;color:white}
+.links strong{font-size:15px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 auto 16px}.top select{max-width:100%;font-size:16px;flex:1 1 auto}
+.top button{background:white;border:1px solid #aed8d4}.top .main{background:#09645c}
+.slim{max-width:900px;margin:auto}.work>*{min-width:0}.reader{max-height:calc(100dvh - 174px)}
+.reader .controls{margin:0 0 12px}.reader button{font-family:Arial,sans-serif}
+.quiz h3{margin-bottom:14px}.quiz .eyebrow{letter-spacing:1px;font-size:14px}
+.audioBox{background:#ebf6f4;border-radius:16px;padding:12px 14px;margin:8px 0 14px}
+.audioBox .controls{margin:0;gap:8px}.audioBox button{background:#fff;font-size:16px}.audioBox button.main{background:#09645c}
+#now{display:block;margin-top:8px;min-height:20px}
+.nav{flex-wrap:wrap}.nav button{min-height:45px}.hint p{margin:10px 0 3px}
+#check{background:#ffda81;color:#593700}#feedback:empty{display:none}
+.numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+.num{width:100%}.num.current{outline:2px solid #066e66;outline-offset:1px}.dialoghead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.dialoghead h2{margin:0}
+#zoomed{width:min(96vw,970px)}#zoomed .graphic{font-size:20px}
+@media(max-width:830px){.reader{max-height:none}.graphic svg{max-height:none}.top{gap:7px}.top button,.top select{padding:7px 10px}.grid a{padding:13px;gap:11px}.grid small{font-size:13px}}
+@media(max-width:670px){.grid{grid-template-columns:1fr;gap:9px}.grid a{padding:10px 14px}.grid b{font-size:18px}.grid em{height:44px;min-width:44px;font-size:18px}.cove{padding:16px;background-position:center,right center;background-size:auto,64%;margin-bottom:13px}.cove p{font-size:13px;max-width:55%}.cove b{font-size:11px}.cove h1{font-size:26px}.links{gap:5px;margin:9px 0}.links strong{width:100%}.links a{font-size:13px;padding:8px 10px;min-height:36px}.top select{order:-1;width:100%}.top button{flex:1;font-size:14px}.top{margin-bottom:12px}.quiz,.reader{padding:14px}.nav{gap:4px}.nav button{font-size:14px;padding:6px 9px}header span{font-size:12px}header{gap:4px;padding:8px 12px}header b{font-size:15px}header a{font-size:13px;padding:7px 10px}.audioBox{padding:10px}.audioBox button{padding:7px 9px;font-size:14px}.pics{gap:5px}.pics .option{min-width:0}.reader .controls{margin:0 0 8px}dialog{padding:14px}.sub{font-size:13px}}
+</style>
+<header><b><i>✦</i> Avy English</b><span>試做專用 · 不計分</span><a href="./?v=bay7b">遊戲首頁</a></header>
+<main id="trial"></main>
+<dialog id="panel"></dialog><dialog id="zoomed"></dialog>
+<script src="bank.js"></script><script src="art.js?v=1219b"></script>
+<script>
+'use strict'
+const stages=['潮間帶聽力','森林補給','海灣調查','古道探險','營地修復','海圖解密','燈塔決戰','自由加練']
+const starts=[1,22,41,53,65,81,93,101,121],topics=['看圖、問答、言談理解','字彙與文法','地圖、表格、漫畫與圖表','失物招領、流程圖與克漏字','對話與文法','購物、餐點與圖表','長篇閱讀與推論','加練單選題']
+const find=s=>document.querySelector(s),main=find('#trial'),panel=find('#panel'),zoomed=find('#zoomed')
+const answers={},sound=new Audio(),letters='ABCD'
+let n=0,level=0,job=0,delay=0,revealed=false
+const section=i=>starts.findIndex(v=>v>i)-1,rangeTitle=l=>'第 '+starts[l]+'～'+(starts[l+1]-1)+' 題'
+const label=l=>(l===7?'加練':'第 '+(l+1)+' 關')+' · '+stages[l]
+function quick(){
+ return '<div class="links"><strong>聽力直達</strong>'+['辨識句意','基本問答','言談理解'].map((s,j)=>'<a class="'+(n>0&&n<=21&&(n<=3?0:n<=11?1:2)===j?'active':'')+'" href="#q'+[1,4,12][j]+'">'+s+'</a>').join('')+'</div>'
+}
+function list(){
+ main.className='start'
+ main.innerHTML='<section class="cove"><b>CORAL BAY　/　B1–B4</b><h1>海島生存戰</h1><p>選一關直接試做，隨時可換題。</p><p>100 題正式練習 ＋ 20 題加練</p></section>'+quick()+'<div class="grid">'+stages.map((t,l)=>'<a href="#q'+starts[l]+'"><em>'+(l===7?'＋':'0'+(l+1))+'</em><span><b>'+t+'</b><small>'+rangeTitle(l)+'　'+topics[l]+'</small></span></a>').join('')+'</div><p class="sub" style="margin-top:16px">使用正式版題目與錄音。試做答案僅保留在這個分頁，重整即清除。</p>'
+}
+function load(){
+ stopSound();panel.close();zoomed.close()
+ const m=/^#q(\d{1,3})$/.exec(location.hash)
+ n=m&&+m[1]>0&&+m[1]<=Q.length?+m[1]:0
+ revealed=false;level=section(n)
+ if(n)render();else list()
+ window.scrollTo(0,0)
+}
+function go(i){if(i===n){panel.close();return}location.hash=i?'q'+i:'stages'}
+function render(){
+ let q=Q[n-1],pic=n<=3,listen=n<=21
+ let kind=pic?'辨識句意':n<=11?'基本問答':listen?'言談理解':q.p?'閱讀題組':'單選題'
+ main.className=''
+ main.innerHTML=`<div class="${q.p?'':'slim'}">
+ <div class="top"><button onclick="go(0)">‹ 全部關卡</button><select aria-label="切換關卡" onchange="go(starts[+this.value])">${stages.map((v,l)=>'<option value="'+l+'" '+(l===level?'selected':'')+'>'+label(l)+'　'+rangeTitle(l)+'</option>').join('')}</select><button class="main" onclick="numbers()">題號表　${n} ▾</button></div>
+ ${listen?quick():''}
+ <div class="work ${q.p?'':'single'}">
+ ${q.p?'<section class="reader card"><div class="controls"><button class="sub" onclick="enlarge()">放大圖表</button></div><article class="marks">'+paper(q.p)+'</article></section>':''}
+ <section class="quiz card">
+ <div class="eyebrow">第 ${n} 題　/　${kind}${level===7?'　·　BONUS '+(n-100):''}</div>
+ <h3>${q.q.replace(' / ','<br>')}</h3>
+ ${listen?'<div class="audioBox"><div class="controls"><button class="main" id="twice" onclick="playTrack(2)">▶ 聽兩遍</button><button id="once" onclick="playTrack(1)">聽一遍</button><button onclick="stopSound()">停止</button></div><small class="sub" id="now" role="status">點按播放，兩遍之間停 3 秒。</small></div>':''}
+ <div id="answers" class="${pic?'pics':''}">${q.o.map((v,j)=>'<button class="option" onclick="pick('+j+')"><b>'+letters[j]+'</b>'+(pic?'<div class="picture">'+listenPic(n-1,j)+'</div>':v)+'</button>').join('')}</div>
+ <div class="nav"><button onclick="go(${n-1})" ${n===1?'disabled':''}>‹ 上一題</button><button id="check" onclick="showKey()">看解析</button><button class="main" id="next" onclick="go(${n===Q.length?0:n+1})">${n===Q.length?'全部關卡':n+1===starts[level+1]?'下一關 ›':'下一題 ›'}</button></div>
+ <div id="feedback" class="hint" aria-live="polite"></div></section></div></div>`
+ if(q.p)find('.graphic').onclick=enlarge
+ showOptions()
+}
+function showOptions(){
+ const q=Q[n-1]
+ document.querySelectorAll('.option').forEach((b,j)=>{
+  b.className='option '+(revealed&&q.k===j?'good':answers[n]===j?(revealed?'wrong':'selected'):'')
+  b.setAttribute('aria-pressed',String(answers[n]===j))
+ })
+ find('#check').textContent=revealed?'再試一次':'看解析'
+ find('#feedback').innerHTML=revealed?'<b>'+(answers[n]==null?'':answers[n]===q.k?'答對了！　':'妳選了 '+letters[answers[n]]+'　')+'答案 '+letters[q.k]+'</b><br>'+q.e+(q.s?'<p>'+q.s.split('~').map(v=>v.slice(1)).join('<br>')+'</p>':''):''
+}
+function pick(j){answers[n]=j;revealed=false;showOptions()}
+function showKey(){if(revealed)delete answers[n];revealed=!revealed;showOptions();if(revealed)find('#feedback').scrollIntoView({block:'nearest'})}
+function numbers(){
+ stopSound()
+ let html=''
+ for(let i=starts[level];i<starts[level+1];i++){
+  if(level===0&&[1,4,12].includes(i))html+=(i===1?'':'</div>')+'<b>'+({1:'辨識句意',4:'基本問答',12:'言談理解'})[i]+'</b><div class="numbers">'
+  html+='<button class="num '+(i===n?'current':answers[i]!=null?'done':'')+'" onclick="go('+i+')">'+i+'</button>'
+ }
+ panel.innerHTML='<div class="dialoghead"><h2>'+label(level)+'</h2><button onclick="panel.close()">關閉</button></div><p class="sub">點題號直接跳題。深綠是目前題目，淺綠是已答題目。</p>'+(level===0?'':'<div class="numbers">')+html+'</div>'
+ panel.showModal()
+}
+function enlarge(){
+ zoomed.innerHTML='<div class="dialoghead"><h2>第 '+n+' 題</h2><button onclick="zoomed.close()">關閉</button></div><div class="graphic">'+find('.reader .graphic').innerHTML+'</div>'
+ zoomed.showModal()
+}
+function statusLine(s){if(find('#now'))find('#now').textContent=s}
+function stopSound(){job++;clearTimeout(delay);sound.onended=sound.onerror=null;sound.pause();statusLine('已停止')}
+function playTrack(times){
+ stopSound()
+ const token=job
+ const fail=()=>{if(job===token)statusLine('音檔無法播放，請確認網路後再點一次。')}
+ sound.src='a'+n+'.mp3?v=ka'
+ sound.onerror=fail
+ function round(k){
+  if(token!==job)return
+  sound.currentTime=0;statusLine('第 '+n+' 題　·　第 '+k+' 遍 / '+times)
+  sound.onended=()=>{
+   if(token!==job)return
+   if(k===times){statusLine('播放完畢');return}
+   statusLine('3 秒後重播');delay=setTimeout(()=>round(k+1),3000)
+  }
+  sound.play().catch(fail)
+ }
+ round(1)
+}
+addEventListener('pagehide',stopSound)
+addEventListener('hashchange',load)
+load()
+</script></html>
