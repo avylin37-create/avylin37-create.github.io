@@ -212,3 +212,13 @@ function demo(){
 }
 if(params().has('demo'))demo()
 if(params().has('sample')){demo();chooseFilm(0)}
+
+// Scanning a second QR in the same browser tab can change only the fragment.
+// Re-enter through boot so the old socket and any playback are torn down first.
+window.addEventListener('hashchange',()=>{
+ const next=params()
+ if(['join','teacher','demo','courier','sample'].some(k=>next.has(k))){
+  if(role==='student'&&state&&key)put(key,state)
+  location.reload()
+ }
+})
