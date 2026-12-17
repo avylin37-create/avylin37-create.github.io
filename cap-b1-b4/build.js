@@ -25,7 +25,7 @@ function buildPanel(preview=false){
 function flatMap(t,preview){let b=document.createElement('div');b.className='flat';t.append(b);draw3=()=>{b.innerHTML=state.houses.concat(preview?[]:[{plot:selectedPlot,plan}]).map((h,i)=>'<span style="left:'+(50+plots[h.plot][0]*10)+'%;top:'+(52+plots[h.plot][1]*10)+'%">'+inventory[i][h.plan]+'</span>').join('')};draw3();dispose3=()=>{draw3=()=>{}}}
 async function launch3(target,preview){
  const T=await load3();if(!target.isConnected)return
- const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
+ let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})}catch{renderer=canvasRenderer(T)}
  renderer.setPixelRatio(Math.min(1.7,devicePixelRatio));let scene=new T.Scene(),cam=new T.OrthographicCamera(-7,7,5,-5,.1,90),world=new T.Group(),land=new T.Group(),town=new T.Group();scene.add(world);world.add(land,town)
  let sun=new T.DirectionalLight(0xffefcf,2.5);sun.position.set(-5,10,5);scene.add(sun,new T.HemisphereLight(0xfff8ee,0xa8cbdc,2.04))
  const geo={},mat={},v=new T.Vector3()
@@ -66,7 +66,7 @@ async function launch3(target,preview){
  let skiff=new T.Group();world.add(skiff);rock(skiff,wood,0,0,0,.76,.18,.35);post(skiff,wood,0,.67,0,.037,1.45);post(skiff,cream,.22,.73,0,.47,.91,0,3).scale.z=.06;post(skiff,red,-.26,.62,0,.43,.71,0,3).scale.z=.06
  let angle=.21,elev=.83,zoom=1,active=true,cv=renderer.domElement;target.replaceChildren(cv)
  let start=performance.now(),lastFrame=0,raf
- function drift(time){if(!active)return;raf=requestAnimationFrame(drift);if(time-lastFrame<78||document.hidden)return;lastFrame=time;let a=(time-start)/1000
+ function drift(time){if(!active)return;raf=requestAnimationFrame(drift);if(time-lastFrame<(renderer.cpu?165:78)||document.hidden)return;lastFrame=time;let a=(time-start)/1000
  skiff.position.set(Math.sin(a*.13+1)*5.62,-.48+.045*Math.sin(3*a),Math.cos(a*.13+1)*5.62);skiff.rotation.y=a*.13+1;skiff.rotation.z=.075*Math.sin(1.8*a)
  if(!preview&&town.children.length){let spot=town.children.at(-1);spot.position.y=.072+.066*Math.sin(a*3)}
  renderer.render(scene,cam)}
@@ -112,4 +112,55 @@ function retryInfo(){readyState();let ids=Object.keys(state.recall).map(Number).
 function nextBatch(){
  let wrong=range(0,100).filter(i=>!correct(i)&&!state.recall[i]?.last)
  if(wrong.length)revise(wrong);else popup('已重練的錯題都答對了，可以接著挑戰加練題。')
+}
+
+// Orthographic CPU rasterizer for tablets without hardware WebGL.
+function canvasRenderer(T){
+ const cv=document.createElement('canvas'),ctx=cv.getContext('2d'),vp=new T.Matrix4(),m=new T.Matrix4(),light=new T.Vector3(-.45,.8,.44).normalize()
+ let w,h,im,pixels,depth
+ function size(width,height){
+  const factor=Math.min(1.45,Math.sqrt(500000/(width*height)))
+  let W=Math.max(1,Math.round(width*factor)),H=Math.max(1,Math.round(height*factor))
+  if(W===w&&H===h)return
+  cv.width=w=W;cv.height=h=H;im=ctx.createImageData(w,h);pixels=new Uint32Array(im.data.buffer);depth=new Float32Array(w*h)
+ }
+ function face(ax,ay,az,bx,by,bz,cx,cy,cz,col){
+  let u=bx-ax,v=by-ay,r=cx-ax,t=cy-ay,det=u*t-v*r
+  if(det>=-.015)return
+  let x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(w-1,Math.ceil(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(h-1,Math.ceil(Math.max(ay,by,cy)))
+  let a=t/det,b=-r/det,c=-v/det,d=u/det,bz0=bz-az,cz0=cz-az
+  for(let y=y0;y<=y1;y++){
+   let p=(x0+.5-ax)*a+(y+.5-ay)*b,q=(x0+.5-ax)*c+(y+.5-ay)*d,at=y*w+x0
+   for(let x=x0;x<=x1;x++,p+=a,q+=c,at++){
+    if(p<-.0001||q<-.0001||p+q>1.0001)continue
+    let z=az+bz0*p+cz0*q
+    if(z<depth[at]){depth[at]=z;pixels[at]=col}
+   }
+  }
+ }
+ let screen=new Float32Array(4096),wp=new Float32Array(4096)
+ function draw(scene,cam){
+  pixels.fill(0);depth.fill(2);scene.updateMatrixWorld(true);cam.updateMatrixWorld(true);vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  scene.traverseVisible(o=>{
+   if(!o.isMesh)return
+   let g=o.geometry,xyz=g.attributes.position.array,idx=g.index?.array,mat=o.matrixWorld.elements,clr=o.material.color.getHex(),n=idx?.length||xyz.length/3
+   m.multiplyMatrices(vp,o.matrixWorld);let a=m.elements
+   if(screen.length<xyz.length){screen=new Float32Array(xyz.length);wp=new Float32Array(xyz.length)}
+   for(let i=0;i<xyz.length;i+=3){
+    let x=xyz[i],y=xyz[i+1],z=xyz[i+2]
+    screen[i]=(x*a[0]+y*a[4]+z*a[8]+a[12]+1)*w*.5;screen[i+1]=(1-x*a[1]-y*a[5]-z*a[9]-a[13])*h*.5;screen[i+2]=x*a[2]+y*a[6]+z*a[10]+a[14]
+    wp[i]=x*mat[0]+y*mat[4]+z*mat[8];wp[i+1]=x*mat[1]+y*mat[5]+z*mat[9];wp[i+2]=x*mat[2]+y*mat[6]+z*mat[10]
+   }
+   for(let j=0;j<n;j+=3){
+    let p=idx?3*idx[j]:j*3,q=idx?3*idx[j+1]:p+3,r=idx?3*idx[j+2]:q+3
+    let u=wp[q]-wp[p],v=wp[q+1]-wp[p+1],f=wp[q+2]-wp[p+2],x=wp[r]-wp[p],y=wp[r+1]-wp[p+1],z=wp[r+2]-wp[p+2]
+    let nx=v*z-f*y,ny=f*x-u*z,nz=u*y-v*x,inv=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1)
+    let s=.76+.1*ny*inv+.32*Math.max(0,(nx*light.x+ny*light.y+nz*light.z)*inv)
+    let col=0xff000000|(Math.min(255,(clr&255)*s+4)<<16)|(Math.min(255,((clr>>8)&255)*s+2)<<8)|Math.min(255,(clr>>16)*s)
+    face(screen[p],screen[p+1],screen[p+2],screen[q],screen[q+1],screen[q+2],screen[r],screen[r+1],screen[r+2],col)
+   }
+  })
+  ctx.putImageData(im,0,0)
+ }
+ return {domElement:cv,setPixelRatio(){},setSize:size,render:draw,dispose(){pixels=depth=im=null},forceContextLoss(){},cpu:true}
 }
