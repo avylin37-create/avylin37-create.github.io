@@ -1,54 +1,57 @@
 'use strict';
-const $=s=>document.querySelector(s),root=$('#app'),pop=$('#pop'),params=()=>new URLSearchParams(location.hash.slice(1)),A='ABCD',titles=['潮間帶聽力','森林補給','海灣調查','古道探險','營地修復','海圖解密','燈塔決戰','自由加練'],rewards=['篝火','帳篷','木棧橋','補給箱','高腳屋','帆船','燈塔','救援旗'],cuts=[0,21,40,52,64,80,92,100,120],minutes=[25,20,20,20,15,25,20,20],names=['海龜','海豚','飛魚','海星'],bots=['小浪','珊瑚','極光'],rates=[.45,.6,.76]
+const $=s=>document.querySelector(s),root=$('#app'),pop=$('#pop'),params=()=>new URLSearchParams(location.hash.slice(1)),A='ABCD',titles=['潮間帶聽力','森林補給','海灣調查','古道探險','營地修復','海圖解密','燈塔決戰','自由加練'],rewards=['篝火','帳篷','木棧橋','補給箱','高腳屋','帆船','燈塔','救援旗'],cuts=[0,21,40,52,64,80,92,100,120],minutes=[25,20,20,20,15,25,20,20],names=['海龜','海豚','飛魚','海星','海獺'],bots=['小浪','珊瑚','極光'],rates=[.45,.6,.76]
 const get=k=>{try{return JSON.parse(localStorage.getItem('bay4.'+k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem('bay4.'+k,JSON.stringify(v))}catch{$('#signal').textContent='無法儲存，請勿關閉頁面'}},range=(a,b)=>Array.from({length:b-a},(_,i)=>a+i),clean=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,13),rand=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>'23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[v%32]).join(''),valid=s=>/^[PR][2-9A-HJ-NP-Z]{12}$/.test(s)
 let state,room='',seat=0,key='',role='',online=false,last=0,onlineMsg='',paused=false,running=false,hostState,students={},startedAt=0,review=null,playing=0,tx,follow=-1,showGraph=false,hostSeen={},pending=false
-function view(t){dispose3();root.innerHTML=t;window.scrollTo(0,0);let hero=root.querySelector('.bayHero');if(hero)launch3(hero,true,true).catch(e=>{console.error(e);bayFail(hero)})}
+function view(t){dispose3();root.innerHTML=t;document.body.classList.toggle('atPort',!!root.querySelector('.port'));window.scrollTo(0,0);let hero=root.querySelector('.bayHero');if(hero)launch3(hero,true,true).catch(e=>{console.error(e);bayFail(hero)})}
 function popup(t){pop.innerHTML=t+'<button class="wide" onclick="pop.close()">關閉</button>';if(!pop.open)pop.showModal()}
 function sea(n,extra=''){return '<div class="sea bayHero">'+bayMarkup(extra)+'</div>'}
 function home(){if(!role||role==='demo'||confirm(role=='host'?'離開後暫停連線，原房號可在這台裝置重開。':'進度已存在這個瀏覽器，回到入口？'))location.replace(location.pathname+'?home='+Date.now())}
-function front(){
- let roomIn=clean(params().get('join')||''),old=get('last'),saved=get('solo'),code=roomIn||(old?.room||''),t=get('lastHost')
- view(`<section class="hero">${sea(7,'<span class="tag">✧　CORAL BAY　/　港灣小鎮</span><span class="coords">拖曳旋轉　·　雙指縮放</span>')}
- <div class="intro"><div class="eyebrow">AVY ENGLISH　 •　 會考英語 B1–B4</div><h1>海島生存戰</h1><p>潮水正漲。收集木材、搭起營地，搶在電腦船長前點亮燈塔！每人一座島，照自己的步調前進。</p>
- <div class="row"><input aria-label="房間碼" id="code" autocapitalize="characters" maxlength="16" placeholder="輸入房間碼" value="${code}"><select id="seat" aria-label="平板編號">${names.map((n,i)=>'<option value="'+(i+1)+'" '+(old?.seat==i+1?'selected':'')+'>'+(i+1)+' 號 · '+n+'</option>').join('')}</select></div>
- <button class="main wide" onclick="enter()">加入老師的教室　→</button><div id="msg" class="warn"></div>
- <div class="sub">四台平板請選不同號碼，不用輸入姓名。</div>
- <div class="sep"></div><div class="row"><button onclick="solo()">${saved?'繼續個人進度':'單機挑戰'}</button><button onclick="hostMenu()">老師開房</button></div>
- ${saved?'<button class="wide" onclick="solo(true)">重新開始單機挑戰</button>':''}
- ${t&&valid(t)?'<button class="wide" onclick="host(get(\'lastHost\'))">老師重開上一間教室</button>':''}
- </div></section><footer><a href="#demo" onclick="demo();return false">試玩 3D 建設</a>　•　<a href="#sample" onclick="demo();chooseFilm(0);return false">體驗錯題影片</a>　•　三版本混合練習　•　<a href="credits.txt">製作資訊</a></footer>`)
-}
-function enter(){let r=clean($('#code').value),s=+$('#seat').value;if(!valid(r))return $('#msg').textContent='請掃描老師的 QR Code 或輸入完整 13 碼。';location.hash='join='+r;put('last',{room:r,seat:s});play(r,s)}
 function solo(fresh=false){if(fresh){if(!confirm('清除這台平板的單機進度，重新挑戰？'))return;put('solo',null)}play('',0)}
-function hostMenu(){popup(`<h2>建立四人教室</h2><p>老師用一台電腦或大螢幕，學生用四台平板。每人獨立與電腦比賽。請讓老師頁面保持開啟。</p><button class="main wide" onclick="host('R'+rand(12))">四人連線 · 建議使用</button><button class="wide" onclick="host('P'+rand(12))">備用 · 裝置直連</button><p class="sub">四人連線透過 EMQX 公開服務中轉加密訊息。備用模式由 PeerJS 協助配對。只同步座號、作答狀態和成績，請勿公開房間碼。房間不同，進度分開。</p>`)}
-function host(r){
- pop.close();role='host';room=r;put('lastHost',r);hostState=get('control.'+r)||{run:false,hold:false,index:-1,rev:0,more:0};students=get('list.'+r)||{}
- let qr=qrcode(0,'M');qr.addData(location.origin+location.pathname+'#join='+r);qr.make()
- view(`<div class="teacher"><div class="card center"><div class="eyebrow">TEACHER　 /　${r[0]=='P'?'備用 · 直連':'四人連線'}</div><h2>掃碼登島</h2><div class="qr">${qr.createSvgTag({scalable:true,margin:12})}</div><div class="pin" style="font-size:clamp(18px,2vw,27px);letter-spacing:2px">${room}</div><p class="sub">學生各選 1～4 號，確認四台出現「已加入」。</p><button onclick="hostMenuNew()">建立新房間</button><button class="wide" onclick="hostHelp()">連線說明</button></div>
+function host(r,p=1){
+ if(!valid(r)||!periods[p]||previousRoom(3-p)===r||(get('slot.'+r)&&get('slot.'+r)!==p))return
+ let old=previousRoom(p)
+ if(old&&old!==r)put('olderRoom.'+p,old)
+ pop.close();role='host';activeClass=p;room=r;put(p===2?'lastHost5':'lastHost',r);put('slot.'+r,p)
+ hostState=get('control.'+r)||{run:false,hold:false,index:-1,rev:0,more:0}
+ hostState.slot=p;put('control.'+r,hostState)
+ const record=get('list.'+r)||{}
+ students=Object.fromEntries(Object.entries(record).filter(([id,d])=>periods[p].includes(+id)&&d?.seat===+id))
+ history.replaceState(null,'','#teacher&slot='+p)
+ let qr=qrcode(0,'M');qr.addData(location.origin+location.pathname+'#join='+r+'&slot='+p);qr.make()
+ view(`<div class="teacher"><div class="card center"><div class="eyebrow">老師　/　${r[0]=='P'?'備用 · 直連':'連線教室'}</div><h2>${periodTitle[p]}</h2><button class="changeClass" onclick="switchClass(${3-p})">切換到${periodTitle[3-p]} ⇄</button><p class="scanLabel">請學生掃碼加入</p><div class="qr">${qr.createSvgTag({scalable:true,margin:12})}</div><div class="roomLabel">房間碼</div><div class="roomCode">${room}</div><p class="sub">${p===2?"本班只有 5 號海獺。選好對手後即可開始。":"每人選自己的固定座位，動物是座位代號。"}</p><button onclick="hostMenuNew()">更換教室</button><button class="wide" onclick="hostHelp()">連線說明</button></div>
  <div class="card"><div class="row"><h2 id="count">等候平板</h2><button onclick="showGraph=!showGraph;roster()">顯示／隱藏成績</button></div><div id="seats"></div><div id="ctrl" class="controls"></div>
- <div class="sep"></div><h3>全班聽力廣播</h3><p class="sub">僅老師裝置播音。開賽前先確認四台都已選好對手。每題兩遍，間隔 3 秒，第二遍後留 5 秒。平板會自動翻題。</p>${playerUI()}<button class="wide" onclick="report()">課後成績與錯題統計</button></div></div>`)
+ <div class="sep"></div><h3>全班聽力廣播</h3><p class="sub">僅老師裝置播音。開賽前先確認學生已選好對手。每題兩遍，間隔 3 秒，第二遍後留 5 秒。平板會自動翻題。</p>${playerUI()}<button class="wide" onclick="report()">課後成績與錯題統計</button></div></div>`)
  ctrl();roster();network();wake();cacheMedia()
 }
-function hostMenuNew(){if(confirm('建立新房間後，學生需重新加入。要回入口嗎？'))location.replace(location.pathname+'?new='+Date.now())}
-function hostHelp(){popup('<h2>課堂連線</h2>先讓老師與四台平板連上網路。若四人連線失敗，請在入口選「老師開房 → 備用 · 裝置直連」，重新掃碼。同一場中斷可重開上一間教室，學生用相同瀏覽器、房間及座號重進。兩種連線都受阻時，可用單機挑戰，僅讓老師播放聽力。<p>試題進度會保存在原瀏覽器。關閉無痕模式、清除瀏覽資料或換裝置都可能使進度遺失。</p>')}
+function hostMenuNew(){switchClass(activeClass)}
+function hostHelp(){popup('<h2>課堂連線</h2>學生掃碼後確認自己的固定座位。若無法連線，請在「老師開房」選好班別，再展開「連線說明與備用方式」。<p>續玩請選原班「延續進度」，學生在同一瀏覽器用原房間與座位加入。無痕模式、清除網站資料或更換裝置可能造成進度遺失。</p>')}
 function ctrl(){
- $('#ctrl').innerHTML=(!hostState.run?'<button class="main" onclick="goHost()">開始全班挑戰</button>':'<button class="main" onclick="holdHost()">'+(hostState.hold?'繼續全班':'全班暫停')+'</button><button onclick="hostState.more++;broadcast()">各加 5 分鐘</button>')+'<b id="notice"></b>'
+ $('#ctrl').innerHTML=(!hostState.run?'<button class="main" onclick="goHost()">開始挑戰</button>':'<button class="main" onclick="holdHost()">'+(hostState.hold?'繼續挑戰':'暫停挑戰')+'</button><button onclick="hostState.more++;broadcast()">各加 5 分鐘</button>')+'<b id="notice"></b>'
 }
-function goHost(){if((liveCount()<4||Object.values(students).some(d=>!d.ready))&&!confirm('尚未四台就緒，要先開始嗎？'))return;hostState.run=true;broadcast();ctrl()}
+function goHost(){hostState.run=true;broadcast();ctrl()}
 function holdHost(){hostState.hold=!hostState.hold;if(hostState.hold)stopAudio();broadcast();ctrl()}
 function broadcast(){hostState.rev++;put('control.'+room,hostState);tx?.(hostState)}
-const liveCount=()=>[1,2,3,4].filter(s=>Date.now()-hostSeen[s]<15500).length
-function roster(){if(!$('#seats'))return;$('#count').textContent=liveCount()+' / 4 已加入';$('#seats').innerHTML=[1,2,3,4].map(s=>{let d=students[s],live=Date.now()-hostSeen[s]<15500;return `<div class="seat ${live?'live':''}"><b>${s} 號 · ${names[s-1]}</b>　${live?(d?.ready?'● 已加入 · 就緒':'● 已加入 · 選對手中'):d?'○ 連線中斷':'等待中'}　${d?d.done+' / 100 題':''} ${d&&showGraph?'　答對 '+d.score+' 題':''}<div class="progress" style="margin-bottom:1px"><div style="width:${d?.done||0}%"></div></div></div>`}).join('')}
-function report(){let data=Object.values(students),miss=range(0,100).map(i=>[i+1,data.filter(d=>d.miss.includes(i)).length]).filter(p=>p[1]).sort((a,b)=>b[1]-a[1]);popup('<h2>老師查看 · 首次作答</h2><p>投影中請先關閉大螢幕分享。未答題不計入錯題。</p><button class="main wide" onclick="pop.close();details()">開啟個人成績</button>');window.details=()=>popup('<h2>本次教室紀錄</h2>'+data.map(d=>'<p>'+d.seat+' 號　答對 '+d.score+' / 已答 '+d.done+'　聽力 '+d.listen+' / 21　筆試 '+(d.score-d.listen)+' / 79<br>最近重答正確 '+(d.fixed?.length||0)+' 題<br>錯題 '+(d.miss.map(x=>x+1).join('、')||'—')+'</p>').join('')+'<h3>最常錯的十題</h3>'+miss.slice(0,10).map(p=>'<details><summary>第 '+p[0]+' 題 · '+p[1]+' 人</summary>'+Q[p[0]-1].q+'<br>'+explain(p[0]-1)+'</details>').join('')+data.map(d=>'<button class="wide main" onclick="chooseFilm('+d.seat+')">'+d.seat+' 號 · 製作個人 MP4</button>').join('')+'<button class="wide" onclick="csv()">儲存 CSV</button>')}
-function csv(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff座號,已答,答對,聽力,筆試,重答正確,錯題\n'+Object.values(students).map(d=>[d.seat,d.done,d.score,d.listen,d.score-d.listen,d.fixed?.length||0,d.miss.map(x=>x+1).join(' ')].join(',')).join('\n')],{type:'text/csv'}));a.download='Avy_Coral_Bay.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const liveCount=()=>periods[activeClass].filter(s=>Date.now()-hostSeen[s]<15500).length
+function roster(){if(!$('#seats'))return;$('#count').textContent=liveCount()+' / '+periods[activeClass].length+' 已加入';$('#seats').innerHTML=periods[activeClass].map(s=>{let d=students[s],live=Date.now()-hostSeen[s]<15500;return `<div class="seat ${live?'live':''}"><b>${s} 號 · ${names[s-1]}</b>　${live?(d?.ready?'● 已加入 · 就緒':'● 已加入 · 選對手中'):d?'○ 連線中斷':'等待中'}　${d?d.done+' / 100 題':''} ${d&&showGraph?'　答對 '+d.score+' 題':''}<div class="progress" style="margin-bottom:1px"><div style="width:${d?.done||0}%"></div></div></div>`}).join('')}
+function report(){let data=Object.values(students),miss=range(0,100).map(i=>[i+1,data.filter(d=>d.miss.includes(i)).length]).filter(p=>p[1]).sort((a,b)=>b[1]-a[1]);popup('<h2>老師查看 · 首次作答</h2><p>投影中請先關閉大螢幕分享。未答題不計入錯題。</p><button class="main wide" onclick="pop.close();details()">開啟個人成績</button>');window.details=()=>popup('<h2>'+periodTitle[activeClass]+' · 教室紀錄</h2>'+data.map(d=>'<p>'+d.seat+' 號　答對 '+d.score+' / 已答 '+d.done+'　聽力 '+d.listen+' / 21　筆試 '+(d.score-d.listen)+' / 79<br>最近重答正確 '+(d.fixed?.length||0)+' 題<br>錯題 '+(d.miss.map(x=>x+1).join('、')||'—')+'</p>').join('')+'<h3>最常錯的十題</h3>'+miss.slice(0,10).map(p=>'<details><summary>第 '+p[0]+' 題 · '+p[1]+' 人</summary>'+Q[p[0]-1].q+'<br>'+explain(p[0]-1)+'</details>').join('')+data.map(d=>'<button class="wide main" onclick="chooseFilm('+d.seat+')">'+d.seat+' 號 · 製作個人 MP4</button>').join('')+'<button class="wide" onclick="csv()">儲存 CSV</button>')}
+function csv(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff座號,已答,答對,聽力,筆試,重答正確,錯題\n'+Object.values(students).map(d=>[d.seat,d.done,d.score,d.listen,d.score-d.listen,d.fixed?.length||0,d.miss.map(x=>x+1).join(' ')].join(',')).join('\n')],{type:'text/csv'}));a.download='Avy_Coral_Bay_Class'+activeClass+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function sendStats(){if(!tx||!state)return;readyState();let ids=range(0,100).filter(i=>state.a[i]!=null),miss=ids.filter(i=>!correct(i));tx({seat,fixed:miss.filter(i=>state.recall[i]?.last),ready:state.mode!=='intro',done:ids.length,score:ids.length-miss.length,listen:ids.filter(i=>i<21&&correct(i)).length,miss})}
 function receive(m){
  if(!m||typeof m!='object')return
  if(role=='host'){
- if(!Array.isArray(m.fixed)||!m.fixed.every(i=>Number.isInteger(i)&&i>=0&&i<100)||![1,2,3,4].includes(m.seat)||![m.score,m.listen,m.done].every(n=>Number.isInteger(n)&&n>=0&&n<=100)||!Array.isArray(m.miss)||m.miss.length>100||!m.miss.every(n=>Number.isInteger(n)&&n>=0&&n<100))return
+ if(!Array.isArray(m.fixed)||!m.fixed.every(i=>Number.isInteger(i)&&i>=0&&i<100)||!periods[activeClass].includes(m.seat)||![m.score,m.listen,m.done].every(n=>Number.isInteger(n)&&n>=0&&n<=100)||!Array.isArray(m.miss)||m.miss.length>100||!m.miss.every(n=>Number.isInteger(n)&&n>=0&&n<100))return
+ if(students[m.seat]?.done>m.done){tx?.(hostState);return}
  let fresh=!hostSeen[m.seat]||Date.now()-hostSeen[m.seat]>10000;students[m.seat]=m;hostSeen[m.seat]=Date.now();put('list.'+room,students);roster();if(fresh)tx?.(hostState)
  }else{
  if(typeof m.run!='boolean'||!Number.isInteger(m.rev)||!Number.isInteger(m.index)||m.index< -1||m.index>20)return
+ if((m.slot??1)!==activeClass){
+  if(!document.querySelector('#wrongClass')){
+   running=false;tx=null;stopAudio()
+   view('<div id="wrongClass" class="card center"><h2>房間碼和座位不同班</h2><p>請重新掃描老師的 QR Code，確認固定座位。</p><button class="main" onclick="location.replace(location.pathname)">回主選單</button></div>')
+  }
+  return
+ }
+ put('slot.'+room,activeClass)
  last=Date.now();online=true
  if(m.rev<(state.rev??-1))return
  let first=!running,change=paused!==m.hold;paused=m.hold;running=m.run
@@ -87,7 +90,7 @@ function playerUI(){return '<div class="controls"><select id="track" aria-label=
 function now(t){if($('#now'))$('#now').textContent=t}
 function stopAudio(){turn++;audio.pause();audio.onended=null;clearTimeout(gap);playing=0;now('已停止，按播放可從這題重聽。')}
 function startAudio(i,all){
- if(role==='host'&&hostState.hold)return now('請先繼續全班。')
+ if(role==='host'&&hostState.hold)return now('請先繼續挑戰。')
  stopAudio();let token=turn;playing=i+1;autoAll=all
  if(role==='host'){if(!hostState.run){hostState.run=true;ctrl()}hostState.index=i;broadcast()}
  else if(!review&&state.i!==i){state.i=i;save();draw()}
@@ -97,6 +100,7 @@ function startAudio(i,all){
  once(1)
 }
 function play(r,s){
+ if(r&&(!valid(r)||!periods[activeClass].includes(s)))return
  cacheMedia();room=r;seat=s;key=r?r+'.'+s:'solo';role='student'
  state=get(key)||{a:{},flags:{},mode:'intro',level:0,i:0,elapsed:0,extra:0,more:0,bot:1,loot:[],bonus:0,ink:{}}
  if(room){network();if(state.mode==='intro')intro();else waiting()}else{running=true;draw()}
@@ -112,7 +116,7 @@ function intro(){
  view('<div class="hero">'+sea(0,'<span class="tag">DAY 01　/　登陸</span>')+`<div class="intro"><div class="eyebrow">${seat?seat+' 號 · '+names[seat-1]:'單機模式'}</div><h2>選擇你的電腦對手</h2><p>每答對一題得 10 木材。每關結束選一份物資。最後比誰的木材多。每完成一小回就能挑建物和位置，兩回後有機會遇到先前的錯題。答得快沒有額外分數。</p>${bots.map((b,i)=>'<button class="wide '+(i===1?'main':'')+'" onclick="choose('+i+')">'+b+'　 /　'+['輕鬆航線','標準航線','挑戰航線'][i]+'　 ·　目標 '+Math.round(100*rates[i])+' 題</button>').join('')}<p class="sub">三條航線的 100 題都一樣，只有電腦的得分不同。個人成績不含物資加分。</p></div></div>`)
 }
 function waiting(){view('<div class="card smallhero center">'+sea(Math.min(state.level,7))+'<h2>'+seat+' 號 · '+names[seat-1]+' 已就位</h2><p id="wait">正在連線，請等老師開始。</p><button onclick="detach()">不等連線，直接在本機開始</button></div>')}
-function detach(){if(!confirm('將保留本機進度。老師無法同步控制這台平板，重新進房可恢復連線。'))return;location.href=location.pathname+'?offline=1#join='+room}
+function detach(){if(!confirm('將保留本機進度。老師無法同步控制這台平板，重新進房可恢復連線。'))return;location.href=location.pathname+'?offline=1#join='+room+'&slot='+activeClass}
 function choose(i){state.bot=i;state.mode='quiz';save();if(running)draw();else waiting()}
 function save(){if(role==='student'){put(key,state);sendStats()}}
 function correct(i){return state.a[i]===Q[i].k}
@@ -192,8 +196,11 @@ function finish(){
  <p class="sub">${retryInfo()}</p><button class="wide" onclick="nextBatch()">只練還沒答對的題目</button><button class="wide gold" onclick="island()">360° 參觀我的島</button><button class="main wide" onclick="chooseFilm(0)">製作我的錯題 MP4</button><p class="sub">遊戲木材包含 ${state.bonus} 份補給，不計入英文成績。這是練習分數，不換算會考等級。</p></div></section>`)
 }
 front()
-if(params().has('teacher'))hostMenu()
-if(location.search.includes('offline=1')&&valid(params().get('join')||'')&&get('last')){let r=params().get('join'),s=get('last').seat;role='student';seat=s;key=r+'.'+s;state=get(key);if(state){running=true;draw()}else location.replace(location.pathname)}
+if(!params().has('demo')&&!params().has('sample')){
+ if(params().has('join')&&!offlineSeat())joinMenu()
+ else if(params().has('teacher'))hostMenu()
+}
+if(offlineSeat()){let r=params().get('join'),s=offlineSeat();activeClass=s===5?2:1;role='student';seat=s;key=r+'.'+s;state=get(key);if(state){running=true;draw()}else location.replace(location.pathname)}
 function demo(){
  role='demo';seat=0;key='example';running=true
  state={a:{},flags:{},mode:'build',level:4,i:68,elapsed:0,extra:0,more:0,bot:1,loot:[],bonus:30,ink:{},mini:9,to:68,houses:range(0,9).map(i=>({plot:[0,2,9,8,1,10,3,11,4][i],plan:i%2}))}

@@ -33,7 +33,7 @@ function bayFail(t){
  t.querySelector('.float').textContent='模型未載入，請重整頁面'
 }
 async function getBay(){
- let buffers=await Promise.all([0,1,2,3].map(async n=>{let r=await fetch('pier'+n+'.bin');if(!r.ok)throw Error('island');return r.arrayBuffer()}))
+ let buffers=await Promise.all([0,1,2,3,4].map(async n=>{let r=await fetch('route'+n+'.bin');if(!r.ok)throw Error('island');return r.arrayBuffer()}))
  let a=await new Response(new Blob(buffers).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),v=new DataView(a),i=v.getUint32(0,true)+4,m=JSON.parse(new TextDecoder().decode(new Uint8Array(a,4,i-4)))
  let lib={}
  for(let [name,n,f] of m.meshes){
@@ -42,7 +42,7 @@ async function getBay(){
   for(let j=0;j<f*3;j++,i+=2)index[j]=v.getUint16(i,true)
   lib[name]={pos,colors,index}
  }
- return {lib,lots:m.lots,nodes:m.nodes}
+ return {lib,road:m.road,lots:m.lots,nodes:m.nodes}
 }
 async function launch3(target,preview,hero=false){
  const [T,data]=await Promise.all([load3(),bayData??=getBay()])
@@ -75,17 +75,118 @@ async function launch3(target,preview,hero=false){
   feet.push(model('Boot',.099*side,0,.283,0,1,walker))
   arms.push(model('Sleeve',.201*side,0,.552,0,1,walker))
  }
- function walk(t){
-  const cycle=.69*t,leg=Math.sin(t*8.1),u=Math.sin(cycle),a=Math.cos(cycle)
-  walker.scale.setScalar(.681)
-  walker.position.set(-2.363+u*.792,1.602+.29*Math.cos(u*1.361)+.033*Math.abs(leg),-.42)
-  walker.rotation.y=-1.47*Math.tanh(6*a)
-  for(let i of [0,1]){
-   feet[i].rotation.x=leg*(i?1:-1)*.669*Math.min(1,Math.abs(a)*3)
-   arms[i].rotation.x=-feet[i].rotation.x*.717
+ // Postal path in Blender coordinates. One stride is driven by metres travelled.
+ const road=data.road.map(([x,y,z])=>new T.Vector3(x,z,-y)),dist=[0]
+ for(let j=1;j<road.length;j++)dist.push(dist[j-1]+road[j].distanceTo(road[j-1]))
+ const end=dist.at(-1),shadow=model('StepShadow',0,0,0,0,1,flow),direct=params().has('courier')&&(!role||role==='demo')
+ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
+ function sample(d){
+  let lo=0,hi=road.length-1
+  while(hi-lo>1){let m=(hi+lo)>>1;if(dist[m]>d)hi=m;else lo=m}
+  return road[lo].clone().lerp(road[hi],clamp((d-dist[lo])/(dist[hi]-dist[lo])))
+ }
+ let along=dist[direct?103:122],dir=1,rest=0,pace=.648,metres=0,prevTime,heading=Math.PI/2
+ let following=false,talking=false,greet=0
+ const finder=document.createElement('button'),hi=document.createElement('button'),chat=document.createElement('div'),greeting=document.createElement('button')
+ finder.className='findPost';finder.textContent='✉　找送貨員'
+ hi.className='askPost';hi.textContent='聊聊';hi.setAttribute('aria-label','和送貨員聊天')
+ chat.className='postTalk';chat.setAttribute('role','group');chat.setAttribute('aria-label','送貨員對話')
+ greeting.className='postHello'
+ chat.hidden=hi.hidden=greeting.hidden=true;target.append(finder,hi,chat,greeting)
+ const zone=()=>along<dist[53]?0:along<dist[150]?1:along<dist[204]?2:3
+ const placeNames=['小羊花田','瀑布紅橋','海灣棧道','港口市集']
+ function say(kind){
+  const z=zone(),i=state?.mini??0
+  const lines=[
+   ['嗨！你有看到紅圍巾小羊嗎？我剛把明信片送進紅信箱。','沿花田旁的小路上坡，往右過紅橋，就能下山到市集。','小羊要我幫牠找向日葵。你看，花田就在牠旁邊！'],
+   ['嗨！站在橋中間，剛好可以看到兩層瀑布。','過橋往西是小羊花田，往東走木棧道就到漁港。','風車轉起來了！從瀑布山城看過去，還能看到山頂的風車。'],
+   ['小心腳下！這條木棧道連著紅橋和漁港。','下坡走到盡頭是海港，上坡過紅橋就能去花田。','船靠岸了！攤主正等我去拿今天的包裹。'],
+   ['嗨！我來找戴草帽的攤主。你想先逛哪個攤位？','從攤主旁沿著木棧道上坡，過紅橋再左轉，就能找到小羊。','今天漁船帶回新鮮的魚，隔壁還有剛出爐的麵包！']
+  ]
+  const mission=!state?'自己玩就能跟電腦比賽。完成一小回，就可以選位置蓋房子。':i>=16?'你的 16 次建設都完成了！可以回去看成績或重練錯題。':state.mode==='build'?'第 '+(i+1)+' 次建設可以選「'+inventory[i].join('」或「')+'」。按「島上選址」看看空地吧！':'你已經蓋好 '+i+' 座建築。下一次能選「'+inventory[i].join('」或「')+'」。'
+  chat.innerHTML='<div><b>送貨員　·　'+placeNames[z]+'</b><button aria-label="關閉對話" data-reply="close">×</button></div><p aria-live="polite">'+(kind===3?mission:lines[z][kind])+'</p><div>'+['問路','聽消息','我的任務'].map((x,j)=>'<button data-reply="'+(j+1)+'" aria-pressed="'+(j+1===kind)+'">'+x+'</button>').join('')+'</div>'
+ }
+ function closeChat(){
+  if(!talking)return
+  talking=false;chat.hidden=true;target.classList.remove('speaking');greet=0;pace=0
+ }
+ function release(){
+  closeChat();following=false;target.classList.remove('following');finder.textContent='✉　找送貨員'
+ }
+ function findPost(){
+  if(locked||markers)return
+  following=true;target.classList.add('following');finder.textContent='↶　回全島'
+  tourMode=3;focusId=null
+  target.querySelectorAll('.tour button').forEach(b=>b.setAttribute('aria-pressed','false'))
+  fly(walker.position.clone().add(new T.Vector3(0,.43,0)),.185,.069,.396,530)
+ }
+ function askPost(){
+  if(locked||markers||talking)return
+  if(!following)findPost()
+  talking=true;greet=0;chat.hidden=false;target.classList.add('speaking');say(0)
+  hi.hidden=true;greeting.hidden=true
+  if(calm){heading=angle;walker.rotation.y=heading;render()}
+ }
+ hi.onclick=askPost;finder.onclick=()=>following?resetBay():findPost()
+ chat.onclick=e=>{let reply=e.target.dataset.reply;if(reply==='close')closeChat();else if(reply)say(+reply)}
+ target.addEventListener('keydown',e=>{if(e.key==='Escape'&&talking){e.preventDefault();e.stopPropagation();closeChat()}})
+ function placePost(){
+  const hide=locked||markers||!active||hero&&!target.closest('.port')
+  finder.hidden=!!hide||talking
+  if(hide||talking){hi.hidden=greeting.hidden=true;return}
+  const head=walker.position.clone();head.y+=.875;head.project(cam)
+  const x=(head.x+1)*w/2,y=(1-head.y)*h/2
+  const canSee=x>27&&x<w-27&&y>36&&y<h-45
+  const meet=rest>1.1&&rest<5.1
+  greeting.hidden=!canSee||!meet||zoom>.52
+  hi.hidden=!canSee||(!following&&zoom>.61&&(!target.closest('.port')||x<140))||!greeting.hidden
+  if(!greeting.hidden||!hi.hidden){
+   const b=greeting.hidden?hi:greeting
+   b.style.left=x+'px';b.style.top=y+'px'
+   if(!greeting.hidden)b.textContent=dir===1?'嗨，船長！':'信送到了！'
   }
  }
- walk(0)
+ greeting.onclick=askPost
+ function walk(t){
+  let dt=prevTime==null?0:clamp(t-prevTime,0,.225);prevTime=t
+  if(talking)greet+=dt
+  else if(rest>0){
+   rest=Math.max(0,rest-dt)
+   if(!rest)dir=-dir
+  }else{
+   let left=dir===1?end-along:along
+   pace=Math.min(.655,pace+dt*1.44,Math.sqrt(2.16*left))
+   let step=Math.min(left,dt*pace)
+   along+=dir*step;metres+=step
+   if(left-step<.002){along=dir===1?end:0;pace=0;rest=dir===1?6.2:5.8}
+  }
+  const ground=sample(along),aim=dir*(rest&&rest<.92?-1:1)
+  let delta=sample(along+aim*.106).sub(sample(along-aim*.106))
+  let yaw=Math.atan2(delta.x,delta.z)
+  if(rest>.92)yaw=dir===1?-.79:-.24
+  if(talking)yaw=angle
+  let diff=Math.atan2(Math.sin(yaw-heading),Math.cos(yaw-heading))
+  heading+=clamp(diff,-dt*4.2,dt*4.2)
+  const scale=.681,phase=metres/.428*2*Math.PI,strength=talking?1-smooth(greet/.21):smooth(pace/.53)
+  const saluting=talking?greet:rest>0?(dir===1?6.2:5.8)-rest:0
+  let wave=smooth((saluting-.53)/.37)*(1-smooth((saluting-2.12)/.38))
+  let bounce=.014*strength*Math.cos(2*phase)+.005*(1-strength)*Math.sin(t*3.2)
+  walker.scale.setScalar(scale);walker.position.copy(ground);walker.position.y+=.022+bounce
+  walker.rotation.y=heading;walker.rotation.z=.04*strength*Math.sin(phase)
+  shadow.position.copy(ground);shadow.position.y+=.012
+  for(let j=0;j<2;j++){
+   // Stance slides backward in local space at exactly the speed of the hips.
+   let u=((metres/.428+j*.5+.25)%1),p=clamp(2*u-1)
+   let reach=(u<.5?.107-.428*u:-.107+.214*smooth(p))*strength
+   let lift=Math.sin(Math.PI*p)*.081*strength
+   const pitch=-Math.asin(clamp(reach/(scale*.217),-.83,.83))
+   feet[j].rotation.x=pitch
+   feet[j].position.y=.281+(sample(along+dir*reach).y-ground.y+lift-bounce)/scale-.217*(1-Math.cos(pitch))
+   arms[j].rotation.x=-.71*pitch-.26*wave
+   arms[j].rotation.z=j?wave*(2.23+.322*Math.sin(12*t))+.12:-.12
+  }
+ }
+ walk(0);prevTime=null
  let settled=hero&&!state?10:state?.houses?.length||0
  if(settled>=2)model('LanternArch',-3.15,-1.14,1.061,.3,.81)
  if(settled>=4)model('Terrapin',-8.92,-5.79,.087,.696,.948)
@@ -164,6 +265,14 @@ async function launch3(target,preview,hero=false){
     if(p.z<a.z&&Math.hypot((p.x-a.x)*cam.right,(p.y-a.y)*cam.top)<1.55)b.visible=false
    }
   }
+  if(following){
+   if(flags)flags.visible=false
+   for(const b of [...frontStalls,...foliage,...town.children]){
+    const a=b.position.clone().sub(walker.position)
+    const fwd=a.z*Math.cos(angle)+a.x*Math.sin(angle),across=Math.abs(a.x*Math.cos(angle)-a.z*Math.sin(angle))
+    if(fwd>.15&&across<(town.children.includes(b)?1.18:.82)&&a.y+(b.userData.tall||1.88)>fwd*Math.tan(elev))b.visible=false
+   }
+  }
  }
  function render(){
   if(!active)return
@@ -173,10 +282,10 @@ async function launch3(target,preview,hero=false){
   cam.position.set(90*Math.sin(angle)*Math.cos(elev),90*Math.sin(elev),90*Math.cos(angle)*Math.cos(elev)).add(look);cam.lookAt(look);cam.updateMatrixWorld()
   if(w!==lastWidth||h!==lastHeight){renderer.setSize(w,h,false);lastWidth=w;lastHeight=h}dirty=true;clearSight();align();paint()
  }
- function paint(){renderer.render(scene,cam,dirty);dirty=false}
+ function paint(){placePost();renderer.render(scene,cam,dirty);dirty=false}
  function addLot(h,i,sel=false){
   let [x,y,z,r]=lots[h.plot],code=i*2+h.plan,unit=new T.Group()
-  unit.position.set(x,z,-y);unit.rotation.y=r;unit.scale.setScalar(.94);town.add(unit)
+  unit.position.set(x,z,-y);unit.rotation.y=r;unit.userData.full=({3:.817,5:.845,9:.809,13:.83})[h.plot]||.94;unit.scale.setScalar(unit.userData.full);town.add(unit)
   unit.userData.plot=h.plot;let ob=model('Lot'+code,0,0,0,0,1,unit)
   if(code===20||code===11)rotors.push(model('Rotor',0,-.46,1.72,0,code===20?1:.87,unit))
   ob.geometry.computeBoundingBox();unit.userData.tall=ob.geometry.boundingBox.max.y*.94+.2
@@ -193,7 +302,7 @@ async function launch3(target,preview,hero=false){
  }
  bayTour=i=>{
   if(locked)return
-  markers=false;tourMode=i
+  release();markers=false;tourMode=i
   let [x,y,z,d,a,e]=[[.83,1.19,4.03,.337,-.18,.418],[-5.54,1.52,2.76,.19,-.048,.454],[-2.39,4.932,-3.548,.537,.135,.462]][i]
   fly(new T.Vector3(x,y,z),i===0&&w<h*1.3 ? .383 : d,a,e,752)
  }
@@ -201,16 +310,16 @@ async function launch3(target,preview,hero=false){
   tween={t:performance.now(),from:look.clone(),position,z,a,e,zoom,angle,elev,d:calm?1:d}
  }
  function focus(i,z=.23,d=570){
-  focusId=i;tourMode=-1;let [x,y,h,r]=lots[i],size=choice?.userData.tall||town.children.find(b=>b.userData.plot===i)?.userData.tall||2;if(size>3)z=Math.max(.36,z);fly(new T.Vector3(x,h+Math.min(2.05,size*.44),-y),z,r-.16,.48,d)
+  release();focusId=i;tourMode=-1;let [x,y,h,r]=lots[i],size=choice?.userData.tall||town.children.find(b=>b.userData.plot===i)?.userData.tall||2;if(size>3)z=Math.max(.36,z);fly(new T.Vector3(x,h+Math.min(2.05,size*.44),-y),z,r-.16,.48,d)
  }
  focusLot=()=>{if(!locked&&!preview){markers=false;focus(selectedPlot)}}
- resetBay=()=>{if(!locked){tourMode=-1;markers=false;fly(new T.Vector3(0,2.64,0),1,.016,.564)}}
- pickSite=()=>{if(locked)return;tourMode=-1;markers=!markers;if(markers)fly(new T.Vector3(0,2.2,0),1.14,.025,.975);else resetBay();align()}
+ resetBay=()=>{if(!locked){release();target.querySelectorAll(".tour button").forEach(b=>b.setAttribute("aria-pressed",String(b.classList.contains("reset"))));tourMode=-1;markers=false;fly(new T.Vector3(0,2.64,0),1,.016,.564)}}
+ pickSite=()=>{if(locked)return;release();tourMode=-1;markers=!markers;if(markers)fly(new T.Vector3(0,2.2,0),1.14,.025,.975);else resetBay();align()}
  zoom3=f=>{if(locked)return;tween=null;zoom=Math.max(.19,Math.min(1.45,zoom*f));render()}
  spin3=k=>{if(!locked){tween=null;angle+=k;render()}}
  celebrate=()=>{
   if(!choice||locked)return
-  locked=true;markers=false;posted=performance.now();focus(selectedPlot,.243,670);align()
+  release();locked=true;markers=false;posted=performance.now();focus(selectedPlot,.243,670);align()
   target.closest('section').querySelectorAll('button').forEach(b=>b.disabled=true)
   let badge=document.createElement('div');badge.className='builtNote';badge.textContent='✦　'+ports[selectedPlot]+' · '+inventory[state.mini][plan]+' 落成！';target.append(badge)
   if(!calm)for(let j=0;j<36;j++){
@@ -223,18 +332,22 @@ async function launch3(target,preview,hero=false){
   raf=requestAnimationFrame(tick)
   if(document.hidden||pop.open&&!pop.contains(target)||now-lastFrame<(tween||locked?(renderer.cpu?48:28):(renderer.cpu?125:40)))return
   lastFrame=now;let t=now*.001
-  if(calm&&!tween&&!locked)return
+  if(calm&&!tween&&!locked&&!following)return
   if(!calm)walk(t)
   if(!calm)for(let {name,ob,x,y,z,r} of ani){
    let s=Math.sin(t*1.85+x)
    if(name==='Woolly'){ob.rotation.y=r+.36*Math.sin(t*1.83+x);ob.position.y=z+.126*Math.max(0,Math.sin(t*2.81+x));ob.position.x=x+.124*Math.sin(t*1.21+x)}
-   if(name==='Skipper'){ob.rotation.y=r+Math.sin(t*1.48)*.612;ob.rotation.z=.069*s;ob.position.x=x+.212*Math.sin(t*.86)}
+   if(name==='Skipper'){
+    const local=x>0&&x<.5, receiving=local?smooth((along-end+1.6)/1.37):0
+    ob.rotation.y=r+Math.sin(t*1.48)*.314+receiving*2.24;ob.rotation.z=.065*s
+    ob.position.x=local?-.227+.042*Math.sin(t*.86):x+.078*Math.sin(t*.86)
+   }
    if(name==='Terrapin'){ob.rotation.y=r+.344*s;ob.position.x=x+.205*Math.cos(t*.945);ob.position.y=z+.033*s}
    if(name==='Puff'){let phase=(t*.52+z*1.451)%1;ob.position.y=2.12+phase*1.083;ob.position.x=x+phase*.29;ob.scale.setScalar(.85*Math.sin(phase*3.14))}
    if(name==='Pearl'){let a=(t*2.55+z)%1.626;ob.position.y=6.611-a;ob.position.z=-3.625+a*.108}
    if(name==='Surf'){ob.position.z=-y+.133*s;ob.scale.x=1+.41*s;ob.scale.y=1+.61*s}
    if(name==='Breakers'){ob.position.y=z+.035*s;ob.position.z=-y+.093*s;ob.scale.y=.814+s*.746}
-   if(name==='Trawler'){ob.rotation.y=r+.133*Math.sin(.47*t);ob.position.x=x+.564*Math.sin(t*.503);ob.rotation.z=.081*s;ob.position.y=z+.052*s}
+   if(name==='Trawler'){ob.rotation.y=r+.133*Math.sin(.47*t);ob.position.x=x+(x>0?1.08:0)+.432*Math.sin(t*.503);ob.rotation.z=.081*s;ob.position.y=z+.052*s}
    if(name==='Sail'){ob.position.y=z+.048*s+.045;ob.rotation.z=.067*s;ob.rotation.x=.06*Math.cos(t*1.67+y)}
    if(name==='Fronds'){ob.rotation.z=.076*s;ob.rotation.x=.084*Math.cos(t*1.6+x)}
    if(name==='Mist'){ob.position.y=z+.095*s;ob.rotation.y=.4*Math.sin(t*4+x);ob.scale.setScalar(.78+.18*s)}
@@ -247,12 +360,16 @@ async function launch3(target,preview,hero=false){
   for(let [o,r] of reflections){r.position.x=o.position.x+.026;r.rotation.y=o.rotation.y}
   if(posted&&!calm){
    let a=Math.min(1,Math.max(0,(now-posted-365)/790)),scale=1-Math.exp(-5.6*a)*Math.cos(11*a)
-   choice.scale.set(.94*(.75+.25*scale),.94*Math.max(.02,scale),.94*(.75+.25*scale));dirty=true
+   choice.scale.set(.75+.25*scale,Math.max(.02,scale),.75+.25*scale).multiplyScalar(choice.userData.full);dirty=true
   }
   if(tween){
    let k=tween,u=Math.min(1,Math.max(0,(now-k.t)/k.d)),p=u*u*(3-2*u)
    angle=k.angle+(k.a-k.angle)*p;elev=k.elev+(k.e-k.elev)*p;zoom=k.zoom+(k.z-k.zoom)*p;look.lerpVectors(k.from,k.position,p);if(u>=1)tween=null
    render()
+  }else if(following){
+   const lift=talking?Math.min(1.21,(chat.offsetHeight+16)*cam.top/h):0
+   let dest=walker.position.clone().add(new T.Vector3(0,.43-lift,0))
+   if(look.distanceToSquared(dest)>.0003){look.lerp(dest,.74);render()}else paint()
   }else paint()
  }
  let fingers=new Map(),gap=0,down=null
@@ -260,7 +377,7 @@ async function launch3(target,preview,hero=false){
  function dragFrame(){
   if(!waitingFrame){waitingFrame=true;requestAnimationFrame(()=>{waitingFrame=false;render()})}
  }
- cv.onpointerdown=e=>{if(locked)return;tween=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);down=fingers.size===1?[e.clientX,e.clientY]:null}
+ cv.onpointerdown=e=>{if(locked||talking)return;tween=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);down=fingers.size===1?[e.clientX,e.clientY]:null}
  cv.onpointermove=e=>{
   let q=fingers.get(e.pointerId);if(!q||locked)return
   let dx=e.clientX-q[0],dy=e.clientY-q[1];fingers.set(e.pointerId,[e.clientX,e.clientY])
@@ -271,6 +388,9 @@ async function launch3(target,preview,hero=false){
   fingers.delete(e.pointerId);gap=0
   if(down&&!locked&&e.type==='pointerup'&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<7){
    let b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top
+   let p=walker.position.clone();p.y+=.43;p.project(cam)
+   if(!markers&&!finder.hidden&&Math.abs(x-(p.x+1)*w/2)<Math.max(19,.16*h/cam.top)&&Math.abs(y-(1-p.y)*h/2)<Math.max(19,.23*h/cam.top)){askPost();down=null;return}
+   if(following){down=null;return}
    let candidates=preview?(state?.houses||[]).map(h=>h.plot):free()
    let closest=candidates.map(i=>{let [a,b]=point(i,.39);return [Math.hypot(x-a,y-b),i]}).sort((a,b)=>a[0]-b[0])[0]
    if(closest&&closest[0]<Math.max(26,w/(23*zoom))){if(!preview){selectedPlot=closest[1];markers=false;updatePlan();draw3()}focus(closest[1])}
@@ -283,7 +403,7 @@ async function launch3(target,preview,hero=false){
   inst.forEach(b=>b.dispose());Object.values(geo).forEach(g=>g.dispose());mat.dispose();renderer.dispose();renderer.forceContextLoss();cv.remove()
   bayTour=draw3=spin3=zoom3=focusLot=resetBay=pickSite=dispose3=()=>{};celebrate=()=>built()
  }
- draw3();target.classList.add('sailing')
+ draw3();target.classList.add('sailing');if(direct)findPost()
  if(role==='demo'&&!preview){if(params().has('harbor'))bayTour(0);if(params().has('meadow'))bayTour(1);if(params().has('falls'))bayTour(2)}
  if(!preview&&role==='demo'&&params().has('shop')){plan=1;updatePlan();draw3();focusLot()}
  raf=requestAnimationFrame(tick)
