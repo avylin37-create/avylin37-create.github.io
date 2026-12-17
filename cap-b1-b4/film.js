@@ -1,3 +1,35 @@
+
+function videoFace(size){return 'bold '+size+'px "Comic Sans MS","Comic Neue","Trebuchet MS","Noto Sans CJK TC","Microsoft JhengHei",sans-serif'}
+async function prepareFilmFont(){
+ await document.fonts.load('bold 22px "Comic Neue"')
+}
+function partsOf(id){
+ let ps=P[id].slice(2)
+ return id==44?ps.slice(-1):ps
+}
+function filmCard(ctx,title,lines,size,tag){
+ ctx.fillStyle='#f0f7f4';ctx.fillRect(0,0,1280,720);ctx.fillStyle='#103a43';ctx.fillRect(0,0,1280,84)
+ ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.font=videoFace(29);ctx.fillText(title,46,20,895)
+ ctx.fillStyle='#ffdf98';ctx.font=videoFace(23);ctx.fillText(tag,971,26,276)
+ ctx.fillStyle='#152f34';ctx.font=videoFace(size)
+ lines.forEach((l,i)=>ctx.fillText(l,52,115+i*size*1.4,1176))
+}
+function sourcePages(ctx,idx){
+ let id=Q[idx].p
+ if(!id||currentBook!==2)return []
+ let lines=fitLines(ctx,partsOf(id).join('\n\n'),1160,28),out=[]
+ if(lines.length<5)return out
+ if(id==56)return [partsOf(id).slice(0,3),partsOf(id).slice(3)].flatMap(section=>{
+ let rows=fitLines(ctx,section.join('\n'),1160,28)
+ return rows.length<=14?[rows]:[rows.slice(0,12),rows.slice(12)]})
+ while(lines.length){
+ let n=Math.min(lines.length,14)
+ if(n<lines.length){let br=lines.slice(0,n+1).lastIndexOf('');if(br>=7&&br<lines.length-3)n=br;else if(lines.length-n<3)n=10}
+ let page=lines.splice(0,n);if(lines[0]==='')lines.shift()
+ out.push(page)
+ }
+ return out
+}
 let filmList=[],filmSeat=0,filmUrl,encoderReady,filmJob=0
 function chooseFilm(n){
  filmSeat=n||seat||0
@@ -28,7 +60,7 @@ async function questionSound(i){
  return sounds.get(i)
 }
 function fitLines(ctx,s,w,size,bold=false){
- ctx.font=(bold?'bold ':'')+size+'px Arial,"Noto Sans CJK TC","Microsoft JhengHei",sans-serif'
+ ctx.font=videoFace(size)
  let out=[]
  for(let p of s.split('\n')){
   let line=''
@@ -40,14 +72,28 @@ function fitLines(ctx,s,w,size,bold=false){
 async function slide(c,i,ans,seq,n,wait){
  const q=Q[i],ctx=c.getContext('2d',{willReadFrequently:true}),ink='#103a43',teal='#006c64',gold='#ffda80'
  const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
- const word=(s,x,y,size,color=ink,bold=false)=>{ctx.fillStyle=color;ctx.font=(bold?'bold ':'')+size+'px Arial,"Noto Sans CJK TC",sans-serif';ctx.textBaseline='top';ctx.fillText(s,x,y)}
+ const word=(s,x,y,size,color=ink,bold=false)=>{ctx.fillStyle=color;ctx.font=videoFace(size);ctx.textBaseline='top';ctx.fillText(s,x,y)}
  const paragraph=(s,x,y,w,h,size,color=ink,bold=false)=>{let lines;while((lines=fitLines(ctx,s,w,size,bold)).length*size*1.25>h&&size>10)size--
  lines.forEach((t,j)=>word(t,x,y+j*size*1.25,size,color,bold));return size*1.25*lines.length}
  async function diagram(mark,x,y,w,h){
  let m=mark.match(/viewBox="0 0 (\d+) (\d+)"/);if(!m)return
  let scale=Math.min(w/+m[1],h/+m[2]),dw=+m[1]*scale,dh=+m[2]*scale
+ const labels=[]
+ if(mark.includes('<text')){
+ const scene=new DOMParser().parseFromString(mark,'image/svg+xml')
+ for(let el of scene.querySelectorAll('text')){labels.push(el);el.remove()}
+ mark=new XMLSerializer().serializeToString(scene.documentElement)
+ }
  let im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mark.replace('<svg ','<svg width="'+m[1]+'" height="'+m[2]+'" '));await im.decode()
- ctx.drawImage(im,x+(w-dw)/2,y,dw,dh);return dh
+ ctx.drawImage(im,x+(w-dw)/2,y,dw,dh)
+ ctx.save();ctx.translate(x+(w-dw)/2,y);ctx.scale(scale,scale);ctx.textBaseline='alphabetic'
+ for(const el of labels){
+ ctx.font=videoFace(el.getAttribute('font-size')||22)
+ ctx.textAlign=el.getAttribute('text-anchor')==='start'?'left':'center'
+ ctx.fillStyle=el.getAttribute('fill')||'#151515'
+ ctx.fillText(el.textContent,+el.getAttribute('x'),+el.getAttribute('y'))
+ }
+ ctx.restore();return dh
  }
  rect(0,0,1280,720,'#e9f5f0');rect(0,0,1280,78,ink)
  word('Avy English   /   CORAL BAY',30,21,28,'white',true);word('B1–B4   •   '+(seq+1)+' / '+n,492,24,23,'#abe6d4',true)
@@ -57,6 +103,17 @@ async function slide(c,i,ans,seq,n,wait){
  if(q.p){
  let [title,tag,...text]=P[q.p],wrap=document.createElement('div');wrap.innerHTML=paper(q.p)
  y+=paragraph(title,x,y,562,45,27,ink,true)+8
+ if(currentBook===2){
+ let visual=wrap.querySelector('svg'),essential=[22,41,44,46,53,81,85,89].includes(q.p)
+ if(visual&&!essential&&[48,50,56,61,93,109,113].includes(q.p))y+=await diagram(visual.outerHTML,x,y,562,100)+4
+ if(visual&&essential)y+=await diagram(visual.outerHTML,x,y,562,q.p===22?410:q.p===44?430:305)+6
+ let all=partsOf(q.p),clue=q.p===56?(i===55||i===56?all.slice(0,3):i===57?all.slice(3,6):[all[2],all[6]]):all
+ if(q.p===61)clue=i===60?[all[0]]:i===61?[all[1]]:[all[2]]
+ if(q.p===41)clue=[all[i===42?0:1]]
+ if(q.p===53)clue=[all[i===52?0:1]]
+ if(q.p===89)clue=[all[i===88?0:1]]
+ paragraph(clue.join('\n'),x,y,558,656-y,23,'#111')
+ }else{
  let sv=wrap.querySelector('svg'),rows=tag.split(' ').slice(1).join(' ').split(';')
  if(tag.startsWith('table')){
   let h=rows.length>5?30:34
@@ -66,7 +123,7 @@ async function slide(c,i,ans,seq,n,wait){
  else if(tag.startsWith('flow')){y+=paragraph(rows.join('  →  '),x,y,556,114,22,'#111',true)}
  else if(sv){y+=await diagram(sv.outerHTML,x,y,562,tag==='comic'?284:tag==='route'?129:238)}
  y+=14;paragraph(text.join('\n\n'),x,y,560,658-y,23,'#111')
- }else if(i<3){
+ }}else if(i<3){
  word('辨識句意  /  Choose a picture.',x,y,24,ink,true)
  for(let j=0;j<3;j++){let a=x+(j==1?276:j==2?140:0),b=y+(j===2?285:60);word(A[j],a,b,24,teal,true);await diagram(listenPic(i,j),a+10,b+14,246,203)}
  }else if(i<21){
@@ -77,7 +134,7 @@ async function slide(c,i,ans,seq,n,wait){
  word('VOCABULARY  /  GRAMMAR',x,y,21,teal,true)
  paragraph(q.q.replace(' / ','\n\n'),x,212,544,345,36,ink,true)
  }
- x=671;y=121;word('QUESTION   '+String(i+1).padStart(2,'0'),x,y,22,teal,true);y+=43
+ x=671;y=121;word('Q'+(i+1)+'   '+questionRef(i),x,y,18,teal,true);y+=43
  if(q.p||i<21)y+=paragraph(q.q,x,y,560,103,26,ink,true)+12
  let cap=ans?494:615,step=Math.min(82,(cap-y)/q.o.length)
  for(let j=0;j<q.o.length;j++){let ok=ans&&q.k===j;rect(x,y,560,step-5,ok?'#b7f2d0':'#eff5f4');word(A[j],x+12,y+9,22,teal,true);paragraph(i<3?'Picture '+A[j]:q.o[j],x+47,y+7,501,step-15,24,ink,ok);y+=step}
@@ -97,7 +154,7 @@ async function makeFilm(k){
  popup('<h2>正在製作個人複習影片</h2><div id="filmProgress">準備影音元件…</div><p>請保持頁面開啟。資料留在這台裝置。</p>')
  let e
  try{
- await codecReady();e=await HME.createH264MP4Encoder();Object.assign(e,{width:1280,height:720,frameRate:1,speed:7,quantizationParameter:22,groupOfPictures:1});e.initialize()
+ await prepareFilmFont();await codecReady();e=await HME.createH264MP4Encoder();Object.assign(e,{width:1280,height:720,frameRate:1,speed:7,quantizationParameter:22,groupOfPictures:1});e.initialize()
  let canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720
  let ctx=canvas.getContext('2d',{willReadFrequently:true}),times=[],audioTrack=[],silent=Uint8Array.of(1,24,32,7),unit=1024/24000,hasAudio=list.some(i=>i<21)
  const silence=sec=>{let reps=Math.ceil(sec/unit);while(reps-->0)audioTrack.push(silent)}
@@ -105,10 +162,25 @@ async function makeFilm(k){
   if(job!==filmJob||!pop.open||!$('#filmProgress'))return
   let i=list[z],wait=i<21?8:Q[i].p?32:10
   $('#filmProgress').textContent='第 '+(z+1)+' / '+list.length+' 題 · 製作題目和解析'
+  const pages=sourcePages(ctx,i)
+  for(let p=0;p<pages.length;p++){
+   filmCard(ctx,'Q'+(i+1)+'   /   '+P[Q[i].p][0],pages[p],28,'閱讀 '+(p+1)+' / '+pages.length+'　可暫停')
+   let t0=audioTrack.length;silence(16);times.push((audioTrack.length-t0)*unit);e.addFrameRgba(ctx.getImageData(0,0,1280,720).data)
+  }
   let base=audioTrack.length
   if(i<21){let clips=await questionSound(i);silence(.5);audioTrack.push(...clips);silence(3);audioTrack.push(...clips)}
   silence(wait);times.push((audioTrack.length-base)*unit);base=audioTrack.length;silence(i<21?14:11);times.push((audioTrack.length-base)*unit)
   for(let j=0;j<2;j++){await slide(canvas,i,j,z,list.length,wait);e.addFrameRgba(ctx.getImageData(0,0,1280,720).data);await new Promise(r=>setTimeout(r,18))}
+ }
+ if(currentBook===2){
+ const shown=new Set(list.flatMap(i=>photoIds[Q[i].p]||[]))
+ let credits=photoCredits.filter(v=>shown.has(v[1]))
+ while(credits.length){
+ const batch=credits.splice(0,6),lines=batch.flatMap(([num,key,author,license,url,title])=>[title.replaceAll('_',' '),'    '+author+'    /    '+license+'    '+url])
+ filmCard(ctx,'Wikimedia Commons  •  Photos resized or cropped  /  Original licenses',lines,22,'攝影署名與授權')
+ ctx.font=videoFace(21);ctx.fillText('Sources and license links    https://avyenglish.com/cap-b1-b4/sources115.html',53,615)
+ let t0=audioTrack.length;silence(7);times.push((audioTrack.length-t0)*unit);e.addFrameRgba(ctx.getImageData(0,0,1280,720).data)
+ }
  }
  e.finalize();let {avcc,frames}=h264Samples(e.FS.readFile(e.outputFilename))
  if(frames.length!==times.length)throw Error('影格數有誤')
@@ -117,7 +189,7 @@ async function makeFilm(k){
  frames.forEach((f,j)=>{let duration=Math.round(times[j]*1e6);mux.addVideoChunkRaw(f,'key',at,duration,j?undefined:{decoderConfig:{codec:'avc1.42001f',codedWidth:1280,codedHeight:720,description:avcc}});at+=duration})
  if(hasAudio)audioTrack.forEach((data,j)=>mux.addAudioChunkRaw(data,'key',Math.round(j*unit*1e6),Math.round(unit*1e6),j?undefined:{decoderConfig:{codec:'mp4a.40.2',numberOfChannels:1,sampleRate:24000,description:Uint8Array.of(19,8)}}))
  mux.finalize();if(job!==filmJob||!pop.open)return
- let file=new File([target.buffer],'Avy_'+(filmSeat||'Solo')+'_Review_'+(k+1)+'.mp4',{type:'video/mp4'})
+ let file=new File([target.buffer],'Avy_'+(filmSeat||'Solo')+'_'+(currentBook===1?'Original':'115')+'_Review_'+(k+1)+'.mp4',{type:'video/mp4'})
  filmUrl=URL.createObjectURL(file)
  popup('<h2>複習影片完成</h2><video controls playsinline src="'+filmUrl+'"></video><a class="main" download="'+file.name+'" href="'+filmUrl+'">下載 '+file.name+'</a><button class="wide" onclick="chooseFilm('+(role==='host'?filmSeat:0)+')">回影片清單</button>')
  }catch(err){console.error(err);popup('<h2>影片尚未完成</h2><p>請用新版 Chrome、Edge 或 Safari 開啟完整網址再試一次。也可從老師裝置的成績頁依座號製作。</p><div id="filmerr"></div>');$('#filmerr').textContent=err.message}

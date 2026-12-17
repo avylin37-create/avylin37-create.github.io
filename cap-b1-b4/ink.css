@@ -1,0 +1,22 @@
+@font-face{font-family:"Comic Neue";src:url("ComicNeue-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--english:"Comic Sans MS","Comic Neue","Trebuchet MS","Microsoft JhengHei","Noto Sans CJK TC",sans-serif}
+body .reader,body .quiz,body .quiz h3,body .reader h2,body .reader button,body .quiz .option,body .quiz .option b,body .hint,body .graphic,body .graphic text,body .marks,body #pop details,body .sample{font-family:var(--english);font-weight:700}
+body .work>*{min-width:0}body .quiz .option{line-height:1.36;white-space:pre-line;overflow-wrap:anywhere}
+body .quiz .eyebrow{letter-spacing:.3px;line-height:1.55;font-size:14px;color:#346862}
+body .reader h2{font-size:1.32em;line-height:1.3;margin:5px auto 16px}
+body .reader p{white-space:pre-line;line-height:1.61}
+body .reader .letter{font-size:1.1em;border-top:2px solid;margin:24px 0 8px;padding-top:12px;color:#184d52}
+body .reader .gloss{font-size:.86em;color:#47595b;border-top:1px solid #ccc;padding-top:14px}
+.byline{display:block;font:13px/1.65 system-ui;margin-top:8px;color:#466867;text-align:right}
+body .reader .graphic svg{max-height:none}
+body .reader:has(.graphic:empty) button[onclick="zoom()"],body .reader:has(.graphic:empty) button[onclick="enlarge()"]{display:none}
+body dialog:has(.graphic){width:min(96vw,1030px);padding:17px}
+body dialog .graphic svg{max-height:74dvh;min-width:560px}
+body .quiz .picture svg{background:#fff;border-radius:8px}
+body .quiz .pics .option{min-width:0}
+body .quiz .pics .option:has(svg[viewBox="0 0 500 290"]){justify-content:center}
+body .paperlink{color:#145951;font-size:15px;display:block;margin:10px auto}
+body .quiz h3{white-space:pre-line}
+@media(max-width:830px){body .reader{max-height:46dvh;scrollbar-gutter:auto}body .quiz .eyebrow{font-size:13px}body .work{grid-template-columns:1fr}}
+@media(max-width:600px){body .quiz #answers.pics{display:grid;grid-template-columns:1fr;gap:6px}body .quiz .pics .option{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;padding:4px 7px;margin:0;align-items:center}body .quiz .pics .picture svg{height:clamp(108px,16svh,152px);max-height:none;width:100%}body .quiz .pics .picture:has(svg[viewBox="0 0 500 290"]) svg{height:clamp(115px,17svh,160px)}body .reader .controls{gap:5px}body .reader button{padding:6px 9px}body .reader h2{font-size:1.12em}body .quiz .option{font-size:17px}body .reader p{font-size:17px}body .reader{padding:12px}body dialog .graphic{overflow-x:auto}}
+

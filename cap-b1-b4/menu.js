@@ -8,7 +8,7 @@ function crest(i){
  return '<svg viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="'+['sail','tower','pack'][i]+'"><stop stop-color="'+(i==2?'#ffb634':'#fffdda')+'"/><stop offset="1" stop-color="'+(i==2?'#da5c21':'#b1dfed')+'"/></linearGradient></defs><ellipse cx="36" cy="63" rx="30" ry="5" fill="#05394e" opacity=".24"/>'+art[i]+(i<2?'<path d="M6 60q7 6 15 1t15 0 15 0 14-1" fill="none" stroke="#38cce7" stroke-width="6" stroke-linecap="round"/>':'')+'</svg>'
 }
 function front(){
- const save=get('solo'),count=Object.values(save?.a||{}).filter(x=>x!=null).length
+ const save=get('solo.115')||get('solo'),count=Object.values(save?.a||{}).filter(x=>x!=null).length
  const wheel='<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="4"/><path stroke-linecap="round" stroke-width="2.7" d="M20 2v36M2 20h36M7 7l26 26M33 7L7 33"/></svg>'
  const item=(i,action,label,hint)=>'<button class="voyage v'+i+'" onclick="'+action+'">'+crest(i)+'<span><b>'+label+'</b><small>'+hint+'</small></span><i aria-hidden="true"></i></button>'
  view(`<section class="port">
@@ -16,7 +16,7 @@ function front(){
  <div class="crest"><div>ＣＯＲＡＬ　ＢＡＹ</div><h1>海島<span>生存戰</span></h1></div>
  ${sea(7,'<span class="spinHint">↔　拖曳旋轉　·　雙指縮放</span>')}
  <nav aria-label="遊戲模式">
- ${item(0,'solo()',save?'繼續自己玩':'自己玩',save?'單機挑戰 · 已答 '+count+' 題 · 免代碼':'單機挑戰 · 不需要房間碼')}
+ ${item(0,get('solo')?'pickSolo()':'solo()' ,save?'繼續自己玩':'自己玩',save?'單機挑戰 · 已答 '+count+' 題 · 免代碼':'單機挑戰 · 不需要房間碼')}
  ${item(1,'hostMenu()','老師開房','建立教室 · 自動產生房間碼')}
  ${item(2,'joinMenu()','學生加入','加入老師的教室')}
  </nav><dialog id="gate" aria-labelledby="gateLabel"></dialog>
@@ -36,8 +36,8 @@ function sheet(title,inside){
 }
 function moreMenu(){
  sheet('更多選項',`<button class="wide" onclick="demo();chooseFilm(0)">體驗錯題影片</button>
- ${get('solo')?'<button class="wide" onclick="restartMenu()">管理單機進度</button>':''}
- <p class="sub">會考英語 · 第一至四冊 · 三版本混合練習</p><a href="credits.txt">製作資訊</a>`)
+ ${(get('solo.115')||get('solo'))?'<button class="wide" onclick="pickSolo()">管理單機進度</button>':''}
+ <p class="sub">會考英語 · 第一至四冊 · 三版本混合練習</p><a href="credits.txt">製作資訊</a>　<a href="sources115.html">照片授權</a>`)
 }
 function restartMenu(){
  sheet('管理單機進度','<p>繼續挑戰會保留原本的成績和建設。重新開始會清除這個瀏覽器的單機紀錄，教室進度不受影響。</p><button class="wide main" onclick="solo()">繼續自己玩</button><button class="wide" onclick="solo(true)">清除進度並重新開始</button>')
@@ -47,10 +47,12 @@ const previousRoom=p=>get(p===2?'lastHost5':'lastHost')
 let activeClass=1
 function hostMenu(p=params().get('slot')==='2'?2:1){
  const t=previousRoom(p),back=valid(t),other=get('olderRoom.'+p)
+ const past=[...new Set([other,...(get('archive.'+p)||[])])].filter(v=>valid(v)&&v!==t&&v!==previousRoom(3-p)&&(!get('slot.'+v)||get('slot.'+v)===p))
  sheet('老師開房',`<div class="classTabs">${[1,2].map(i=>'<button aria-pressed="'+(i===p)+'" onclick="hostMenu('+i+')">'+periodTitle[i]+'</button>').join('')}</div>
  <p>開房後自動顯示房間碼和 QR Code。請保持老師畫面開啟。${p===2?'只有 5 號，選好對手就能開始。':'只需 1～4 號，缺席也可開始。'}</p>
- ${back?'<button id="resumeRoom" class="wide main" onclick="host(previousRoom('+p+'),'+p+')">重開'+(p===2?'第二班':'第一班')+' · 延續進度</button>':''}
- <button class="wide ${back?'':'main'}" id="newRoom" onclick="newClass(${p},'R')">${p===2?'第二班':'第一班'} · 開新教室</button>
+ ${back?'<button id="resumeRoom" class="wide main" onclick="host(previousRoom('+p+'),'+p+')">重開'+(p===2?'第二班':'第一班')+' · 延續進度（'+(get("control."+t)?.book===2?"115 題型版":"原題版")+'）</button>':''}
+ <button class="wide ${back?'':'main'}" id="newRoom" onclick="newClass(${p},'R')">${p===2?'第二班':'第一班'} · 開新教室（115 題型版）</button>
+ ${past.length?'<details><summary>先前教室與成績（'+past.length+'）</summary>'+past.map(v=>'<button class="wide" onclick="host(&quot;'+v+'&quot;,'+p+')">'+(get('control.'+v)?.book===2?'115 題型版':'原題版')+' · '+v+'</button>').join('')+'</details>':''}
  <details><summary>連線說明與備用方式</summary><p class="sub">不同教室的進度分開保存。請使用原瀏覽器，不要清除網站資料。一般連線透過 EMQX 公開服務中轉加密訊息。備用由 PeerJS 協助配對。只同步座號、作答狀態和成績，請勿公開房間碼。</p><button class="wide" onclick="newClass(${p},'P')">備用 · 裝置直連</button>${valid(other)&&other!==t?'<button class="wide" onclick="host(get(\'olderRoom.'+p+'\'),'+p+')">回到本班前一間教室</button>':''}</details>`)
 }
 function newClass(p,type){
@@ -91,7 +93,7 @@ function enter(){
  if(!valid(r))return $('#msg').textContent='請檢查老師畫面上的 13 碼，或重新掃碼。'
  if(!periods[p].includes(s)||fixed&&fixed!==p)return $('#msg').textContent='請先選擇老師分配的座位。'
  if(get('slot.'+r)&&get('slot.'+r)!==p)return $('#msg').textContent='這個房間碼屬於另一班，請掃老師的 QR Code。'
- history.replaceState(null,'','#join='+r+'&slot='+p)
+ history.replaceState(null,'','#join='+r+'&slot='+p+(params().get('join')===r&&params().get('book')?'&book='+params().get('book'):''))
  activeClass=p;put(p===2?'last5':'last',{room:r,seat:s});play(r,s)
 }
 function offlineSeat(){
