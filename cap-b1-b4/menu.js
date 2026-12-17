@@ -49,7 +49,7 @@ function hostMenu(p=params().get('slot')==='2'?2:1){
  const t=previousRoom(p),back=valid(t),other=get('olderRoom.'+p)
  const past=[...new Set([other,...(get('archive.'+p)||[])])].filter(v=>valid(v)&&v!==t&&v!==previousRoom(3-p)&&(!get('slot.'+v)||get('slot.'+v)===p))
  sheet('老師開房',`<div class="classTabs">${[1,2].map(i=>'<button aria-pressed="'+(i===p)+'" onclick="hostMenu('+i+')">'+periodTitle[i]+'</button>').join('')}</div>
- <p>新教室採聽力 25 分鐘、閱讀 60 分鐘，到時自動收卷。請保持老師畫面開啟。${p===2?'只有 5 號，選好對手就能開始。':'只需 1～4 號，缺席也可開始。'}</p>
+ <p>老師統一播放聽力，限時 25 分鐘。休息 2 分鐘後由老師開始閱讀，限時 60 分鐘。請保持老師畫面開啟。${p===2?'只有 5 號，選好對手就能開始。':'只需 1～4 號，缺席也可開始。'}</p>
  ${back?'<button id="resumeRoom" class="wide main" onclick="host(previousRoom('+p+'),'+p+')">重開'+(p===2?'第二班':'第一班')+' · 延續進度（'+(get("control."+t)?.timed?"正式監考":get("control."+t)?.book===2?"舊版挑戰":"原題版")+'）</button>':''}
  <button class="wide ${back?'':'main'}" id="newRoom" onclick="newClass(${p},'R')">${p===2?'第二班':'第一班'} · 開新教室（115 正式監考）</button>
  ${past.length?'<details><summary>先前教室與成績（'+past.length+'）</summary>'+past.map(v=>'<button class="wide" onclick="host(&quot;'+v+'&quot;,'+p+')">'+(get('control.'+v)?.book===2?'115 題型版':'原題版')+' · '+v+'</button>').join('')+'</details>':''}
