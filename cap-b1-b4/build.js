@@ -1,6 +1,6 @@
 const inventory=[
  ['海邊帳篷','帆布涼亭'],['淡水井','雨水塔'],['椰林果園','海濱菜園'],['燻魚屋','野餐餐車'],['紅磚小屋','藍瓦小屋'],['木造瞭望台','風力發電機'],['貝殼市集','海灘咖啡屋'],['太陽能板','蓄水槽'],['海龜保護站','珊瑚研究室'],['椰子冰攤','海島花店'],['山丘風車','風向旗塔'],['魚乾架','海島果攤'],['海邊郵局','漂流瓶信箱'],['水上觀景台','海洋博物館'],['帆船工坊','木船工坊'],['燈塔','通訊塔']]
-const endAt=[20,25,30,35,39,45,51,56,63,68,74,79,85,91,95,99],plots=[[-2.55,2.5],[-.98,2.95],[.8,3],[2.5,2.43],[-3.3,1],[-1.64,1.25],[0,1.16],[1.65,1.12],[3.34,.92],[-3.28,-.65],[-1.65,-.45],[.07,-.48],[1.8,-.56],[3.25,-.8],[-2.6,-2.26],[-.96,-2.06],[.89,-2.07],[2.62,-2.3]]
+const endAt=[20,25,30,35,39,45,51,56,63,68,74,79,85,91,95,99],plots=Array.from({length:18})
 let pendingIsland,dispose3=()=>{},draw3=()=>{},spin3=()=>{},zoom3=()=>{},selectedPlot=0,plan=0,threePromise,roundQueue=null
 async function unpackLib(name,num){
  const parts=await Promise.all(range(0,num).map(async j=>{let r=await fetch(name+j+'.bin');if(!r.ok)throw Error('元件讀取失敗');return r.arrayBuffer()}))
@@ -12,71 +12,202 @@ function readyState(){
 }
 function free(){return plots.map((_,i)=>i).filter(i=>!state.houses.some(h=>h.plot===i))}
 function altPlot(){let a=free();selectedPlot=a[(a.indexOf(selectedPlot)+1)%a.length];draw3();updatePlan()}
-function updatePlan(){if(!$('#plans'))return;$('#plans').innerHTML=inventory[state.mini].map((label,j)=>'<button class="'+(plan===j?'inverted':'')+'" onclick="plan='+j+';updatePlan();draw3()">'+(plan===j?'✓ ':'')+label+'</button>').join('');$('#pnum').textContent='地點 '+(selectedPlot+1)}
+function updatePlan(){if(!$('#plans'))return;$('#plans').innerHTML=inventory[state.mini].map((label,j)=>'<button class="'+(plan===j?'inverted':'')+'" onclick="plan='+j+';updatePlan();draw3()">'+(plan===j?'✓ ':'')+label+'</button>').join('');$('#pnum').textContent=ports[selectedPlot]}
 function buildPanel(preview=false){
- readyState();dispose3();let n=state.mini;plan=0;selectedPlot=free()[0]
+ readyState();dispose3();let n=state.mini;plan=0;selectedPlot=free().includes(5)?5:free()[0]
  let label=preview?'我的島嶼':('建設任務 '+(n+1)+' / '+endAt.length)
  let scoreline=preview?'拖動旋轉，查看你的建築。':'第 '+((endAt[n-1]??-1)+2)+'～'+(endAt[n]+1)+' 題已鎖定，答對 '+range((endAt[n-1]??-1)+1,endAt[n]+1).filter(correct).length+' 題。'
- let html=`<section class="card construction"><div class="bar"><b>${label}</b><span class="spacer"></span><span class="sub">${scoreline}</span></div><div id="gl" class="sea"><img src="i${Math.min(7,state.level+1)}.webp" alt="海島"><span class="float">載入立體島嶼…</span></div><div class="controls center"><button onclick="spin3(-.48)">↶ 左轉</button><button onclick="spin3(.48)">右轉 ↷</button><button onclick="zoom3(.85)">＋</button><button onclick="zoom3(1.17)">－</button><span class="spacer"></span><b>${n} 棟</b></div>${preview?race(cuts[state.level])+'<p class="sub">木材結算到上次交卷。'+state.houses.map((h,i)=>inventory[i][h.plan]).join('、')+'</p>':'<div class="row" id="plans"></div><div class="row" style="margin-top:12px"><button onclick="altPlot()"><span id="pnum"></span> · 換位置</button><button class="main" onclick="built()">確定建造 →</button></div>'}</section>`
+ let html=`<section class="card construction"><div class="bar"><b>${label}</b><span class="spacer"></span><span class="sub">${scoreline}</span></div><div id="gl" class="sea">${bayMarkup('<span class="tag">CORAL BAY　·　'+n+' / 16</span>')}</div><div class="controls center"><button onclick="spin3(-.48)">↶ 左轉</button><button onclick="spin3(.48)">右轉 ↷</button><span class="spacer"></span>${preview?'':'<button onclick="pickSite()">島上選址</button><button onclick="focusLot()">近看建築</button>'}</div>${preview?race(cuts[state.level]):'<div class="builder"><div class="row" id="plans"></div><div class="row"><button onclick="altPlot()"><span id="pnum"></span> · 換位置</button><button class="main" onclick="celebrate()">確定建造 →</button></div></div>'}</section>`
  if(preview){popup(html);pop.onclose=()=>{dispose3();pop.onclose=null}}else{view(html);updatePlan()}
  let target=$('#gl')
- launch3(target,preview).catch(()=>{if(!target.isConnected)return;target.querySelector('.float').textContent='平面模式 · 可繼續建設';flatMap(target,preview)})
+ launch3(target,preview).catch(e=>{console.error(e);bayFail(target)})
 }
-function flatMap(t,preview){let b=document.createElement('div');b.className='flat';t.append(b);draw3=()=>{b.innerHTML=state.houses.concat(preview?[]:[{plot:selectedPlot,plan}]).map((h,i)=>'<span style="left:'+(50+plots[h.plot][0]*10)+'%;top:'+(52+plots[h.plot][1]*10)+'%">'+inventory[i][h.plan]+'</span>').join('')};draw3();dispose3=()=>{draw3=()=>{}}}
-async function launch3(target,preview){
- const T=await load3();if(!target.isConnected)return
- let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})}catch{renderer=canvasRenderer(T)}
- renderer.setPixelRatio(Math.min(1.7,devicePixelRatio));let scene=new T.Scene(),cam=new T.OrthographicCamera(-7,7,5,-5,.1,90),world=new T.Group(),land=new T.Group(),town=new T.Group();scene.add(world);world.add(land,town)
- let sun=new T.DirectionalLight(0xffefcf,2.5);sun.position.set(-5,10,5);scene.add(sun,new T.HemisphereLight(0xfff8ee,0xa8cbdc,2.04))
- const geo={},mat={},v=new T.Vector3()
- let C=(c)=>mat[c]??=new T.MeshStandardMaterial({color:c,flatShading:true,roughness:.86}),wood=0x99502b,cream=0xffefcb,red=0xe64931,teal=0x097080,yel=0xffc128
- function add(g,key,gen,c,x,y,z,w,h,d){let a=new T.Mesh(geo[key]??=gen(),C(c));a.position.set(x,y,z);a.scale.set(w,h,d);g.add(a);return a}
- const block=(g,c,x,y,z,w,h,d)=>add(g,'b',()=>new T.BoxGeometry(),c,x,y,z,w,h,d)
- const rock=(g,c,x,y,z,w,h=w,d=w)=>add(g,'s',()=>new T.IcosahedronGeometry(1,1),c,x,y,z,w,h,d)
- const post=(g,c,x,y,z,r,h,rt=r,n=10)=>add(g,'p'+n+'-'+(rt/r).toFixed(2),()=>new T.CylinderGeometry(rt/r,1,1,n),c,x,y,z,r,h,r)
- function shadow(g,x,z,w,d){return rock(g,0x659846,x+.09,.011,z-.07,w,.025,d)}
- post(land,0x54dfd1,0,-.66,0,5.73,.1,5.64,46);post(land,0xffce79,0,-.39,0,5.16,.5,4.95,36);post(land,0xb0d757,0,-.085,0,4.55,.17,4.46,35)
- function palm(x,z,h){let u=new T.Group();u.position.set(x,0,z);u.scale.setScalar(h);land.add(u);shadow(u,0,0,.43,.31);post(u,wood,0,.68,0,.108,1.42,.065).rotation.z=.09
- for(let j=0;j<7;j++){let a=j*2.39,s=rock(u,[0x168755,0x53b534,0x288e34][j%3],-.06+Math.cos(a)*.34,1.4+.08*(j%2),Math.sin(a)*.34,.58,.1,.19);s.rotation.order='YXZ';s.rotation.y=-a;s.rotation.z=-.26}
- for(let j=0;j<3;j++)rock(u,0xb46220,-.04+j*.09,1.29,.08,.085)}
- for(let i=0;i<45;i++){let a=i*2.39,x=Math.sin(a)*4.83,z=Math.cos(a)*4.83;if(Math.abs(x)<1&&z>0)continue;rock(land,i%2?0xb29b7b:0x999899,x,-.17,z,.08+i%4*.05,.12+i%3*.08,.16)}
- ;[[-3.9,1.55],[-4.15,.24],[3.86,1.56],[-3,-2.9],[3,-2.9],[1.44,-3.83],[-1.9,-3.64]].forEach(([x,z],i)=>palm(x,z,.87+i%3*.21))
- for(let j=0;j<10;j++)block(land,0xbe7542,0,-.02,3.62+j*.248,1.12,.13,.22)
- for(let x of [-.5,.5])for(let z of [4,5.62])post(land,wood,x,0,z,.065,.62)
- for(let a=0;a<10;a++){let p=a*.628;rock(land,0x827770,.5*Math.cos(p),.055,-3.44+.46*Math.sin(p),.114)}
- post(land,0xff7126,0,.38,-3.44,.35,.83,0,7)
- function tower(g,col,h){for(let i=0;i<4;i++)post(g,i%2?col:cream,0,(i+.5)*h/4,0,.36-i*.035,h/4,.325-i*.035);post(g,wood,0,h,0,.41,.1);post(g,yel,0,h+.19,0,.255,.31);post(g,col,0,h+.44,0,.39,.25,0)}
- function house(h,i,ghost){
- let [x,z]=plots[h.plot],a=h.plan,g=new T.Group();town.add(g);g.position.set(x,0,z);g.rotation.y=-x*.085
- let c=[red,teal,0xe68324,0x8970bd,0x098570][(i+a*3)%5],wall=a?0xffe3bb:0xffcc69
- shadow(g,0,0,.77,.6)
- if(ghost)post(g,0xffed68,0,.038,0,.78,.04,.78,24)
- let b=(...p)=>block(g,...p),p=(...args)=>post(g,...args),r=(...args)=>rock(g,...args)
- if(i===0){if(a){for(let j of [-.41,.41])for(let k of [-.32,.32])p(wood,j,.47,k,.042,.91);p(teal,0,1,0,.84,.5,0,4).rotation.y=.79;b(wood,0,.32,0,.92,.08,.41)}else{for(let j of [-1,1])b(yel,.285*j,.53,0,1.14,.09,1.05).rotation.z=-j*1.05;p(0x673d32,0,.5,0,.62,.99,0,4).rotation.y=.78}}
- else if(i===1||i===7&&a){p(0xb27048,0,.34,0,.48,.6);p(0x59deeb,0,.65,0,.406,.04);if(a){p(teal,0,1,0,.46,.93);p(cream,0,1.49,0,.49,.08)}else{for(let x of [-.43,.43])p(wood,x,.86,0,.043,.91);b(red,0,1.34,0,1.14,.13,.7)}}
- else if(i===2){b(wood,0,.1,0,1.13,.14,1.05);for(let x of [-.3,.3])for(let z of [-.28,.28]){p(wood,x,.38,z,.055,.6);r(0x249653,x,a?.3:.72,z,.31,a?.24:.43,.31);r(red,x,a?.48:.79,z+.25,.105)}}
- else if(i===5||i===10||i===15){if((i===5&&a)||(i===10&&!a)){tower(g,teal,1.15);for(let j=0;j<4;j++){let a=j*1.571+.32;b(cream,.42*Math.sin(a),1.36+.42*Math.cos(a),.39,.155,.79,.066).rotation.z=-a}r(red,0,1.36,.44,.12)}else if(i===15&&!a)tower(g,red,1.85);else{p(wood,0,.88,0,.11,1.8);b(wood,0,1.25,0,.86,.12,.78);b(c,.27,1.8,0,.61,.37,.055);for(let y=.2;y<1.16;y+=.22)b(cream,0,y,.14,.41,.06,.07)}}
- else if(i===7){p(wood,0,.4,0,.09,.74);for(let j of [-1,0,1])b(0x265588,j*.4,.8,0,.37,.08,.93).rotation.x=.35}
- else if(i===3&&a||i===9||i===11){b(wood,0,.32,0,1.05,.55,.76);for(let j of [-.45,.45])p(wood,j,.74,0,.04,1.02);for(let j=-3;j<=3;j++)b(j%2?c:cream,j*.17,1.21,0,.17,.13,1).rotation.x=.2;for(let j=-2;j<=2;j++)r(a?0xff6077:yel,j*.17,.72,.13,.129)}
- else if(i===12&&a){p(wood,0,.44,0,.12,.85);b(red,0,.95,0,.8,.55,.57);b(0x3e302a,0,1,.29,.58,.08,.05)}
- else if(i===13&&!a){for(let x of [-.42,.42])for(let z of [-.42,.42])p(wood,x,.52,z,.063,1.04);b(wood,0,1,0,1.2,.11,1.2);p(yel,0,1.62,0,.82,.41,0,4).rotation.y=.78}
- else if(i===14){r(wood,0,.24,0,.68,.23,.34);if(a){p(wood,0,.81,0,.045,1.31);p(cream,.19,.92,0,.42,.84,0,3).scale.z=.06}else b(teal,0,.48,0,.58,.13,.52)}
- else{b(wall,0,.49,0,1.08,.92,.87);b(wood,0,.36,.45,.29,.63,.065);for(let x of [-.36,.36])b(teal,x,.6,.45,.23,.26,.05);for(let j of [-1,1])b(c,.316*j,1.13,0,.836,.14,1.14).rotation.z=-j*.62;if(i===8){b(cream,0,1,.57,.4,.12,.05);b(cream,0,1,.57,.12,.41,.05)}}
+const ports=['星砂灘','海風丘','椰林灣','溪畔坡','月牙岬','船長碼頭','西山坡','晨光嶺','貝殼灣','西港','雲杉坡','東港','礁石岸','瀑布旁','潮汐灘','雲頂','燈塔路','風車坡']
+let bayData,focusLot=()=>{},resetBay=()=>{},pickSite=()=>{},celebrate=()=>built()
+function bayMarkup(extra=''){
+ return '<div class="poster"></div><span class="float">正在靠岸…</span>'+extra+'<div class="lens"><button aria-label="放大" onclick="zoom3(.76)">＋</button><button aria-label="縮小" onclick="zoom3(1.31)">－</button><button class="reset" onclick="resetBay()">全島</button></div>'
+}
+function bayFail(t){
+ if(!t.isConnected)return
+ t.querySelector('.float').textContent='模型未載入，請重整頁面'
+}
+async function getBay(){
+ let buffers=await Promise.all([0,1,2].map(async n=>{let r=await fetch('cove'+n+'.bin');if(!r.ok)throw Error('island');return r.arrayBuffer()}))
+ let a=await new Response(new Blob(buffers).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),v=new DataView(a),i=v.getUint32(0,true)+4,m=JSON.parse(new TextDecoder().decode(new Uint8Array(a,4,i-4)))
+ let lib={}
+ for(let [name,n,f] of m.meshes){
+  let pos=new Float32Array(3*n),colors=new Uint8Array(3*n),index=new Uint16Array(3*f)
+  for(let j=0;j<3*n;j+=3,i+=9)for(let k=0;k<3;k++){pos[j+k]=v.getInt16(i+2*k,true)/256;colors[j+k]=v.getUint8(i+k+6)}
+  for(let j=0;j<f*3;j++,i+=2)index[j]=v.getUint16(i,true)
+  lib[name]={pos,colors,index}
  }
- let skiff=new T.Group();world.add(skiff);rock(skiff,wood,0,0,0,.76,.18,.35);post(skiff,wood,0,.67,0,.037,1.45);post(skiff,cream,.22,.73,0,.47,.91,0,3).scale.z=.06;post(skiff,red,-.26,.62,0,.43,.71,0,3).scale.z=.06
- let angle=.21,elev=.83,zoom=1,active=true,cv=renderer.domElement;target.replaceChildren(cv)
- let start=performance.now(),lastFrame=0,raf
- function drift(time){if(!active)return;raf=requestAnimationFrame(drift);if(time-lastFrame<(renderer.cpu?165:78)||document.hidden)return;lastFrame=time;let a=(time-start)/1000
- skiff.position.set(Math.sin(a*.13+1)*5.62,-.48+.045*Math.sin(3*a),Math.cos(a*.13+1)*5.62);skiff.rotation.y=a*.13+1;skiff.rotation.z=.075*Math.sin(1.8*a)
- if(!preview&&town.children.length){let spot=town.children.at(-1);spot.position.y=.072+.066*Math.sin(a*3)}
- renderer.render(scene,cam)}
- function render(){if(!active)return;let w=target.clientWidth,h=target.clientHeight,hh=Math.max(4.7,6.15*h/w)*zoom;cam.left=-hh*w/h;cam.right=-cam.left;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix();cam.position.set(18*Math.sin(angle)*Math.cos(elev),18*Math.sin(elev),18*Math.cos(angle)*Math.cos(elev));cam.lookAt(0,.28,0);renderer.setSize(w,h,false);renderer.render(scene,cam)}
- draw3=()=>{town.clear();state.houses.forEach((h,i)=>house(h,i,false));if(!preview)house({plot:selectedPlot,plan},state.mini,true);render()};draw3()
- let pt;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt=[e.clientX,e.clientY]};cv.onpointerup=cv.onpointercancel=()=>pt=null
- cv.onpointermove=e=>{if(!pt)return;angle-=(e.clientX-pt[0])*.011;elev=Math.max(.27,Math.min(1.45,elev+(e.clientY-pt[1])*.009));pt=[e.clientX,e.clientY];render()}
- spin3=n=>{angle+=n;render()};zoom3=n=>{zoom=Math.max(.54,Math.min(1.5,zoom*n));render()}
- let obs=new ResizeObserver(render);obs.observe(target);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(drift);else{skiff.position.set(5.5,-.46,1.5);render()}
- dispose3=()=>{active=false;cancelAnimationFrame(raf);obs.disconnect();Object.values(geo).forEach(x=>x.dispose());Object.values(mat).forEach(x=>x.dispose());renderer.dispose();renderer.forceContextLoss();draw3=zoom3=spin3=dispose3=()=>{}}
+ return {lib,lots:m.lots,nodes:m.nodes}
+}
+async function launch3(target,preview,hero=false){
+ const [T,data]=await Promise.all([load3(),bayData??=getBay()])
+ if(!target.isConnected||target.closest('dialog:not([open])'))return
+ dispose3()
+ let active=true,renderer
+ try{let canvas=document.createElement('canvas'),context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});if(!context)throw Error('cpu');renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})}catch{renderer=canvasRenderer(T)}
+ const scene=new T.Scene(),cam=new T.OrthographicCamera(-15,15,10,-10,.1,240),geo={},mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),cv=renderer.domElement
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+ const dock=new T.Group(),town=new T.Group(),flow=new T.Group()
+ scene.add(dock,town,flow);flow.userData.moving=true
+ const {lib,nodes,lots}=data,ani=[]
+ function model(name,x,y,z,r=0,s=1,parent=dock){
+  if(!geo[name]){
+   let g=new T.BufferGeometry(),{pos,colors,index}=lib[name]
+   let linear=new Float32Array(colors.length)
+   for(let i=0;i<colors.length;i++)linear[i]=Math.pow((colors[i]/255+.055)/1.055,2.4)
+   g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(linear,3));g.setIndex(new T.BufferAttribute(index,1));g.userData.rgb=colors;geo[name]=g
+  }
+  let ob=new T.Mesh(geo[name],mat)
+  ob.position.set(x,z,-y);ob.scale.setScalar(s);ob.rotation.y=r
+  if(['Sail','Gull','Mist','Foam','Fronds','Rotor'].includes(name)&&parent===dock){parent=flow;ani.push({name,ob,x,y,z,r})}
+  ob.name=name;parent.add(ob);return ob
+ }
+ nodes.forEach(q=>model(...q))
+ let lastWidth,lastHeight,angle=.055,elev=.62,zoom=1,look=new T.Vector3(0,2.88,0),w,h,tween,lastFrame=-1,raf,choice,markers=false,locked=false,posted=0,dirty=true,rotors=[],pins=[]
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+ cv.setAttribute('aria-label','珊瑚灣立體島嶼，可拖曳旋轉、雙指縮放');target.prepend(cv)
+ function point(i,d=0){
+  let [x,y,z]=lots[i],v=new T.Vector3(x,z+d,-y).project(cam)
+  return [(v.x+1)*w/2,(1-v.y)*h/2]
+ }
+ if(!preview)for(let i of free()){
+  let b=document.createElement('button');b.className='pin';b.setAttribute('aria-label','選址 '+ports[i])
+  b.onclick=()=>{if(locked)return;selectedPlot=i;markers=false;updatePlan();draw3();focusLot()}
+  pins.push([b,i]);target.append(b)
+ }
+ function align(){
+  for(let [b,i] of pins){
+   let sel=i===selectedPlot
+   b.hidden=locked||zoom<.58&&!markers||(!sel&&!markers)
+   if(b.hidden)continue
+   let [x,y]=point(i,markers?.18:choice?.userData.tall||1.8);y=Math.max(22,y-8)
+   b.style.left=x+'px';b.style.top=y+'px';b.classList.toggle('selected',sel)
+   b.textContent=sel?(markers?'✓':'▼'):'＋'
+  }
+ }
+ const foliage=[...dock.children,...flow.children].filter(b=>/^(Tree|Palm|Fronds|Bush)/.test(b.name))
+ function clearSight(){
+  const heavy=zoom<.58&&choice
+  const sites=(heavy?[choice]:town.children).map(b=>b.position.clone().add(new T.Vector3(0,.79,0)).project(cam))
+  for(let tree of foliage){
+   let p=tree.position.clone();if(tree.name.startsWith('Tree'))p.y+=tree.scale.x*1.34
+   if(tree.name==='Palm')p.y+=tree.scale.x*1.58
+   p.project(cam)
+   tree.visible=!sites.some(b=>p.z<b.z&&Math.hypot((p.x-b.x)*cam.right,(p.y-b.y)*cam.top)<(heavy?1.58:(tree.name==='Fronds'||tree.name==='Palm'?1.19:.85)))
+  }
+  for(let b of town.children)b.visible=true
+  if(heavy){
+   let a=sites[0]
+   for(let b of town.children)if(b!==choice){
+    let p=b.position.clone().add(new T.Vector3(0,b.userData.tall*.66,0)).project(cam)
+    if(p.z<a.z&&Math.hypot((p.x-a.x)*cam.right,(p.y-a.y)*cam.top)<1.55)b.visible=false
+   }
+  }
+ }
+ function render(){
+  if(!active)return
+  w=target.clientWidth;h=target.clientHeight;if(!w||!h)return
+  let hh=Math.max(9.14,13.74*h/w)*zoom
+  cam.left=-hh*w/h;cam.right=-cam.left;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix()
+  cam.position.set(90*Math.sin(angle)*Math.cos(elev),90*Math.sin(elev),90*Math.cos(angle)*Math.cos(elev)).add(look);cam.lookAt(look);cam.updateMatrixWorld()
+  if(w!==lastWidth||h!==lastHeight){renderer.setSize(w,h,false);lastWidth=w;lastHeight=h}dirty=true;clearSight();align();paint()
+ }
+ function paint(){renderer.render(scene,cam,dirty);dirty=false}
+ function addLot(h,i,sel=false){
+  let [x,y,z,r]=lots[h.plot],code=i*2+h.plan,unit=new T.Group()
+  unit.position.set(x,z,-y);unit.rotation.y=r;unit.scale.setScalar(.94);town.add(unit)
+  let ob=model('Lot'+code,0,0,0,0,1,unit)
+  if(code===20||code===11)rotors.push(model('Rotor',0,-.46,1.72,0,code===20?1:.87,unit))
+  ob.geometry.computeBoundingBox();unit.userData.tall=ob.geometry.boundingBox.max.y*.94+.2
+  if(sel)choice=unit
+ }
+ draw3=()=>{
+  if(!active||locked)return
+  town.clear();rotors=[];choice=null
+  let builtLots=hero&&!state?[{plot:0,plan:0},{plot:10,plan:0},{plot:9,plan:0},{plot:4,plan:1},{plot:3,plan:0},{plot:7,plan:1},{plot:5,plan:1},{plot:12,plan:0},{plot:8,plan:0},{plot:1,plan:1}]:(state?.houses||[])
+  builtLots.forEach((b,i)=>addLot(b,i))
+  if(!preview)addLot({plot:selectedPlot,plan},state.mini,true)
+  if(!preview&&zoom<.6&&!markers)focusLot()
+  render()
+ }
+ function fly(position,z,a,e,d=540){
+  tween={t:performance.now(),from:look.clone(),position,z,a,e,zoom,angle,elev,d:calm?1:d}
+ }
+ function focus(i,z=.23,d=570){
+  let [x,y,h,r]=lots[i];if((choice?.userData.tall||2)>3)z=Math.max(.36,z);fly(new T.Vector3(x,h+Math.min(2.05,(choice?.userData.tall||2)*.44),-y),z,r-.16,.48,d)
+ }
+ focusLot=()=>{if(!locked&&!preview){markers=false;focus(selectedPlot)}}
+ resetBay=()=>{if(!locked){markers=false;fly(new T.Vector3(0,2.88,0),1,.055,.62)}}
+ pickSite=()=>{if(locked)return;markers=!markers;if(markers)fly(new T.Vector3(0,2.2,0),1.14,.025,.975);else resetBay();align()}
+ zoom3=f=>{if(locked)return;tween=null;zoom=Math.max(.19,Math.min(1.45,zoom*f));render()}
+ spin3=k=>{if(!locked){tween=null;angle+=k;render()}}
+ celebrate=()=>{
+  if(!choice||locked)return
+  locked=true;markers=false;posted=performance.now();focus(selectedPlot,.243,670);align()
+  target.closest('section').querySelectorAll('button').forEach(b=>b.disabled=true)
+  let badge=document.createElement('div');badge.className='builtNote';badge.textContent='✦　'+ports[selectedPlot]+' · '+inventory[state.mini][plan]+' 落成！';target.append(badge)
+  if(!calm)for(let j=0;j<36;j++){
+   let b=document.createElement('i');b.className='glint';b.textContent='✦';b.style.cssText='--x:'+Math.cos(j*2.4)*(90+38*(j%5))+'px;--y:'+Math.sin(j*2.4)*(76+32*(j%4))+'px;animation-delay:'+(680+10*j)+'ms';target.append(b)
+  }
+  setTimeout(()=>{if(active&&state.mode==='build')built()},calm?860:2400)
+ }
+ function tick(now){
+  if(!active)return
+  raf=requestAnimationFrame(tick)
+  if(document.hidden||now-lastFrame<(tween||locked?(renderer.cpu?42:20):(renderer.cpu?115:36)))return
+  lastFrame=now;let t=now*.001
+  if(calm&&!tween&&!locked)return
+  if(!calm)for(let {name,ob,x,y,z,r} of ani){
+   let s=Math.sin(t*1.85+x)
+   if(name==='Sail'){ob.position.y=z+.048*s+.045;ob.rotation.z=.067*s;ob.rotation.x=.06*Math.cos(t*1.67+y)}
+   if(name==='Fronds'){ob.rotation.z=.076*s;ob.rotation.x=.084*Math.cos(t*1.6+x)}
+   if(name==='Mist'){ob.position.y=z+.095*s;ob.rotation.y=.4*Math.sin(t*4+x);ob.scale.setScalar(.78+.18*s)}
+   if(name==='Gull'){ob.position.x=x+1.15*Math.cos(t*.5);ob.position.y=z+.19*Math.sin(t*2+x);ob.rotation.z=.24*s}
+   if(name==='Foam'){let a=(t*2.82+z*1.27)%2.39;ob.position.y=4.37-a;ob.position.z=-1.697+a*.095}
+   if(name==='Rotor')ob.rotation.z=-t*1.13
+  }
+  if(!calm)for(let r of rotors){r.rotation.z=-t*1.25;dirty=true}
+  if(posted&&!calm){
+   let a=Math.min(1,Math.max(0,(now-posted-365)/790)),scale=1-Math.exp(-5.6*a)*Math.cos(11*a)
+   choice.scale.set(.94*(.75+.25*scale),.94*Math.max(.02,scale),.94*(.75+.25*scale));dirty=true
+  }
+  if(tween){
+   let k=tween,u=Math.min(1,Math.max(0,(now-k.t)/k.d)),p=u*u*(3-2*u)
+   angle=k.angle+(k.a-k.angle)*p;elev=k.elev+(k.e-k.elev)*p;zoom=k.zoom+(k.z-k.zoom)*p;look.lerpVectors(k.from,k.position,p);if(u>=1)tween=null
+   render()
+  }else paint()
+ }
+ let fingers=new Map(),gap=0,down=null
+ cv.onpointerdown=e=>{if(locked)return;tween=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);down=fingers.size===1?[e.clientX,e.clientY]:null}
+ cv.onpointermove=e=>{
+  let q=fingers.get(e.pointerId);if(!q||locked)return
+  let dx=e.clientX-q[0],dy=e.clientY-q[1];fingers.set(e.pointerId,[e.clientX,e.clientY])
+  if(fingers.size>1){let [a,b]=Array.from(fingers.values()),d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap&&d)zoom3(gap/d);gap=d}
+  else{if(zoom<.66&&!choice){let scale=2*cam.top/h;look.x-=dx*scale*Math.cos(angle)+dy*scale*Math.sin(angle);look.z+=dx*scale*Math.sin(angle)-dy*scale*Math.cos(angle);look.x=Math.max(-11,Math.min(11,look.x));look.z=Math.max(-8,Math.min(8,look.z));render();return}angle-=dx*.009;elev=Math.max(.24,Math.min(1.4,elev+dy*.006));render()}
+ }
+ cv.onpointercancel=cv.onpointerup=e=>{
+  fingers.delete(e.pointerId);gap=0
+  if(down&&!locked&&e.type==='pointerup'&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<7){
+   let b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top
+   let candidates=preview?(state?.houses||[]).map(h=>h.plot):free()
+   let closest=candidates.map(i=>{let [a,b]=point(i,.39);return [Math.hypot(x-a,y-b),i]}).sort((a,b)=>a[0]-b[0])[0]
+   if(closest&&closest[0]<Math.max(26,w/(23*zoom))){if(!preview){selectedPlot=closest[1];markers=false;updatePlan();draw3()}focus(closest[1])}
+  }down=null
+ }
+ cv.onwheel=e=>{e.preventDefault();zoom3(Math.exp(e.deltaY*.001))};cv.addEventListener('webglcontextlost',e=>{if(active){e.preventDefault();dispose3();target.classList.remove('sailing');bayFail(target)}})
+ const obs=new ResizeObserver(render);obs.observe(target)
+ dispose3=()=>{
+  active=false;cancelAnimationFrame(raf);obs.disconnect()
+  Object.values(geo).forEach(g=>g.dispose());mat.dispose();renderer.dispose();renderer.forceContextLoss();cv.remove()
+  draw3=spin3=zoom3=focusLot=resetBay=pickSite=dispose3=()=>{};celebrate=()=>built()
+ }
+ draw3();target.classList.add('sailing')
+ if(!preview&&role==='demo'&&params().has('shop')){plan=1;updatePlan();draw3();focusLot()}
+ raf=requestAnimationFrame(tick)
 }
 function nextBuild(to){
  readyState()
@@ -117,16 +248,16 @@ function nextBatch(){
 // Orthographic CPU rasterizer for tablets without hardware WebGL.
 function canvasRenderer(T){
  const cv=document.createElement('canvas'),ctx=cv.getContext('2d'),vp=new T.Matrix4(),m=new T.Matrix4(),light=new T.Vector3(-.45,.8,.44).normalize()
- let w,h,im,pixels,depth
+ let w,h,im,pixels,depth,basePixels,baseDepth
  function size(width,height){
-  const factor=Math.min(1.45,Math.sqrt(500000/(width*height)))
+  const factor=Math.min(1.65,Math.sqrt(840000/(width*height)))
   let W=Math.max(1,Math.round(width*factor)),H=Math.max(1,Math.round(height*factor))
   if(W===w&&H===h)return
   cv.width=w=W;cv.height=h=H;im=ctx.createImageData(w,h);pixels=new Uint32Array(im.data.buffer);depth=new Float32Array(w*h)
  }
- function face(ax,ay,az,bx,by,bz,cx,cy,cz,col){
+ function face(ax,ay,az,bx,by,bz,cx,cy,cz,colors,i,j,k){
   let u=bx-ax,v=by-ay,r=cx-ax,t=cy-ay,det=u*t-v*r
-  if(det>=-.015)return
+  if(Math.abs(det)<.013)return
   let x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(w-1,Math.ceil(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(h-1,Math.ceil(Math.max(ay,by,cy)))
   let a=t/det,b=-r/det,c=-v/det,d=u/det,bz0=bz-az,cz0=cz-az
   for(let y=y0;y<=y1;y++){
@@ -134,14 +265,17 @@ function canvasRenderer(T){
    for(let x=x0;x<=x1;x++,p+=a,q+=c,at++){
     if(p<-.0001||q<-.0001||p+q>1.0001)continue
     let z=az+bz0*p+cz0*q
-    if(z<depth[at]){depth[at]=z;pixels[at]=col}
+    if(z<depth[at]){depth[at]=z;let a=1-p-q;pixels[at]=0xff000000|((a*colors[i+2]+p*colors[j+2]+q*colors[k+2])<<16)|((a*colors[i+1]+p*colors[j+1]+q*colors[k+1])<<8)|(a*colors[i]+p*colors[j]+q*colors[k])}
    }
   }
  }
  let screen=new Float32Array(4096),wp=new Float32Array(4096)
- function draw(scene,cam){
-  pixels.fill(0);depth.fill(2);scene.updateMatrixWorld(true);cam.updateMatrixWorld(true);vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
-  scene.traverseVisible(o=>{
+ function draw(scene,cam,dirty){
+  if(dirty){pixels.fill(0);depth.fill(2)}else{pixels.set(basePixels);depth.set(baseDepth)};scene.updateMatrixWorld(true);cam.updateMatrixWorld(true);vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  for(let sub of scene.children){
+   if(!sub.userData.moving&&!dirty)continue
+   if(sub.userData.moving&&dirty){if(basePixels?.length!==pixels.length){basePixels=pixels.slice();baseDepth=depth.slice()}else{basePixels.set(pixels);baseDepth.set(depth)}}
+   sub.traverseVisible(o=>{
    if(!o.isMesh)return
    let g=o.geometry,xyz=g.attributes.position.array,idx=g.index?.array,mat=o.matrixWorld.elements,clr=o.material.color.getHex(),n=idx?.length||xyz.length/3
    m.multiplyMatrices(vp,o.matrixWorld);let a=m.elements
@@ -149,18 +283,13 @@ function canvasRenderer(T){
    for(let i=0;i<xyz.length;i+=3){
     let x=xyz[i],y=xyz[i+1],z=xyz[i+2]
     screen[i]=(x*a[0]+y*a[4]+z*a[8]+a[12]+1)*w*.5;screen[i+1]=(1-x*a[1]-y*a[5]-z*a[9]-a[13])*h*.5;screen[i+2]=x*a[2]+y*a[6]+z*a[10]+a[14]
-    wp[i]=x*mat[0]+y*mat[4]+z*mat[8];wp[i+1]=x*mat[1]+y*mat[5]+z*mat[9];wp[i+2]=x*mat[2]+y*mat[6]+z*mat[10]
    }
    for(let j=0;j<n;j+=3){
     let p=idx?3*idx[j]:j*3,q=idx?3*idx[j+1]:p+3,r=idx?3*idx[j+2]:q+3
-    let u=wp[q]-wp[p],v=wp[q+1]-wp[p+1],f=wp[q+2]-wp[p+2],x=wp[r]-wp[p],y=wp[r+1]-wp[p+1],z=wp[r+2]-wp[p+2]
-    let nx=v*z-f*y,ny=f*x-u*z,nz=u*y-v*x,inv=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1)
-    let s=.76+.1*ny*inv+.32*Math.max(0,(nx*light.x+ny*light.y+nz*light.z)*inv)
-    let col=0xff000000|(Math.min(255,(clr&255)*s+4)<<16)|(Math.min(255,((clr>>8)&255)*s+2)<<8)|Math.min(255,(clr>>16)*s)
-    face(screen[p],screen[p+1],screen[p+2],screen[q],screen[q+1],screen[q+2],screen[r],screen[r+1],screen[r+2],col)
+    face(screen[p],screen[p+1],screen[p+2],screen[q],screen[q+1],screen[q+2],screen[r],screen[r+1],screen[r+2],g.userData.rgb,p,q,r)
    }
   })
-  ctx.putImageData(im,0,0)
+  }ctx.putImageData(im,0,0)
  }
  return {domElement:cv,setPixelRatio(){},setSize:size,render:draw,dispose(){pixels=depth=im=null},forceContextLoss(){},cpu:true}
 }
