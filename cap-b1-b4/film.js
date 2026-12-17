@@ -130,7 +130,8 @@ async function slide(c,i,ans,seq,n,wait){
  if(currentBook===2){
  let visual=wrap.querySelector('svg'),essential=[22,41,44,46,53,81,85,89].includes(q.p)
  if(visual&&!essential&&[48,50,56,61,93,109,113].includes(q.p))y+=await diagram(visual.outerHTML,x,y,562,100)+4
- if(visual&&essential)y+=await diagram(visual.outerHTML,x,y,562,q.p===22?410:q.p===44?430:305)+6
+ if(visual&&essential)y+=await diagram(visual.outerHTML,x,y,562,q.p===22?410:q.p===44?430:q.p===41?282:305)+6
+ if(q.p===41)y+=paragraph(shellBayLegend,x,y,562,54,20,teal)+6
  let all=partsOf(q.p),clue=q.p===56?(i===55||i===56?all.slice(0,3):i===57?all.slice(3,6):[all[2],all[6]]):all
  if(q.p===61)clue=i===60?[all[0]]:i===61?[all[1]]:[all[2]]
  if(q.p===41)clue=[all[i===42?0:1]]

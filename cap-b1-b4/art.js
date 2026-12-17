@@ -181,6 +181,17 @@ function questionText(i){return sourceMarkup(Q[i].q,i+1,-1).replace(' / ','<br>'
 function locateSource(num){
  const pane=document.querySelector('.work .reader')
  if(!pane)return
+ const shell=pane.querySelector('.shell-map')
+ if(shell){
+  // On short screens bring the map and its legend into view as a unit.
+  requestAnimationFrame(()=>{
+   if(!shell.isConnected||pane.scrollTop>0)return
+   const r=shell.getBoundingClientRect()
+   if(r.bottom>innerHeight||r.bottom>pane.getBoundingClientRect().bottom)
+    shell.scrollIntoView({block:innerHeight<550?'center':'nearest',inline:'nearest'})
+  })
+  return
+ }
  const cues=[...pane.querySelectorAll('.examCue')]
  if(!cues.length)return
  function locate(index){
@@ -208,6 +219,7 @@ function locateSource(num){
  document.fonts.ready.then(()=>{if(pane.scrollTop===initial)locate(0)})
 }
 
+const shellBayLegend='Each number in a black circle shows how many minutes it takes to walk between two places.'
 function readVisual(id,num){
  const imgs=photoIds[id]||[]
  const scene=(h,v)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 '+h+'" fill="#171717" font-family="'+engFace+'" font-weight="700">'+v+'</svg>'
@@ -230,8 +242,8 @@ function readVisual(id,num){
  }
  v+=block(257,442,206,53,'#252b29','none',8)+label(360,478,'South Gate',28,'middle','white')
  v+=road('M608 497V427M592 450L608 424L624 450','#222',5)+label(608,414,'N',30)
- v+=label(111,450,'Walking time',22)+label(111,478,'in minutes',21)
- return scene(526,v)
+ v+='<g role="img" aria-label="Example: 2 = 2 minutes">'+circle(40,461,24,'#111')+label(40,471,'2',30,'middle','white')+label(73,471,'= 2 minutes',27,'start')+'</g>'
+ return '<div class="shell-map">'+scene(526,v)+'<div class="shell-key" lang="en">'+shellBayLegend+'</div></div>'
  }
  if(id==44){
  return scene(538,block(0,0,720,538,'#f3f4f2')+photo('pier',8,8,315,237)+photo('mist',8,292,315,237)+label(344,47,'Jo   /   Before the trip',25,'start')+label(344,88,'“Look at Brighton Pier!',26,'start')+label(344,125,'What will you do there?”',26,'start')+label(344,172,'Eli    “Get a photo of the',25,'start')+label(344,204,'far end from the beach.',25,'start')+label(344,236,'I’ll send you one.”',25,'start')+road('M10 268H710','#aaa',2,'6 7')+label(344,345,'Eli   /   At the beach',25,'start')+label(344,400,sourceMarkup('“Some view!',num,'figure'),31,'start')+label(344,444,'Can you find the end',26,'start')+label(344,480,'for me?”',26,'start'))

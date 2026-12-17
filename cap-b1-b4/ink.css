@@ -24,3 +24,23 @@ body .quiz h3{white-space:pre-line}
 .examCue{text-decoration:underline solid #093c47;text-decoration-thickness:max(2px,.11em);text-underline-offset:.17em;text-decoration-skip-ink:none}
 body .quiz .cueJump{display:inline-flex;vertical-align:middle;margin:3px 0 3px 9px;padding:6px 10px;min-height:34px;align-items:center;border:1px solid #94c4bc;border-radius:9px;background:#eaf8f3;box-shadow:none;color:#085449;font:700 14px/1.35 system-ui;letter-spacing:0}
 body .quiz .cueJump:hover,body .quiz .cueJump:focus-visible{background:#d1eee5}
+
+/* Shell Bay: keep the walking key with the map in the reader and zoom view. */
+.shell-map{scroll-margin-bottom:12px;display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);gap:6px}
+.shell-key{box-sizing:border-box;width:100%;max-width:40em;padding:8px 12px;background:#f3f2ec;color:#161b1a;border-radius:7px;font-size:clamp(17px,1.48vw,22px);line-height:1.28;text-align:center;text-wrap:balance}
+body .reader .shell-map svg{max-height:clamp(265px,calc(100dvh - 405px),570px)}
+body dialog .graphic .shell-map svg{min-width:0;max-height:calc(90dvh - 193px)}
+body .reader:has(.shell-map) h2{margin:4px auto 10px}
+@media(max-width:830px){
+ body .reader:has(.shell-map){max-height:none}
+ body .reader .shell-map svg{max-height:clamp(245px,calc(100dvh - 365px),530px)}
+ .shell-key{padding:8px;font-size:17px}
+}
+@media(orientation:landscape) and (max-height:550px) and (min-width:560px){
+ body .work:has(.shell-map){grid-template-columns:1fr}
+ body .reader:has(.shell-map){max-height:none}
+ body .graphic .shell-map{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:center}
+ body .graphic .shell-map svg{max-height:69dvh}
+ body dialog .graphic .shell-map svg{max-height:calc(90dvh - 104px)}
+ body .shell-key{font-size:16px}
+}
