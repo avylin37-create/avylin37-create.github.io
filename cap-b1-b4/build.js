@@ -22,17 +22,18 @@ function buildPanel(preview=false){
  let target=$('#gl')
  launch3(target,preview).catch(e=>{console.error(e);bayFail(target)})
 }
+let bayTour=()=>{}
 const ports=['星砂灘','海風丘','椰林灣','溪畔坡','月牙岬','船長碼頭','西山坡','晨光嶺','貝殼灣','西港','雲杉坡','東港','礁石岸','瀑布旁','潮汐灘','雲頂','燈塔路','風車坡']
 let bayData,focusLot=()=>{},resetBay=()=>{},pickSite=()=>{},celebrate=()=>built()
 function bayMarkup(extra=''){
- return '<div class="poster"></div><span class="float">正在靠岸…</span>'+extra+'<div class="lens"><button aria-label="放大" onclick="zoom3(.76)">＋</button><button aria-label="縮小" onclick="zoom3(1.31)">－</button><button class="reset" onclick="resetBay()">全島</button></div>'
+ return '<div class="poster"></div><span class="float">正在靠岸…</span>'+extra+'<div class="tour"><button onclick="bayTour(0)">港口市集</button><button onclick="bayTour(1)">小羊花田</button><button onclick="bayTour(2)">瀑布山城</button></div><div class="lens"><button aria-label="放大" onclick="zoom3(.76)">＋</button><button aria-label="縮小" onclick="zoom3(1.31)">－</button><button class="reset" onclick="resetBay()">全島</button></div>'
 }
 function bayFail(t){
  if(!t.isConnected)return
  t.querySelector('.float').textContent='模型未載入，請重整頁面'
 }
 async function getBay(){
- let buffers=await Promise.all([0,1,2].map(async n=>{let r=await fetch('cove'+n+'.bin');if(!r.ok)throw Error('island');return r.arrayBuffer()}))
+ let buffers=await Promise.all([0,1,2,3].map(async n=>{let r=await fetch('pier'+n+'.bin');if(!r.ok)throw Error('island');return r.arrayBuffer()}))
  let a=await new Response(new Blob(buffers).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),v=new DataView(a),i=v.getUint32(0,true)+4,m=JSON.parse(new TextDecoder().decode(new Uint8Array(a,4,i-4)))
  let lib={}
  for(let [name,n,f] of m.meshes){
@@ -50,7 +51,7 @@ async function launch3(target,preview,hero=false){
  let active=true,renderer
  try{let canvas=document.createElement('canvas'),context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});if(!context)throw Error('cpu');renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})}catch{renderer=canvasRenderer(T)}
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-15,15,10,-10,.1,240),geo={},mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),cv=renderer.domElement
- renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))
  const dock=new T.Group(),town=new T.Group(),flow=new T.Group()
  scene.add(dock,town,flow);flow.userData.moving=true
  const {lib,nodes,lots}=data,ani=[]
@@ -63,12 +64,41 @@ async function launch3(target,preview,hero=false){
   }
   let ob=new T.Mesh(geo[name],mat)
   ob.position.set(x,z,-y);ob.scale.setScalar(s);ob.rotation.y=r
-  if(['Sail','Gull','Mist','Foam','Fronds','Rotor'].includes(name)&&parent===dock){parent=flow;ani.push({name,ob,x,y,z,r})}
+  if(['Sail','Gull','Mist','Pearl','Surf','Trawler','Woolly','Skipper','Terrapin','Puff','Breakers','Foam','Fronds','Rotor'].includes(name)&&parent===dock){parent=flow;ani.push({name,ob,x,y,z,r})}
   ob.name=name;parent.add(ob);return ob
  }
  nodes.forEach(q=>model(...q))
- let lastWidth,lastHeight,angle=.055,elev=.62,zoom=1,look=new T.Vector3(0,2.88,0),w,h,tween,lastFrame=-1,raf,choice,markers=false,locked=false,posted=0,dirty=true,rotors=[],pins=[]
- const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+ let walker=new T.Group(),feet=[],arms=[],reflections=[]
+ flow.add(walker)
+ model('Courier',0,0,0,0,1,walker)
+ for(let side of [-1,1]){
+  feet.push(model('Boot',.099*side,0,.283,0,1,walker))
+  arms.push(model('Sleeve',.201*side,0,.552,0,1,walker))
+ }
+ function walk(t){
+  const cycle=.69*t,leg=Math.sin(t*8.1),u=Math.sin(cycle),a=Math.cos(cycle)
+  walker.scale.setScalar(.681)
+  walker.position.set(-2.363+u*.792,1.602+.29*Math.cos(u*1.361)+.033*Math.abs(leg),-.42)
+  walker.rotation.y=-1.47*Math.tanh(6*a)
+  for(let i of [0,1]){
+   feet[i].rotation.x=leg*(i?1:-1)*.669*Math.min(1,Math.abs(a)*3)
+   arms[i].rotation.x=-feet[i].rotation.x*.717
+  }
+ }
+ walk(0)
+ let settled=hero&&!state?10:state?.houses?.length||0
+ if(settled>=2)model('LanternArch',-3.15,-1.14,1.061,.3,.81)
+ if(settled>=4)model('Terrapin',-8.92,-5.79,.087,.696,.948)
+ if(settled>=6)model('Woolly',5.45,-1.68,1.391,-.194,.771)
+ if(settled>=8)model('Trawler',-9.42,-6.391,.026,.251,.828)
+ if(settled>=10)model('LanternArch',5.117,-1.84,1.28,.123,.807)
+ if(settled>=12)model('Sail',8.4,-7.36,.014,.65,.921)
+ if(settled>=14)model('Skipper',-1.231,-4.196,.477,.11,.637)
+ if(settled>=16)model('Gull',-5,3.5,7.17,.22,1.24)
+ 
+ for(let {name,ob} of ani)if(name==="Trawler"){let water=model("Below",ob.position.x,-ob.position.z,.003,ob.rotation.y,ob.scale.x,flow);reflections.push([ob,water])}
+ let lastSail=-1,lastWidth,lastHeight,angle=.016,elev=.564,zoom=1,look=new T.Vector3(0,2.64,0),w,h,tween,lastFrame=-1,raf,choice,markers=false,locked=false,posted=0,dirty=true,rotors=[],pins=[]
+ let tourMode=-1;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
  cv.setAttribute('aria-label','珊瑚灣立體島嶼，可拖曳旋轉、雙指縮放');target.prepend(cv)
  function point(i,d=0){
   let [x,y,z]=lots[i],v=new T.Vector3(x,z+d,-y).project(cam)
@@ -82,27 +112,54 @@ async function launch3(target,preview,hero=false){
  function align(){
   for(let [b,i] of pins){
    let sel=i===selectedPlot
-   b.hidden=locked||zoom<.58&&!markers||(!sel&&!markers)
+   b.hidden=locked||tourMode>=0||zoom<.58&&!markers||(!sel&&!markers)
    if(b.hidden)continue
-   let [x,y]=point(i,markers?.18:choice?.userData.tall||1.8);y=Math.max(22,y-8)
+   let [x,y]=point(i,markers ? .18 : choice?.userData.tall||1.8);y=Math.max(22,y-8)
    b.style.left=x+'px';b.style.top=y+'px';b.classList.toggle('selected',sel)
    b.textContent=sel?(markers?'✓':'▼'):'＋'
   }
  }
- const foliage=[...dock.children,...flow.children].filter(b=>/^(Tree|Palm|Fronds|Bush)/.test(b.name))
+ const inst=[]
+ if(!renderer.cpu){
+  let sets={}
+  for(let o of dock.children)if(/^(Bed|Crown|Breakers|Pine|Reef|Star|Staghorn|Flowers|Terrace)/.test(o.name))(sets[o.name]??=[]).push(o)
+  for(let arr of Object.values(sets)){
+   if(arr.length<2)continue
+   let batch=new T.InstancedMesh(arr[0].geometry,mat,arr.length)
+   arr.forEach((o,j)=>{o.updateMatrix();batch.setMatrixAt(j,o.matrix);dock.remove(o)})
+   dock.add(batch);inst.push(batch)
+  }
+ }
+ const frontStalls=dock.children.filter(o=>['Shop0','Shop1','Shop2','Inn','Horloge','BerryHouse','LanternArch','Picnic'].includes(o.name))
+ const flags=dock.children.find(o=>o.name==='Bunting')
+ let focusId=null
+ const foliage=[...dock.children,...flow.children].filter(b=>/^(Tree|Palm|Fronds|Bush|Peach)/.test(b.name))
  function clearSight(){
-  const heavy=zoom<.58&&choice
-  const sites=(heavy?[choice]:town.children).map(b=>b.position.clone().add(new T.Vector3(0,.79,0)).project(cam))
+  let focused=choice||town.children.find(b=>b.userData.plot===focusId)
+  const heavy=tourMode<0&&zoom<.58&&focused
+  if(flags)flags.visible=!(heavy&&[5,14,1].includes(focused.userData.plot))
+  for(let stall of frontStalls)stall.visible=true
+  if(heavy){
+   let v=focused.position.clone().add(new T.Vector3(0,.75,0)).project(cam)
+   for(let stall of frontStalls){
+    if(focused.userData.plot===12&&stall.name==='Inn'||(focused.userData.plot===15||focused.userData.plot===7)&&stall.name==='Horloge'){stall.visible=false;continue}
+    let a=stall.position.clone().add(new T.Vector3(0,1.25,0)).project(cam)
+    if(a.z<v.z&&Math.hypot((a.x-v.x)*cam.right,(a.y-v.y)*cam.top)<1.64)stall.visible=false
+   }
+  }
+  for(let o of ani)if(o.name==='Puff')o.ob.visible=!heavy&&tourMode!==1
+  const sites=(heavy?[focused]:town.children).map(b=>b.position.clone().add(new T.Vector3(0,.79,0)).project(cam))
   for(let tree of foliage){
    let p=tree.position.clone();if(tree.name.startsWith('Tree'))p.y+=tree.scale.x*1.34
    if(tree.name==='Palm')p.y+=tree.scale.x*1.58
    p.project(cam)
+   if(tourMode===1&&tree.position.x<-3&&tree.position.x>-7.3&&tree.position.z>3.24){tree.visible=false;continue}
    tree.visible=!sites.some(b=>p.z<b.z&&Math.hypot((p.x-b.x)*cam.right,(p.y-b.y)*cam.top)<(heavy?1.58:(tree.name==='Fronds'||tree.name==='Palm'?1.19:.85)))
   }
-  for(let b of town.children)b.visible=true
+  for(let b of town.children)b.visible=tourMode!==1||b.userData.plot!==0
   if(heavy){
    let a=sites[0]
-   for(let b of town.children)if(b!==choice){
+   for(let b of town.children)if(b!==focused){
     let p=b.position.clone().add(new T.Vector3(0,b.userData.tall*.66,0)).project(cam)
     if(p.z<a.z&&Math.hypot((p.x-a.x)*cam.right,(p.y-a.y)*cam.top)<1.55)b.visible=false
    }
@@ -111,7 +168,7 @@ async function launch3(target,preview,hero=false){
  function render(){
   if(!active)return
   w=target.clientWidth;h=target.clientHeight;if(!w||!h)return
-  let hh=Math.max(9.14,13.74*h/w)*zoom
+  let hh=Math.max(8.43,12.74*h/w)*zoom
   cam.left=-hh*w/h;cam.right=-cam.left;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix()
   cam.position.set(90*Math.sin(angle)*Math.cos(elev),90*Math.sin(elev),90*Math.cos(angle)*Math.cos(elev)).add(look);cam.lookAt(look);cam.updateMatrixWorld()
   if(w!==lastWidth||h!==lastHeight){renderer.setSize(w,h,false);lastWidth=w;lastHeight=h}dirty=true;clearSight();align();paint()
@@ -120,7 +177,7 @@ async function launch3(target,preview,hero=false){
  function addLot(h,i,sel=false){
   let [x,y,z,r]=lots[h.plot],code=i*2+h.plan,unit=new T.Group()
   unit.position.set(x,z,-y);unit.rotation.y=r;unit.scale.setScalar(.94);town.add(unit)
-  let ob=model('Lot'+code,0,0,0,0,1,unit)
+  unit.userData.plot=h.plot;let ob=model('Lot'+code,0,0,0,0,1,unit)
   if(code===20||code===11)rotors.push(model('Rotor',0,-.46,1.72,0,code===20?1:.87,unit))
   ob.geometry.computeBoundingBox();unit.userData.tall=ob.geometry.boundingBox.max.y*.94+.2
   if(sel)choice=unit
@@ -131,18 +188,24 @@ async function launch3(target,preview,hero=false){
   let builtLots=hero&&!state?[{plot:0,plan:0},{plot:10,plan:0},{plot:9,plan:0},{plot:4,plan:1},{plot:3,plan:0},{plot:7,plan:1},{plot:5,plan:1},{plot:12,plan:0},{plot:8,plan:0},{plot:1,plan:1}]:(state?.houses||[])
   builtLots.forEach((b,i)=>addLot(b,i))
   if(!preview)addLot({plot:selectedPlot,plan},state.mini,true)
-  if(!preview&&zoom<.6&&!markers)focusLot()
+  if(!preview&&(zoom<.6||tourMode>=0)&&!markers)focusLot()
   render()
+ }
+ bayTour=i=>{
+  if(locked)return
+  markers=false;tourMode=i
+  let [x,y,z,d,a,e]=[[.83,1.19,4.03,.337,-.18,.418],[-5.54,1.52,2.76,.19,-.048,.454],[-2.39,4.932,-3.548,.537,.135,.462]][i]
+  fly(new T.Vector3(x,y,z),i===0&&w<h*1.3 ? .383 : d,a,e,752)
  }
  function fly(position,z,a,e,d=540){
   tween={t:performance.now(),from:look.clone(),position,z,a,e,zoom,angle,elev,d:calm?1:d}
  }
  function focus(i,z=.23,d=570){
-  let [x,y,h,r]=lots[i];if((choice?.userData.tall||2)>3)z=Math.max(.36,z);fly(new T.Vector3(x,h+Math.min(2.05,(choice?.userData.tall||2)*.44),-y),z,r-.16,.48,d)
+  focusId=i;tourMode=-1;let [x,y,h,r]=lots[i],size=choice?.userData.tall||town.children.find(b=>b.userData.plot===i)?.userData.tall||2;if(size>3)z=Math.max(.36,z);fly(new T.Vector3(x,h+Math.min(2.05,size*.44),-y),z,r-.16,.48,d)
  }
  focusLot=()=>{if(!locked&&!preview){markers=false;focus(selectedPlot)}}
- resetBay=()=>{if(!locked){markers=false;fly(new T.Vector3(0,2.88,0),1,.055,.62)}}
- pickSite=()=>{if(locked)return;markers=!markers;if(markers)fly(new T.Vector3(0,2.2,0),1.14,.025,.975);else resetBay();align()}
+ resetBay=()=>{if(!locked){tourMode=-1;markers=false;fly(new T.Vector3(0,2.64,0),1,.016,.564)}}
+ pickSite=()=>{if(locked)return;tourMode=-1;markers=!markers;if(markers)fly(new T.Vector3(0,2.2,0),1.14,.025,.975);else resetBay();align()}
  zoom3=f=>{if(locked)return;tween=null;zoom=Math.max(.19,Math.min(1.45,zoom*f));render()}
  spin3=k=>{if(!locked){tween=null;angle+=k;render()}}
  celebrate=()=>{
@@ -158,11 +221,20 @@ async function launch3(target,preview,hero=false){
  function tick(now){
   if(!active)return
   raf=requestAnimationFrame(tick)
-  if(document.hidden||now-lastFrame<(tween||locked?(renderer.cpu?42:20):(renderer.cpu?115:36)))return
+  if(document.hidden||pop.open&&!pop.contains(target)||now-lastFrame<(tween||locked?(renderer.cpu?48:28):(renderer.cpu?125:40)))return
   lastFrame=now;let t=now*.001
   if(calm&&!tween&&!locked)return
+  if(!calm)walk(t)
   if(!calm)for(let {name,ob,x,y,z,r} of ani){
    let s=Math.sin(t*1.85+x)
+   if(name==='Woolly'){ob.rotation.y=r+.36*Math.sin(t*1.83+x);ob.position.y=z+.126*Math.max(0,Math.sin(t*2.81+x));ob.position.x=x+.124*Math.sin(t*1.21+x)}
+   if(name==='Skipper'){ob.rotation.y=r+Math.sin(t*1.48)*.612;ob.rotation.z=.069*s;ob.position.x=x+.212*Math.sin(t*.86)}
+   if(name==='Terrapin'){ob.rotation.y=r+.344*s;ob.position.x=x+.205*Math.cos(t*.945);ob.position.y=z+.033*s}
+   if(name==='Puff'){let phase=(t*.52+z*1.451)%1;ob.position.y=2.12+phase*1.083;ob.position.x=x+phase*.29;ob.scale.setScalar(.85*Math.sin(phase*3.14))}
+   if(name==='Pearl'){let a=(t*2.55+z)%1.626;ob.position.y=6.611-a;ob.position.z=-3.625+a*.108}
+   if(name==='Surf'){ob.position.z=-y+.133*s;ob.scale.x=1+.41*s;ob.scale.y=1+.61*s}
+   if(name==='Breakers'){ob.position.y=z+.035*s;ob.position.z=-y+.093*s;ob.scale.y=.814+s*.746}
+   if(name==='Trawler'){ob.rotation.y=r+.133*Math.sin(.47*t);ob.position.x=x+.564*Math.sin(t*.503);ob.rotation.z=.081*s;ob.position.y=z+.052*s}
    if(name==='Sail'){ob.position.y=z+.048*s+.045;ob.rotation.z=.067*s;ob.rotation.x=.06*Math.cos(t*1.67+y)}
    if(name==='Fronds'){ob.rotation.z=.076*s;ob.rotation.x=.084*Math.cos(t*1.6+x)}
    if(name==='Mist'){ob.position.y=z+.095*s;ob.rotation.y=.4*Math.sin(t*4+x);ob.scale.setScalar(.78+.18*s)}
@@ -170,7 +242,9 @@ async function launch3(target,preview,hero=false){
    if(name==='Foam'){let a=(t*2.82+z*1.27)%2.39;ob.position.y=4.37-a;ob.position.z=-1.697+a*.095}
    if(name==='Rotor')ob.rotation.z=-t*1.13
   }
-  if(!calm)for(let r of rotors){r.rotation.z=-t*1.25;dirty=true}
+  if(!calm)for(let r of rotors)r.rotation.z=-t*1.25
+  if(!calm&&rotors.length){if(!renderer.cpu||Math.floor(t*3)!==lastSail){dirty=true;lastSail=Math.floor(t*3)}}
+  for(let [o,r] of reflections){r.position.x=o.position.x+.026;r.rotation.y=o.rotation.y}
   if(posted&&!calm){
    let a=Math.min(1,Math.max(0,(now-posted-365)/790)),scale=1-Math.exp(-5.6*a)*Math.cos(11*a)
    choice.scale.set(.94*(.75+.25*scale),.94*Math.max(.02,scale),.94*(.75+.25*scale));dirty=true
@@ -182,12 +256,16 @@ async function launch3(target,preview,hero=false){
   }else paint()
  }
  let fingers=new Map(),gap=0,down=null
+ let waitingFrame=false
+ function dragFrame(){
+  if(!waitingFrame){waitingFrame=true;requestAnimationFrame(()=>{waitingFrame=false;render()})}
+ }
  cv.onpointerdown=e=>{if(locked)return;tween=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);down=fingers.size===1?[e.clientX,e.clientY]:null}
  cv.onpointermove=e=>{
   let q=fingers.get(e.pointerId);if(!q||locked)return
   let dx=e.clientX-q[0],dy=e.clientY-q[1];fingers.set(e.pointerId,[e.clientX,e.clientY])
   if(fingers.size>1){let [a,b]=Array.from(fingers.values()),d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap&&d)zoom3(gap/d);gap=d}
-  else{if(zoom<.66&&!choice){let scale=2*cam.top/h;look.x-=dx*scale*Math.cos(angle)+dy*scale*Math.sin(angle);look.z+=dx*scale*Math.sin(angle)-dy*scale*Math.cos(angle);look.x=Math.max(-11,Math.min(11,look.x));look.z=Math.max(-8,Math.min(8,look.z));render();return}angle-=dx*.009;elev=Math.max(.24,Math.min(1.4,elev+dy*.006));render()}
+  else{if(zoom<.66&&!choice&&tourMode<0){let scale=2*cam.top/h;look.x-=dx*scale*Math.cos(angle)+dy*scale*Math.sin(angle);look.z+=dx*scale*Math.sin(angle)-dy*scale*Math.cos(angle);look.x=Math.max(-11,Math.min(11,look.x));look.z=Math.max(-8,Math.min(8,look.z));render();return}angle-=dx*.009;elev=Math.max(.24,Math.min(1.4,elev+dy*.006));dragFrame()}
  }
  cv.onpointercancel=cv.onpointerup=e=>{
   fingers.delete(e.pointerId);gap=0
@@ -202,10 +280,11 @@ async function launch3(target,preview,hero=false){
  const obs=new ResizeObserver(render);obs.observe(target)
  dispose3=()=>{
   active=false;cancelAnimationFrame(raf);obs.disconnect()
-  Object.values(geo).forEach(g=>g.dispose());mat.dispose();renderer.dispose();renderer.forceContextLoss();cv.remove()
-  draw3=spin3=zoom3=focusLot=resetBay=pickSite=dispose3=()=>{};celebrate=()=>built()
+  inst.forEach(b=>b.dispose());Object.values(geo).forEach(g=>g.dispose());mat.dispose();renderer.dispose();renderer.forceContextLoss();cv.remove()
+  bayTour=draw3=spin3=zoom3=focusLot=resetBay=pickSite=dispose3=()=>{};celebrate=()=>built()
  }
  draw3();target.classList.add('sailing')
+ if(role==='demo'&&!preview){if(params().has('harbor'))bayTour(0);if(params().has('meadow'))bayTour(1);if(params().has('falls'))bayTour(2)}
  if(!preview&&role==='demo'&&params().has('shop')){plan=1;updatePlan();draw3();focusLot()}
  raf=requestAnimationFrame(tick)
 }
@@ -257,9 +336,9 @@ function canvasRenderer(T){
  }
  function face(ax,ay,az,bx,by,bz,cx,cy,cz,colors,i,j,k){
   let u=bx-ax,v=by-ay,r=cx-ax,t=cy-ay,det=u*t-v*r
-  if(Math.abs(det)<.013)return
+  if(Math.abs(det)<.06||Math.max(ax,bx,cx)<0||Math.min(ax,bx,cx)>w||Math.max(ay,by,cy)<0||Math.min(ay,by,cy)>h)return
   let x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(w-1,Math.ceil(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(h-1,Math.ceil(Math.max(ay,by,cy)))
-  let a=t/det,b=-r/det,c=-v/det,d=u/det,bz0=bz-az,cz0=cz-az
+  if(x0>x1||y0>y1)return;let a=t/det,b=-r/det,c=-v/det,d=u/det,bz0=bz-az,cz0=cz-az
   for(let y=y0;y<=y1;y++){
    let p=(x0+.5-ax)*a+(y+.5-ay)*b,q=(x0+.5-ax)*c+(y+.5-ay)*d,at=y*w+x0
    for(let x=x0;x<=x1;x++,p+=a,q+=c,at++){
@@ -269,7 +348,7 @@ function canvasRenderer(T){
    }
   }
  }
- let screen=new Float32Array(4096),wp=new Float32Array(4096)
+ let screen=new Float32Array(4096)
  function draw(scene,cam,dirty){
   if(dirty){pixels.fill(0);depth.fill(2)}else{pixels.set(basePixels);depth.set(baseDepth)};scene.updateMatrixWorld(true);cam.updateMatrixWorld(true);vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
   for(let sub of scene.children){
@@ -277,9 +356,13 @@ function canvasRenderer(T){
    if(sub.userData.moving&&dirty){if(basePixels?.length!==pixels.length){basePixels=pixels.slice();baseDepth=depth.slice()}else{basePixels.set(pixels);baseDepth.set(depth)}}
    sub.traverseVisible(o=>{
    if(!o.isMesh)return
-   let g=o.geometry,xyz=g.attributes.position.array,idx=g.index?.array,mat=o.matrixWorld.elements,clr=o.material.color.getHex(),n=idx?.length||xyz.length/3
+   let g=o.geometry,xyz=g.attributes.position.array,idx=g.index?.array,n=idx?.length||xyz.length/3
+   if(!g.boundingSphere)g.computeBoundingSphere()
+   let rad=g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()
+   if(rad<3.4){let center=g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld).applyMatrix4(vp)
+    if(Math.abs(center.x)>1+rad/cam.right||Math.abs(center.y)>1+rad/cam.top)return}
    m.multiplyMatrices(vp,o.matrixWorld);let a=m.elements
-   if(screen.length<xyz.length){screen=new Float32Array(xyz.length);wp=new Float32Array(xyz.length)}
+   if(screen.length<xyz.length){screen=new Float32Array(xyz.length)}
    for(let i=0;i<xyz.length;i+=3){
     let x=xyz[i],y=xyz[i+1],z=xyz[i+2]
     screen[i]=(x*a[0]+y*a[4]+z*a[8]+a[12]+1)*w*.5;screen[i+1]=(1-x*a[1]-y*a[5]-z*a[9]-a[13])*h*.5;screen[i+2]=x*a[2]+y*a[6]+z*a[10]+a[14]

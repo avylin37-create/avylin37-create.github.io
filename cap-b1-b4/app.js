@@ -8,7 +8,7 @@ function sea(n,extra=''){return '<div class="sea bayHero">'+bayMarkup(extra)+'</
 function home(){if(!role||role==='demo'||confirm(role=='host'?'離開後暫停連線，原房號可在這台裝置重開。':'進度已存在這個瀏覽器，回到入口？'))location.replace(location.pathname+'?home='+Date.now())}
 function front(){
  let roomIn=clean(params().get('join')||''),old=get('last'),saved=get('solo'),code=roomIn||(old?.room||''),t=get('lastHost')
- view(`<section class="hero">${sea(7,'<span class="tag">✧　CORAL BAY</span><span class="coords">拖曳旋轉　·　雙指縮放</span>')}
+ view(`<section class="hero">${sea(7,'<span class="tag">✧　CORAL BAY　/　港灣小鎮</span><span class="coords">拖曳旋轉　·　雙指縮放</span>')}
  <div class="intro"><div class="eyebrow">AVY ENGLISH　 •　 會考英語 B1–B4</div><h1>海島生存戰</h1><p>潮水正漲。收集木材、搭起營地，搶在電腦船長前點亮燈塔！每人一座島，照自己的步調前進。</p>
  <div class="row"><input aria-label="房間碼" id="code" autocapitalize="characters" maxlength="16" placeholder="輸入房間碼" value="${code}"><select id="seat" aria-label="平板編號">${names.map((n,i)=>'<option value="'+(i+1)+'" '+(old?.seat==i+1?'selected':'')+'>'+(i+1)+' 號 · '+n+'</option>').join('')}</select></div>
  <button class="main wide" onclick="enter()">加入老師的教室　→</button><div id="msg" class="warn"></div>
@@ -104,7 +104,7 @@ function play(r,s){
 }
 function cacheMedia(){
  if(window.prefetched)return;window.prefetched=true;
- let files=[...range(1,22).map(i=>'a'+i+'.mp3?v=ka'),'cove.webp']
+ let files=[...range(1,22).map(i=>'a'+i+'.mp3?v=ka'),'harbor.webp']
  let load=async()=>{while(files.length){try{let req=await fetch(files.shift(),{cache:'force-cache'});if(req.ok)await req.arrayBuffer()}catch{}}}
  load();load()
 }
@@ -151,7 +151,7 @@ function quiz(){
  let i=review?review.list[review.at]:state.i,q=Q[i],l=state.level,read=q.p,arr=review?review.list:ids(),pos=arr.indexOf(i),pics=i<3
  let prev=$('.reader'),scroll=prev?.dataset.id==read?prev.scrollTop:0
  let listen=i<21&&!review,controls=listen&&!room?'<div class="controls"><button onclick="startAudio('+i+',false)">▶ 聽兩遍</button><button onclick="startAudio('+i+',true)">從這題連播</button><button onclick="stopAudio()">停止</button><small id="now"></small></div>':listen?'<p class="sub">跟著老師播放的題號作答，平板不會出聲。</p>':''
- let html=`<div class="bar"><span class="chip">${review?'訂正模式':'第 '+(l+1)+' 站 · '+titles[l]}</span><b>${pos+1} / ${arr.length}</b>${review?'':'<span class="clock" id="clock"></span><button class="mini" onclick="island()"><img src="cove.webp" alt="">我的島</button>'}<span class="spacer"></span>${review?'<button onclick="backReview()">結束訂正</button>':'<button id="flag" onclick="flag()"> '+(state.flags[i]?'★ 已標記':'☆ 標記')+'</button><button onclick="navigatorPanel()">題號表</button>'}</div>
+ let html=`<div class="bar"><span class="chip">${review?'訂正模式':'第 '+(l+1)+' 站 · '+titles[l]}</span><b>${pos+1} / ${arr.length}</b>${review?'':'<span class="clock" id="clock"></span><button class="mini" onclick="island()"><img src="harbor.webp" alt="">我的島</button>'}<span class="spacer"></span>${review?'<button onclick="backReview()">結束訂正</button>':'<button id="flag" onclick="flag()"> '+(state.flags[i]?'★ 已標記':'☆ 標記')+'</button><button onclick="navigatorPanel()">題號表</button>'}</div>
  <div class="work ${read?'':'single'}">${read?'<section class="reader card" data-id="'+read+'"><div class="controls"><button class="sub" onclick="zoom()">放大圖表</button><button class="sub" onclick="highlight()">畫重點</button><button class="sub" onclick="clearInk()">清除</button></div><article class="marks">'+paper(read)+'</article></section>':''}
  <section class="quiz card"><div class="eyebrow">${l===7&&i>=100?'BONUS '+(i-99):'QUESTION '+String(i+1).padStart(2,'0')}　 /　${i<3?'辨識句意':i<11?'基本問答':i<21?'言談理解':read?'閱讀題組':'單選題'}</div><h3>${q.q.replace(' / ','<br>')}</h3>${controls}
  <div id="answers" class="${pics?'pics':''}">${q.o.map((o,j)=>'<button class="option" onclick="selectAnswer('+j+')" '+(review&&review.show?'disabled':'')+'><b>'+A[j]+'</b>'+(pics?'<div class="picture">'+listenPic(i,j)+'</div>':o)+'</button>').join('')}</div>
