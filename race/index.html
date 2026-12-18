@@ -1,0 +1,2772 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#070823"><title>Nitro Race · 雙隊換檔賽 · Avy English</title>
+<!-- Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+<style>
+@font-face{font-family:BookRound;font-weight:700;src:url('nunito.ttf') format('truetype')}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--yellow:#ffdf42;--ice:#5af1ff;--en:"Comic Sans MS","Chalkboard SE",BookRound,"Microsoft JhengHei",sans-serif;--u:min(1vw,1.8vh)}
+body{margin:0;background:#080b23;color:#fff;overflow:hidden;font:700 max(14px,1.24vw)/1.35 "Microsoft JhengHei",system-ui,sans-serif;user-select:none;touch-action:none;overscroll-behavior:none}
+canvas,.layer,#menu,#play,#shade,#screen{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+button,select{font:inherit;cursor:pointer;touch-action:manipulation;color:white;background:#101632e8;border:1px solid #838cbe8c;border-radius:.58em;padding:.55em 1em}
+button:hover,select:hover,button:focus-visible{border-color:#fff;filter:brightness(1.17)}button:active{scale:.96}
+[hidden]{display:none!important}
+#menu{background:linear-gradient(#04052c66,transparent 43%,transparent 69%,#060722 99%)}
+nav,.flex,.controls,.brand,.row,.team,.opts span,.pad,.ctl,.base,.actions{display:flex;align-items:center}
+nav{position:absolute;top:3.2%;left:3%;right:3%;justify-content:space-between;z-index:5}
+.brand{font:bold 2.03vw var(--en);text-shadow:1px 2px 5px #0a0738;letter-spacing:.02em;gap:.42em}
+.flag{display:inline-block;width:1.48em;height:.96em;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/.48em .48em;transform:skew(-18deg)}
+.controls{gap:.6vw}
+.ctl{font-size:1.16vw;height:3.5vw;min-height:32px;padding:.5em .83em;gap:.46em;background:#0c1234be;border-color:#8794d575;border-radius:.6em}
+svg{height:1.4em;width:1.4em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#title{position:absolute;top:11%;text-align:center;width:100%;filter:drop-shadow(0 3px 2px #070523)}
+#title h1{margin:0;font:bold calc(var(--u)*9.45)/1 var(--en);letter-spacing:-.055em;transform:skew(-5deg) scaleX(1.04);white-space:nowrap}
+#title h1 span{-webkit-background-clip:text!important;background:linear-gradient(#fff 30%,#d5ebff 57%,#849be4 58%,#e8faff 84%);color:transparent;filter:drop-shadow(0 .041em 0 #3139a4) drop-shadow(0 .032em 0 #090e3b)}
+#title h1 span+span{background:linear-gradient(#fffea0 10%,#ffed46 55%,#ffb308 85%);filter:drop-shadow(0 .041em 0 #ab4708) drop-shadow(0 .032em 0 #090e3b)}
+.subtitle{display:flex;align-items:center;justify-content:center;gap:1.2em;font-size:calc(var(--u)*1.73);letter-spacing:.24em;padding-top:1.4vh;text-shadow:0 2px 7px #16124d}
+.subtitle:before,.subtitle:after{content:"";width:6vw;height:.22em;transform:skew(-30deg);background:linear-gradient(90deg,transparent,#57eeff)}
+.subtitle:after{transform:rotate(180deg) skew(-30deg)}
+#title small{color:#a2f6ff;font-size:.87em;letter-spacing:.11em}
+.tag{position:absolute;top:38%;font:bold calc(var(--u)*1.75) var(--en);transform:skew(-10deg) translateX(-50%);background:linear-gradient(90deg,#b40735,#ff3453);padding:.06em 1.12em;border:1px solid #ffb2bd;border-radius:.23em;box-shadow:0 0 18px #fc164388;left:24%}
+.tag.blue{left:76%;background:linear-gradient(90deg,#1764f0,#0677cc);border-color:#71e9ff;box-shadow:0 0 18px #2fcaff99}
+.tag:after{content:"";position:absolute;bottom:-.39em;left:48%;border-top:.36em solid white;border-inline:.34em solid transparent}
+.base{position:absolute;left:5%;right:5%;bottom:6%;justify-content:center;gap:1vw}
+.pick{position:relative;background:linear-gradient(150deg,#191f49f7,#0b1031);border:1px solid #747fbdad;border-radius:.8vw;width:19vw;height:calc(var(--u)*6.4);padding:.68vw 1.28vw;display:flex;flex-direction:column;justify-content:center}
+.pick:after{content:'';width:.55vw;height:.55vw;border:solid #ccd6ff;border-width:0 .18vw .18vw 0;position:absolute;right:10%;top:41%;transform:rotate(45deg);pointer-events:none}
+.pick label{font-size:1.12vw;letter-spacing:.09em;color:#bec6ee}
+.pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.pick:hover,.pick:focus-within{border-color:#6defff}
+.pick b{font-size:1.7vw;margin-top:.2vh}
+.primary{background:linear-gradient(160deg,#fff68d,#ffda29 55%,#ffa80b);color:#17132b;border:1px solid #fff3b6;box-shadow:0 .16em #ac5900,0 0 22px #ffb51035;font-weight:1000}
+#start{height:calc(var(--u)*6.2);width:24vw;font-size:2.28vw;letter-spacing:.11em;border-radius:.78vw;transform:skew(-8deg);display:flex;gap:.6em;align-items:center;justify-content:center;white-space:nowrap}
+#start .flag{background:repeating-conic-gradient(#16132e 0 25%,transparent 0 50%) 0 0/.48em .48em}
+#play{pointer-events:none;background:linear-gradient(90deg,transparent 49.85%,#96affd 49.97%,#edf5ff 50%,#96affd 50.03%,transparent 50.15%)}
+#play button{pointer-events:auto}
+.half{width:50%;position:absolute;top:0;height:100%;--team:#ff4667;--deep:#9b1535}
+.half.right{left:50%;--team:#42dfff;--deep:#154ab7}
+.team{height:8.2%;gap:1.2vw;padding:0 1.2vw;background:linear-gradient(180deg,#090e2b,#0b1037de);font-size:1.18vw;border-top:.37vh solid var(--team)}
+.right .team{flex-direction:row-reverse}
+.team b{font:italic 900 1.88vw var(--en);color:var(--team)}
+.team span{font-size:1.42vw;letter-spacing:.02em}
+.team em{font:bold 1.5vw var(--en);color:#ffe060}
+#pause{position:absolute;left:50%;top:.7%;height:6.9vh;width:5.6vw;transform:translateX(-50%);display:grid;place-items:center;padding:0;font-size:1.7vw;z-index:3;background:#1b2547}
+.question{position:absolute;top:8.15%;left:0;width:100%;background:linear-gradient(140deg,#070c28f7,#0c1237ee);padding:.45vh 1.18vw 1.3vh;border-bottom:.28vh solid var(--team);box-shadow:0 6px 15px #14113e88}
+.qmeta{display:flex;justify-content:space-between;color:#c4cdff;font-size:1.14vw;align-items:center}
+.qmeta b{color:#ffe14e;font-size:1.43vw}
+.stem{font:700 min(2.12vw,4.05vh)/1.24 var(--en);padding:.3vh 0 1vh;overflow-wrap:anywhere;white-space:pre-line}
+.opts{display:grid;gap:.52vw;grid-template-columns:1fr 1fr}
+.opts span{background:#222c56;border:2px solid #465984;border-radius:.52vw;gap:.52em;padding:.25em .42em;font:bold min(1.74vw,3.38vh)/1.16 var(--en);min-height:5.6vh}
+.opts span.sel{background:#504420;border-color:var(--yellow);color:#fff8bf}
+.opts i{font:1.75vw var(--en);color:#8bdffd}.opts .sel i{color:var(--yellow)}
+.timer{height:.52vh;position:absolute;bottom:0;left:0;background:var(--yellow);transform-origin:left;width:100%}
+.pad{position:absolute;left:1.1vw;bottom:2.6vh;gap:.62vw}.right .pad{left:auto;right:1.1vw}
+.pad button{background:linear-gradient(#1b2755ec,#0e1437ee);border:.19vw solid var(--team);width:min(8.4vw,15vh);height:min(7vw,13vh);padding:0;display:grid;place-items:center;border-radius:1.25vw;box-shadow:inset 0 0 18px #617dff40,0 2px 9px #081023;touch-action:none}
+.pad svg{width:48%;height:65%;stroke-width:3}
+.pad button.held{background:var(--deep);box-shadow:inset 0 0 20px var(--team)}
+.speed{position:absolute;right:1.4vw;bottom:2.6%;text-align:right;font:italic 900 3.35vw/1 var(--en);text-shadow:1px 3px 4px #090828}
+.speed small{font:bold 1.14vw var(--en)}
+.right .speed{right:auto;left:1.4vw;text-align:left}
+.speed div{height:.65vh;margin-top:.5vh;background:var(--team);box-shadow:0 0 10px var(--team);transform-origin:right}
+.right .speed div{transform-origin:left}
+.note{position:absolute;top:12%;width:94%;left:3%;text-align:center;text-shadow:0 .15em .2em #080022;font-size:1.55vw}
+.note b{display:block;font:italic 900 3.3vw var(--en);color:var(--yellow)}
+.note p{display:inline-block;margin:.2em auto;padding:.33em .93em;background:#090e33e0;border-radius:.45em;font:700 1.69vw var(--en)}
+.lane{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#121b3bdd;border:1px solid var(--yellow);color:#ffde41;font:2vw var(--en);padding:.05em .69em;border-radius:.35em}
+#shade{background:#080920aa;display:grid;place-items:center;z-index:8;backdrop-filter:blur(6px)}
+.panel{width:min(86vw,950px);border-radius:1.25em;padding:1.4em 1.75em;background:linear-gradient(135deg,#1c224c,#0a0f2e);border:1px solid #626c96;box-shadow:0 12px 70px #020320;max-height:94vh;overflow:auto;touch-action:pan-y;font-size:clamp(15px,1.32vw,24px)}
+.panel *:not(button){touch-action:pan-y}
+h2{font-size:1.78em;margin:0 0 .55em;color:white}h3{color:var(--ice);margin:.74em 0 .18em}
+.panel p{margin:.5em 0;line-height:1.6;font-weight:500}
+.actions{flex-wrap:wrap;justify-content:center;gap:.7em;margin-top:1em}
+.actions button{padding:.56em 1.4em}
+.row{justify-content:space-between;gap:.7em;align-items:stretch}
+.row>div{background:#0e1431;padding:.76em 1em;border-left:.28em solid #ff4e68;width:50%;border-radius:.45em}
+.row>div+div{border-color:#40d7ff}
+.row strong{color:#ffdd41;font:1.7em var(--en)}
+#details{max-height:43vh;overflow:auto;touch-action:pan-y}
+.item{border-top:1px solid #384074;margin:.72em 0;padding-top:.68em;font:700 1em/1.52 var(--en)}
+.item small{display:block;font:500 .9em/1.6 system-ui;color:#d2ddff}
+.item b{color:#73ffd9}
+#rotate{display:none}
+@media(max-aspect-ratio:1/1){#rotate{display:grid;place-content:center;text-align:center;position:fixed;inset:0;background:#080c28;z-index:12;gap:18px;padding:22px}#rotate b{font:9vw var(--en);color:var(--yellow)}}
+@media(max-height:510px){.row,.panel{font-size:14px}.panel{padding:1em 1.3em}.actions button{padding:.4em 1em}.ctl{min-height:26px}.team,.qmeta{font-size:1.35vw}}
+
+#owl,#badge{object-fit:contain;background:white;border-radius:.42vw;padding:.14vw}
+#owl{width:min(9vw,14.3vh)}
+#badge{position:absolute;top:.65vh;left:50.42%;height:6.8vh;width:5.05vw;z-index:3}
+nav{top:2.1%;align-items:flex-start}
+.controls{margin-top:1vh}
+#pause{left:49.57%;transform:translateX(-100%);width:5vw}
+#title h1{font-weight:1000;transform:skew(-13deg) scaleX(1.055);font-size:calc(var(--u)*8.42);letter-spacing:-.065em}
+#title h1 span{-webkit-text-stroke:.016em #e7efff}
+#title h1 span+span{-webkit-text-stroke:.016em #ffe043}
+.tag{font-weight:1000;top:37.1%;font-size:calc(var(--u)*1.53)}
+.team{font-family:var(--en);gap:1.05vw}
+.team span{font-size:1.35vw}
+.opts span{font-size:min(1.67vw,3.23vh)}
+.opts i,.lane,.row strong{font-weight:900}
+.stem{font-size:min(2.08vw,3.95vh)}
+#modal{font-family:var(--en)}
+#details{overscroll-behavior:contain}
+@media(min-aspect-ratio:19/10){.tag{top:35%}.pick{height:11.5vh}.pick b{font-size:3.3vh}#start{font-size:4.5vh}}
+
+#title{top:10.2%}#title h1{font-size:calc(var(--u)*7.8)}
+.subtitle{padding-top:.68vh;font-size:calc(var(--u)*1.58)}
+.garage{position:absolute;top:34%;left:24.5%;transform:translateX(-50%);display:flex;gap:.48vw;align-items:center;--color:#ff5975;--tone:#741337}
+.garage.g1{left:75.5%;--color:#53ddff;--tone:#0c388e}
+.garage div,.garage button{border:1px solid var(--color);background:linear-gradient(125deg,var(--tone),#0a1038 90%);display:flex;align-items:center;justify-content:center;gap:.79vw;min-height:calc(var(--u)*3.9);border-radius:.65vw;box-shadow:0 .2em .5em #11043457}
+.garage button{width:4.6vw;font:700 calc(var(--u)*3.6)/1 Arial;padding:0 0 .07em;touch-action:none}
+.garage div{width:18vw;font:900 calc(var(--u)*1.34) var(--en)}
+.garage strong{font-size:1.15em}.garage b{color:#fff;letter-spacing:.04em}
+#trial{color:#ffeb68;border-color:#fbe054cc;font-size:1.3vw}
+#title,.subtitle{pointer-events:none}
+.speed em{display:block;font-size:1.35vw;color:#fff297;letter-spacing:.06em;margin-bottom:.35em}
+@media(max-height:510px){.garage button{min-height:9vh}.garage div{min-height:8vh}}
+
+.pad .gear{position:relative;isolation:isolate;grid-template-columns:auto auto;gap:.52vw;align-content:center;justify-content:center;width:min(14.6vw,26vh);border:solid .18vw #fff3a6;border-radius:1.17vw;background:linear-gradient(165deg,#fff389,#ffcc30 62%,#ff9d10);color:#170f22;box-shadow:inset 0 -.34vh #cb790d,0 .34vh #633503,0 0 1.6vw #ffb72660}
+.pad .gear:active{transform:translateY(.28vh);box-shadow:inset 0 .38vh #ae5b05}
+.gear .lever{position:relative;display:grid;place-items:center;border-radius:50%;width:min(4.8vw,8.7vh);aspect-ratio:1;background:radial-gradient(ellipse at 39% 15%,#536382,#101835 47%,#010516 80%);border:.21vw solid #eaf5ff;box-shadow:0 .18vw .18vw #692e07bb,inset 0 .1vw .13vw #ffffff94;transition:transform .15s}
+.gear:active .lever{transform:translateY(-.48vh)}
+.gear .lever svg{width:74%;height:74%;stroke-width:2.9;color:#fff;overflow:visible}
+.gear .lever circle{fill:#ffd837;stroke:#ffd837}
+.gear .gearcopy{text-align:left;font:900 min(1.66vw,3vh)/1.18 var(--en)}
+.gear small{font:900 min(1.06vw,1.95vh)/1.24 var(--en);display:block;margin-top:.22vh}
+.gear .pickletter{display:inline-block;padding:0 .24em;color:#ffeb62;background:#16172a;border-radius:.19em}
+.pad button:nth-child(2){order:2}
+.pad .gear,.pad .nitro{order:1}
+.pad .nitro{overflow:hidden;position:relative;grid-template-columns:auto auto;align-content:center;gap:.45vw;justify-content:center;width:min(14.6vw,26vh);border:.18vw solid #68d5ff;background:linear-gradient(150deg,#192f59,#09122e);padding-bottom:.55vh}
+.nitro .bolt{height:min(4vw,7vh);width:min(3vw,5.6vh);fill:#9ceaff;stroke:none;filter:drop-shadow(0 0 6px #34d8ff)}
+.nitro strong{display:block;font:900 min(1.65vw,3vh)/1.19 var(--en);letter-spacing:.03em}
+.nitro small{display:block;font:900 min(1vw,1.88vh)/1.25 var(--en);color:#bbf4ff;margin-top:.18vh}
+.nitro i{position:absolute;bottom:.65vh;width:83%;left:8.5%;height:.71vh;background:#030728ad;transform:skewX(-19deg)}
+.nitro i b{display:block;height:100%;background:#67eeff;transform-origin:left;box-shadow:0 0 .7vw #00ddff}
+.pad .nitro.full{border-color:#b2ffff;background:linear-gradient(160deg,#11e8ff,#087bd9 61%,#153db1);box-shadow:0 0 1.5vw #00ddff82,inset 0 .2vh .9vw #b1faff80;text-shadow:0 .1em .17em #00458f}
+.nitro.full small{color:#fff}.nitro.full .bolt{fill:#fff993}
+.pad .nitro.burning{background:linear-gradient(110deg,#4a27da,#dc41b5);border-color:#ffd9fb}
+.pad .nitro.burning i b{background:#fff49a}
+.nitro.burning .bolt{fill:#ffe266}
+.pad .nitro:active{transform:translateY(.3vh)}
+.speed em{white-space:nowrap}
+.awards{display:block;font:700 .85em var(--en);color:#a5e9ff}
+
+.opts span.miss{border-color:#e45769;color:#ffbfc5;background:#501e36}
+.opts span.miss:after{content:"×";color:#ff99a6;margin-left:auto}
+.opts span.sel.miss{outline:.19vw solid #ffe449;outline-offset:-.14vw}
+.qmeta b.retry{color:#ffb5b5}
+.qmeta b{font-size:min(1.32vw,2.6vh)}
+.pad .gear.reject{animation:shake .29s ease}
+@keyframes shake{20%,65%{transform:translateX(-.35vw)}45%,85%{transform:translateX(.35vw)}}
+@media(min-aspect-ratio:2/1){.gear .gearcopy{font-size:2.9vh}}
+
+.base{left:3.4%;right:3.4%}.pick{width:16.5vw;padding-left:1.05vw}.pick b{font-size:1.53vw}
+#start{width:22vw;letter-spacing:.06em}
+.team em{font-size:1.38vw}.team .pos{font:900 1.55vw var(--en);padding:.07em .44em;border-radius:.32em;color:#080d29;background:#ffdf54}
+.placings{display:flex;gap:.36em;flex-wrap:wrap;justify-content:center;margin-top:.92em}
+.placings span{padding:.44em .63em;border-radius:.48em;background:#283456;font-size:.85em}
+.placings span.human{color:#141329;background:#ffdf54}
+.pad button:disabled{opacity:.3}
+.fader{display:grid;grid-template-columns:35% 1fr 12%;gap:2%;align-items:center;padding:.74em 0;border-bottom:1px solid #ffffff24}
+.fader output{text-align:right;color:#64f5ff}
+#modal .fader input{width:100%;height:2.25em;accent-color:#ffe452;touch-action:none;cursor:pointer}
+#mixOpen{color:#9cfaff}
+#modal .actions button{padding-inline:1em}
+#menu .garage div{min-width:19.3vw}
+#menu .garage b{color:var(--color)}
+#menu .garage strong{font-size:1.03em}
+#menu .garage small{font-size:.86em;color:#e5efff}
+@media(max-height:510px){.fader{padding:.18em 0}.fader input{margin:0}}
+</style></head>
+<body>
+<main id="screen">
+<canvas id="road"></canvas>
+<section id="menu">
+<nav><div class="brand"><img id="owl" alt="Avy English Teaching System"></div><div class="controls">
+<button id="trial" class="ctl">飄移試駕</button><button id="how" class="ctl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17h.01"/></svg>玩法</button>
+<button id="mixOpen" class="ctl"><svg viewBox="0 0 24 24"><path d="M4 9v6m4-10v14m4-17v20m4-16v12m4-10v8"/></svg>音量</button><button id="sound" class="ctl" aria-label="音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8q4 4 0 8M19 4q7 8 0 16"/></svg></button>
+<button class="ctl" id="full" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></nav>
+<div id="title"><h1><span>NITRO</span> <span>RACE</span></h1><div class="subtitle">雙隊換檔賽 <small id="unit"></small></div></div>
+<div class="garage g0"><button aria-label="紅隊上一輛" id="prev0">‹</button><div><b>TEAM A</b><strong id="choice0" aria-live="polite"></strong></div><button aria-label="紅隊下一輛" id="next0">›</button></div><div class="garage g1"><button aria-label="藍隊上一輛" id="prev1">‹</button><div><b>TEAM B</b><strong id="choice1" aria-live="polite"></strong></div><button aria-label="藍隊下一輛" id="next1">›</button></div>
+<div class="base">
+<div class="pick"><label for="circuit">賽道場景</label><b></b><select id="circuit"><option value="split">左星空・右海岸</option><option value="reverse">左海岸・右星空</option><option value="city">星空城市</option><option value="sea">夕陽海岸</option></select></div>
+<div class="pick"><label for="mode">題庫</label><b></b><select id="mode"><option value="mix">單字＋文法</option><option value="vocab">單字</option><option value="grammar">文法</option></select></div>
+<div class="pick"><label for="total">每隊題數</label><b></b><select id="total"><option value="2" selected>2 題・試跑</option><option value="4">4 題・短賽</option><option value="8">8 題・接力</option><option value="12">12 題・挑戰</option></select></div>
+<div class="pick"><label for="read">閱讀提醒</label><b></b><select id="read"><option value="auto">自動提醒</option><option value="10">10 秒</option><option value="15">15 秒</option><option value="20">20 秒</option><option value="25">25 秒</option><option value="30">30 秒</option><option value="off">不提醒</option></select></div>
+<button class="primary" id="start"><i class="flag"></i>開始比賽</button>
+</div></section>
+<section id="play" hidden><img id="badge" alt="Avy English"><button id="pause" aria-label="暫停"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19"/></svg></button></section>
+<div id="shade" hidden><section class="panel" id="modal"></section></div>
+<div id="rotate"><b>NITRO RACE</b>請將裝置轉成橫向，讓兩隊並排比賽。</div>
+</main>
+
+<script id="unitdata" type="application/json">{
+ "unit": "學習 1 ・ U1",
+ "title": "Who’s That Young Man?",
+ "grammar": [
+  [
+   [
+    "Hi, Mia. I ___ your new classmate.",
+    [
+     "am",
+     "is",
+     "are",
+     "be"
+    ],
+    "主詞是 I，現在式搭配 am。"
+   ],
+   [
+    "Hi, Leo. You ___ my new classmate.",
+    [
+     "are",
+     "am",
+     "is",
+     "be"
+    ],
+    "主詞 You 要搭配 are。"
+   ]
+  ],
+  [
+   [
+    "You ___ a good friend, Leo.",
+    [
+     "are",
+     "am",
+     "is",
+     "be"
+    ],
+    "句尾的 Leo 是在稱呼對方，主詞 You 要配 are。"
+   ],
+   [
+    "I ___ a good friend of Mia’s.",
+    [
+     "am",
+     "are",
+     "is",
+     "be"
+    ],
+    "主詞 I 要搭配 am。"
+   ]
+  ],
+  [
+   [
+    "My little brother ___ a student.",
+    [
+     "is",
+     "am",
+     "are",
+     "be"
+    ],
+    "my little brother 只有一個人，可以用 he 代替，所以用 is。"
+   ],
+   [
+    "My little sister ___ a student.",
+    [
+     "is",
+     "am",
+     "are",
+     "be"
+    ],
+    "一位妹妹是單數，配 is。"
+   ]
+  ],
+  [
+   [
+    "This is my pet. ___ is very cute.",
+    [
+     "It",
+     "You",
+     "I",
+     "Am"
+    ],
+    "用 It 代替前一句的 my pet，再配 is。"
+   ],
+   [
+    "This is my dad. ___ is very nice.",
+    [
+     "He",
+     "She",
+     "It",
+     "Is"
+    ],
+    "用 He 代替 my dad。"
+   ]
+  ],
+  [
+   [
+    "___ I late? — No, you aren’t.",
+    [
+     "Am",
+     "Is",
+     "Are",
+     "Be"
+    ],
+    "主詞是 I，問句把 Am 移到 I 前面。"
+   ],
+   [
+    "___ you late? — No, I’m not.",
+    [
+     "Are",
+     "Is",
+     "Be",
+     "Am"
+    ],
+    "主詞 you 的問句以 Are 開頭。"
+   ]
+  ],
+  [
+   [
+    "My aunt is a nurse. ___ is very kind.",
+    [
+     "She",
+     "He",
+     "It",
+     "You"
+    ],
+    "aunt 是阿姨或姑姑，用 She 代替。"
+   ],
+   [
+    "My uncle is a cook. ___ is very kind.",
+    [
+     "He",
+     "She",
+     "It",
+     "You"
+    ],
+    "用 He 代替 my uncle。"
+   ]
+  ],
+  [
+   [
+    "___ your dad a cook? — Yes, he is.",
+    [
+     "Is",
+     "Are",
+     "Am",
+     "Be"
+    ],
+    "your dad 是單數，對應答句的 he is。問句用 Is 開頭。"
+   ],
+   [
+    "___ your mom a doctor? — Yes, she is.",
+    [
+     "Is",
+     "Are",
+     "Am",
+     "Be"
+    ],
+    "your mom 是單數，使用 Is。"
+   ]
+  ],
+  [
+   [
+    "I am a student. I ___ a teacher.",
+    [
+     "am not",
+     "not",
+     "is not",
+     "are not"
+    ],
+    "主詞 I 配 am，否定詞 not 放在 am 後面。"
+   ],
+   [
+    "You are a cook. You ___ a nurse.",
+    [
+     "are not",
+     "not",
+     "is not",
+     "am not"
+    ],
+    "you 要配 are，否定詞放在 are 後面。"
+   ]
+  ],
+  [
+   [
+    "Tom is not busy. 這句的縮寫是哪一個？",
+    [
+     "Tom isn’t busy.",
+     "Tom’s busy.",
+     "Tom not busy.",
+     "Tom aren’t busy."
+    ],
+    "is not 可以縮寫成 isn’t。Tom’s busy. 是肯定句。"
+   ],
+   [
+    "You are not late. 哪個縮寫正確？",
+    [
+     "You aren’t late.",
+     "You’re late.",
+     "You not late.",
+     "You isn’t late."
+    ],
+    "are not 可以縮寫成 aren’t。"
+   ]
+  ],
+  [
+   [
+    "Is it a pen? — No, it ___. It’s a pencil.",
+    [
+     "isn’t",
+     "is",
+     "am not",
+     "aren’t"
+    ],
+    "it 要配 is。後面指出是鉛筆，所以否定「它是鋼筆」。"
+   ],
+   [
+    "Is he a cook? — No, he ___. He’s a farmer.",
+    [
+     "isn’t",
+     "is",
+     "aren’t",
+     "am not"
+    ],
+    "he 配 is，否定用 isn’t。"
+   ]
+  ],
+  [
+   [
+    "Are you a nurse? — Yes, ___.",
+    [
+     "I am",
+     "you are",
+     "I’m",
+     "she is"
+    ],
+    "Are you 問的是你，回答時換成 I。肯定簡答的 I am 不可縮寫。"
+   ],
+   [
+    "Are you a farmer? — Yes, ___.",
+    [
+     "I am",
+     "I’m",
+     "you are",
+     "he is"
+    ],
+    "對方問 Are you，自己回答 Yes, I am.。"
+   ]
+  ],
+  [
+   [
+    "Is Ben a farmer? — No, ___.",
+    [
+     "he’s not",
+     "she isn’t",
+     "he is",
+     "it isn’t"
+    ],
+    "Ben 用 he 代替。否定簡答可以寫 he’s not 或 he isn’t。"
+   ],
+   [
+    "Is Ann a doctor? — No, ___.",
+    [
+     "she isn’t",
+     "he isn’t",
+     "she is",
+     "it isn’t"
+    ],
+    "Ann 用 she 代替，否定簡答用 she isn’t。"
+   ]
+  ],
+  [
+   [
+    "Isn’t Amy a teacher? — ___ She teaches English.",
+    [
+     "Yes, she is.",
+     "No, she isn’t.",
+     "Yes, she’s.",
+     "No, she is."
+    ],
+    "她教英文，表示她是老師。即使問句以 Isn’t 開頭，也要回答 Yes, she is."
+   ],
+   [
+    "Isn’t Ben a cook? — ___ He’s a cook.",
+    [
+     "Yes, he is.",
+     "No, he isn’t.",
+     "Yes, he’s.",
+     "No, he is."
+    ],
+    "Ben 確實是廚師，回答 Yes, he is.。"
+   ]
+  ],
+  [
+   [
+    "Is this your bag? — Yes, ___.",
+    [
+     "it is",
+     "this is",
+     "it’s",
+     "you are"
+    ],
+    "用 it 代替 this，肯定簡答要完整寫出 it is。"
+   ],
+   [
+    "Is that your pen? — Yes, ___.",
+    [
+     "it is",
+     "that is",
+     "it’s",
+     "you are"
+    ],
+    "用 it 代替 that，肯定簡答的 it is 不能縮寫。"
+   ]
+  ],
+  [
+   [
+    "Are you a cook? — No, ___. I’m a nurse.",
+    [
+     "I’m not",
+     "I not",
+     "I amn’t",
+     "you aren’t"
+    ],
+    "I am not 可縮成 I’m not。課本的標準用法不把 am not 縮成 amn’t。"
+   ],
+   [
+    "Are you a doctor? — No, ___. I’m a cook.",
+    [
+     "I’m not",
+     "I not",
+     "I amn’t",
+     "you aren’t"
+    ],
+    "Are you 的否定簡答是 No, I’m not.。"
+   ]
+  ],
+  [
+   [
+    "Am I right? — Yes, ___.",
+    [
+     "you are",
+     "I am",
+     "you’re",
+     "it is"
+    ],
+    "對方以 I 自稱，回答時要說 you。句尾的 you are 不縮寫。"
+   ],
+   [
+    "Am I late? — Yes, ___.",
+    [
+     "you are",
+     "you’re",
+     "I am",
+     "it is"
+    ],
+    "回答對方的 Am I，主詞要改成 you。"
+   ]
+  ],
+  [
+   [
+    "Isn’t the box heavy? — ___ It’s very light.",
+    [
+     "No, it isn’t.",
+     "Yes, it is.",
+     "No, it is.",
+     "Yes, it isn’t."
+    ],
+    "light 表示輕，盒子不重。用 No, it isn’t. 否定 heavy。"
+   ],
+   [
+    "Isn’t the dog big? — ___ It’s very small.",
+    [
+     "No, it isn’t.",
+     "Yes, it is.",
+     "No, it is.",
+     "Yes, it isn’t."
+    ],
+    "狗很小，所以用 No, it isn’t. 否定 big。"
+   ]
+  ],
+  [
+   [
+    "Is your mom a doctor? — Yes, ___ a doctor.",
+    [
+     "she’s",
+     "he’s",
+     "she",
+     "it’s"
+    ],
+    "your mom 用 she。後面還有 a doctor，這是詳答，she is 可以縮成 she’s。"
+   ],
+   [
+    "Is your dad a farmer? — Yes, ___ a farmer.",
+    [
+     "he’s",
+     "she’s",
+     "he",
+     "it’s"
+    ],
+    "指爸爸用 he，詳答可以用 he’s。"
+   ]
+  ],
+  [
+   [
+    "「你不忙。」選出正確的英文句子。",
+    [
+     "You aren’t busy.",
+     "You isn’t busy.",
+     "You not busy.",
+     "You’re busy."
+    ],
+    "You are not busy. 可以寫成 You aren’t busy. 或 You’re not busy."
+   ],
+   [
+    "「他不忙。」選出正確的英文句子。",
+    [
+     "He isn’t busy.",
+     "He not busy.",
+     "He aren’t busy.",
+     "He’s busy."
+    ],
+    "He is not busy. 可縮寫為 He isn’t busy."
+   ]
+  ],
+  [
+   [
+    "___ — No, he isn’t. He’s a student.",
+    [
+     "Is Jack a cook?",
+     "Is Sue a cook?",
+     "Are you a cook?",
+     "Is it a book?"
+    ],
+    "he 指男性，Jack 符合。No 說明他不是廚師，接著補充他是學生。"
+   ],
+   [
+    "___ — No, she isn’t. She’s a teacher.",
+    [
+     "Is Amy a cook?",
+     "Is Ben a cook?",
+     "Are you a cook?",
+     "Is it a pen?"
+    ],
+    "she 指一位女性，問句選 Amy。"
+   ]
+  ],
+  [
+   [
+    "Look at that baby! She is ___.",
+    [
+     "cute",
+     "a cute",
+     "cute a",
+     "a baby cute"
+    ],
+    "cute 在 be 動詞後直接描述主詞，單用形容詞時不加 a。"
+   ],
+   [
+    "Look at that boy! He is ___.",
+    [
+     "young",
+     "a young",
+     "young a",
+     "a boy young"
+    ],
+    "young 直接描述主詞時不加 a。"
+   ]
+  ],
+  [
+   [
+    "Mr. Wu is ___ teacher.",
+    [
+     "a strict",
+     "strict a",
+     "a teacher strict",
+     "an strict"
+    ],
+    "單數名詞 teacher 前面可用 a strict 修飾。strict 以子音音素開頭。"
+   ],
+   [
+    "Mrs. Lin is ___ nurse.",
+    [
+     "a nice",
+     "nice a",
+     "a nurse nice",
+     "an nice"
+    ],
+    "單數名詞前依序放冠詞與形容詞，nice 開頭是子音。"
+   ]
+  ],
+  [
+   [
+    "___ that pig heavy? — Yes, it is.",
+    [
+     "Is",
+     "Am",
+     "Are",
+     "Does"
+    ],
+    "heavy 是形容詞。把 That pig is heavy. 的 is 移到句首提問。"
+   ],
+   [
+    "___ that dog cute? — Yes, it is.",
+    [
+     "Is",
+     "Does",
+     "Am",
+     "Are"
+    ],
+    "that dog 是單數，形容詞 cute 搭配 Is。"
+   ]
+  ],
+  [
+   [
+    "It’s ___ old bike.",
+    [
+     "an",
+     "a",
+     "are",
+     "is"
+    ],
+    "old 的第一個音是母音，單數可數名詞片語用 an old bike。"
+   ],
+   [
+    "It’s ___ old classroom.",
+    [
+     "an",
+     "a",
+     "are",
+     "is"
+    ],
+    "old 以母音開頭，前面要用 an。"
+   ]
+  ],
+  [
+   [
+    "Is Judy ___? — Yes, she is a young doctor.",
+    [
+     "a young doctor",
+     "a doctor young",
+     "young a doctor",
+     "an young doctor"
+    ],
+    "young 放在 doctor 前，開頭是子音音素，所以用 a young doctor。"
+   ],
+   [
+    "Is Ben ___? — Yes, he is a nice cook.",
+    [
+     "a nice cook",
+     "a cook nice",
+     "nice a cook",
+     "an nice cook"
+    ],
+    "形容詞 nice 放在 a 和 cook 之間。"
+   ]
+  ],
+  [
+   [
+    "___ is that man? — He’s my uncle.",
+    [
+     "Who",
+     "How",
+     "What",
+     "Where"
+    ],
+    "my uncle 表示人物關係。問那個人是誰用 Who。"
+   ],
+   [
+    "___ is that woman? — She’s my aunt.",
+    [
+     "Who",
+     "Where",
+     "What",
+     "How"
+    ],
+    "答句說明親屬關係，用 Who 提問。"
+   ]
+  ],
+  [
+   [
+    "Who ___ the girl in the photo?",
+    [
+     "is",
+     "are",
+     "am",
+     "be"
+    ],
+    "主詞 the girl 是單數，in the photo 只是補充說明，仍用 is。"
+   ],
+   [
+    "Who ___ the boy in the classroom?",
+    [
+     "is",
+     "are",
+     "am",
+     "be"
+    ],
+    "the boy 是單數，搭配 is。"
+   ]
+  ],
+  [
+   [
+    "「Who is that boy?」縮寫後是哪一句？",
+    [
+     "Who’s that boy?",
+     "Whose that boy?",
+     "Who’re that boy?",
+     "Who that boy?"
+    ],
+    "Who is 可以縮成 Who’s。Whose 表示「誰的」。"
+   ],
+   [
+    "「Who is that girl?」縮寫後是哪一句？",
+    [
+     "Who’s that girl?",
+     "Whose that girl?",
+     "Who’re that girl?",
+     "Who that girl?"
+    ],
+    "Who is 可縮寫成 Who’s。"
+   ]
+  ],
+  [
+   [
+    "Who is she? — ___",
+    [
+     "She’s Tina.",
+     "Yes, she is.",
+     "She’s fine.",
+     "No, she isn’t."
+    ],
+    "Who 要問身分，Tina 是姓名。She’s fine. 是在說她的近況。"
+   ],
+   [
+    "Who is he? — ___",
+    [
+     "He’s Bob.",
+     "He’s fine.",
+     "Yes, he is.",
+     "No, he isn’t."
+    ],
+    "Who 問身分，Bob 是姓名。"
+   ]
+  ],
+  [
+   [
+    "___ — She’s my cousin.",
+    [
+     "Who’s that girl?",
+     "Is she your aunt?",
+     "How is your sister?",
+     "Is he your cousin?"
+    ],
+    "my cousin 表示關係，She 對應 that girl，所以問 Who’s that girl?"
+   ],
+   [
+    "___ — He’s my uncle.",
+    [
+     "Who’s that man?",
+     "Is he your dad?",
+     "How is your uncle?",
+     "Is she your aunt?"
+    ],
+    "my uncle 說明身分，對應 Who’s that man?"
+   ]
+  ]
+ ],
+ "vocab": [
+  [
+   [
+    "husband",
+    [
+     "丈夫",
+     "堂（表）兄弟姐妹",
+     "孩子",
+     "兒子"
+    ],
+    "husband ｜ 丈夫"
+   ],
+   [
+    "wife",
+    [
+     "妻子",
+     "叔叔、伯父、舅舅",
+     "姑姑、阿姨、舅媽",
+     "兒子"
+    ],
+    "wife ｜ 妻子"
+   ]
+  ],
+  [
+   [
+    "丈夫",
+    [
+     "husband",
+     "uncle",
+     "aunt",
+     "son"
+    ],
+    "husband ｜ 丈夫"
+   ],
+   [
+    "妻子",
+    [
+     "wife",
+     "uncle",
+     "child",
+     "family"
+    ],
+    "wife ｜ 妻子"
+   ]
+  ],
+  [
+   [
+    "uncle",
+    [
+     "叔叔、伯父、舅舅",
+     "孩子",
+     "姑姑、阿姨、舅媽",
+     "兒子"
+    ],
+    "uncle ｜ 叔叔、伯父、舅舅"
+   ],
+   [
+    "aunt",
+    [
+     "姑姑、阿姨、舅媽",
+     "堂（表）兄弟姐妹",
+     "家人；家庭",
+     "叔叔、伯父、舅舅"
+    ],
+    "aunt ｜ 姑姑、阿姨、舅媽"
+   ]
+  ],
+  [
+   [
+    "叔叔、伯父、舅舅",
+    [
+     "uncle",
+     "wife",
+     "family",
+     "child"
+    ],
+    "uncle ｜ 叔叔、伯父、舅舅"
+   ],
+   [
+    "姑姑、阿姨、舅媽",
+    [
+     "aunt",
+     "wife",
+     "husband",
+     "daughter"
+    ],
+    "aunt ｜ 姑姑、阿姨、舅媽"
+   ]
+  ],
+  [
+   [
+    "son",
+    [
+     "兒子",
+     "姑姑、阿姨、舅媽",
+     "雙親之一",
+     "堂（表）兄弟姐妹"
+    ],
+    "son ｜ 兒子"
+   ],
+   [
+    "daughter",
+    [
+     "女兒",
+     "兒子",
+     "妻子",
+     "孩子"
+    ],
+    "daughter ｜ 女兒"
+   ]
+  ],
+  [
+   [
+    "兒子",
+    [
+     "son",
+     "aunt",
+     "cousin",
+     "daughter"
+    ],
+    "son ｜ 兒子"
+   ],
+   [
+    "女兒",
+    [
+     "daughter",
+     "uncle",
+     "parent",
+     "son"
+    ],
+    "daughter ｜ 女兒"
+   ]
+  ],
+  [
+   [
+    "parent",
+    [
+     "雙親之一",
+     "孩子",
+     "兒子",
+     "堂（表）兄弟姐妹"
+    ],
+    "parent ｜ 雙親之一"
+   ],
+   [
+    "child",
+    [
+     "孩子",
+     "堂（表）兄弟姐妹",
+     "兒子",
+     "雙親之一"
+    ],
+    "child ｜ 孩子"
+   ]
+  ],
+  [
+   [
+    "雙親之一",
+    [
+     "parent",
+     "cousin",
+     "husband",
+     "wife"
+    ],
+    "parent ｜ 雙親之一"
+   ],
+   [
+    "孩子",
+    [
+     "child",
+     "aunt",
+     "daughter",
+     "parent"
+    ],
+    "child ｜ 孩子"
+   ]
+  ],
+  [
+   [
+    "family",
+    [
+     "家人；家庭",
+     "叔叔、伯父、舅舅",
+     "雙親之一",
+     "兒子"
+    ],
+    "family ｜ 家人；家庭"
+   ],
+   [
+    "cousin",
+    [
+     "堂（表）兄弟姐妹",
+     "雙親之一",
+     "妻子",
+     "孩子"
+    ],
+    "cousin ｜ 堂（表）兄弟姐妹"
+   ]
+  ],
+  [
+   [
+    "家人；家庭",
+    [
+     "family",
+     "aunt",
+     "uncle",
+     "cousin"
+    ],
+    "family ｜ 家人；家庭"
+   ],
+   [
+    "堂（表）兄弟姐妹",
+    [
+     "cousin",
+     "son",
+     "aunt",
+     "wife"
+    ],
+    "cousin ｜ 堂（表）兄弟姐妹"
+   ]
+  ],
+  [
+   [
+    "young",
+    [
+     "年輕的",
+     "溫暖的",
+     "嚴格的",
+     "漂亮的；美麗的"
+    ],
+    "young ｜ 年輕的"
+   ],
+   [
+    "cute",
+    [
+     "可愛的",
+     "一樣的",
+     "嚴格的",
+     "英俊的"
+    ],
+    "cute ｜ 可愛的"
+   ]
+  ],
+  [
+   [
+    "年輕的",
+    [
+     "young",
+     "beautiful",
+     "warm",
+     "nice"
+    ],
+    "young ｜ 年輕的"
+   ],
+   [
+    "可愛的",
+    [
+     "cute",
+     "handsome",
+     "warm",
+     "nice"
+    ],
+    "cute ｜ 可愛的"
+   ]
+  ],
+  [
+   [
+    "man",
+    [
+     "男人",
+     "孩子",
+     "雙親之一",
+     "堂（表）兄弟姐妹"
+    ],
+    "man ｜ 男人"
+   ],
+   [
+    "woman",
+    [
+     "女人",
+     "男人",
+     "丈夫",
+     "妻子"
+    ],
+    "woman ｜ 女人"
+   ]
+  ],
+  [
+   [
+    "男人",
+    [
+     "man",
+     "husband",
+     "woman",
+     "cousin"
+    ],
+    "man ｜ 男人"
+   ],
+   [
+    "女人",
+    [
+     "woman",
+     "man",
+     "child",
+     "wife"
+    ],
+    "woman ｜ 女人"
+   ]
+  ],
+  [
+   [
+    "handsome",
+    [
+     "英俊的",
+     "溫暖的",
+     "可愛的",
+     "好的；好心的"
+    ],
+    "handsome ｜ 英俊的"
+   ],
+   [
+    "beautiful",
+    [
+     "漂亮的；美麗的",
+     "可愛的",
+     "一樣的",
+     "英俊的"
+    ],
+    "beautiful ｜ 漂亮的；美麗的"
+   ]
+  ],
+  [
+   [
+    "英俊的",
+    [
+     "handsome",
+     "cute",
+     "warm",
+     "strict"
+    ],
+    "handsome ｜ 英俊的"
+   ],
+   [
+    "漂亮的；美麗的",
+    [
+     "beautiful",
+     "nice",
+     "same",
+     "handsome"
+    ],
+    "beautiful ｜ 漂亮的；美麗的"
+   ]
+  ],
+  [
+   [
+    "PE",
+    [
+     "體育",
+     "國民中學",
+     "高級中學",
+     "教室"
+    ],
+    "PE ｜ 體育"
+   ],
+   [
+    "class",
+    [
+     "班級；課程",
+     "教室",
+     "國民中學",
+     "高級中學"
+    ],
+    "class ｜ 班級；課程"
+   ]
+  ],
+  [
+   [
+    "體育",
+    [
+     "PE",
+     "class",
+     "junior high school",
+     "classroom"
+    ],
+    "PE ｜ 體育"
+   ],
+   [
+    "班級；課程",
+    [
+     "class",
+     "PE",
+     "classroom",
+     "junior high school"
+    ],
+    "class ｜ 班級；課程"
+   ]
+  ],
+  [
+   [
+    "really",
+    [
+     "真的、的確",
+     "我們的",
+     "再一次",
+     "也；太"
+    ],
+    "really ｜ 真的、的確"
+   ],
+   [
+    "again",
+    [
+     "再一次",
+     "我們的",
+     "也；太",
+     "真的、的確"
+    ],
+    "again ｜ 再一次"
+   ]
+  ],
+  [
+   [
+    "真的、的確",
+    [
+     "really",
+     "our",
+     "too",
+     "again"
+    ],
+    "really ｜ 真的、的確"
+   ],
+   [
+    "再一次",
+    [
+     "again",
+     "too",
+     "our",
+     "really"
+    ],
+    "again ｜ 再一次"
+   ]
+  ],
+  [
+   [
+    "same",
+    [
+     "一樣的",
+     "好的；好心的",
+     "嚴格的",
+     "年輕的"
+    ],
+    "same ｜ 一樣的"
+   ],
+   [
+    "strict",
+    [
+     "嚴格的",
+     "漂亮的；美麗的",
+     "年輕的",
+     "英俊的"
+    ],
+    "strict ｜ 嚴格的"
+   ]
+  ],
+  [
+   [
+    "一樣的",
+    [
+     "same",
+     "strict",
+     "young",
+     "warm"
+    ],
+    "same ｜ 一樣的"
+   ],
+   [
+    "嚴格的",
+    [
+     "strict",
+     "same",
+     "nice",
+     "beautiful"
+    ],
+    "strict ｜ 嚴格的"
+   ]
+  ],
+  [
+   [
+    "news",
+    [
+     "消息；新聞",
+     "問題",
+     "寵物",
+     "家人；家庭"
+    ],
+    "news ｜ 消息；新聞"
+   ],
+   [
+    "problem",
+    [
+     "問題",
+     "消息；新聞",
+     "體育",
+     "寵物"
+    ],
+    "problem ｜ 問題"
+   ]
+  ],
+  [
+   [
+    "消息；新聞",
+    [
+     "news",
+     "family",
+     "problem",
+     "pet"
+    ],
+    "news ｜ 消息；新聞"
+   ],
+   [
+    "問題",
+    [
+     "problem",
+     "PE",
+     "news",
+     "family"
+    ],
+    "problem ｜ 問題"
+   ]
+  ],
+  [
+   [
+    "junior high school",
+    [
+     "國民中學",
+     "班級；課程",
+     "體育",
+     "教室"
+    ],
+    "junior high school ｜ 國民中學"
+   ],
+   [
+    "senior high school",
+    [
+     "高級中學",
+     "教室",
+     "班級；課程",
+     "體育"
+    ],
+    "senior high school ｜ 高級中學"
+   ]
+  ],
+  [
+   [
+    "國民中學",
+    [
+     "junior high school",
+     "class",
+     "classroom",
+     "PE"
+    ],
+    "junior high school ｜ 國民中學"
+   ],
+   [
+    "高級中學",
+    [
+     "senior high school",
+     "class",
+     "classroom",
+     "PE"
+    ],
+    "senior high school ｜ 高級中學"
+   ]
+  ],
+  [
+   [
+    "warm",
+    [
+     "溫暖的",
+     "一樣的",
+     "英俊的",
+     "漂亮的；美麗的"
+    ],
+    "warm ｜ 溫暖的"
+   ],
+   [
+    "nice",
+    [
+     "好的；好心的",
+     "一樣的",
+     "嚴格的",
+     "英俊的"
+    ],
+    "nice ｜ 好的；好心的"
+   ]
+  ],
+  [
+   [
+    "溫暖的",
+    [
+     "warm",
+     "cute",
+     "same",
+     "strict"
+    ],
+    "warm ｜ 溫暖的"
+   ],
+   [
+    "好的；好心的",
+    [
+     "nice",
+     "young",
+     "same",
+     "strict"
+    ],
+    "nice ｜ 好的；好心的"
+   ]
+  ],
+  [
+   [
+    "farmer",
+    [
+     "農夫",
+     "護理師；護士",
+     "廚師、煮",
+     "醫生"
+    ],
+    "farmer ｜ 農夫"
+   ],
+   [
+    "cook",
+    [
+     "廚師、煮",
+     "農夫",
+     "醫生",
+     "護理師；護士"
+    ],
+    "cook ｜ 廚師、煮"
+   ]
+  ],
+  [
+   [
+    "農夫",
+    [
+     "farmer",
+     "cook",
+     "nurse",
+     "doctor"
+    ],
+    "farmer ｜ 農夫"
+   ],
+   [
+    "廚師、煮",
+    [
+     "cook",
+     "doctor",
+     "nurse",
+     "farmer"
+    ],
+    "cook ｜ 廚師、煮"
+   ]
+  ],
+  [
+   [
+    "nurse",
+    [
+     "護理師；護士",
+     "農夫",
+     "廚師、煮",
+     "醫生"
+    ],
+    "nurse ｜ 護理師；護士"
+   ],
+   [
+    "doctor",
+    [
+     "醫生",
+     "農夫",
+     "護理師；護士",
+     "廚師、煮"
+    ],
+    "doctor ｜ 醫生"
+   ]
+  ],
+  [
+   [
+    "護理師；護士",
+    [
+     "nurse",
+     "farmer",
+     "cook",
+     "doctor"
+    ],
+    "nurse ｜ 護理師；護士"
+   ],
+   [
+    "醫生",
+    [
+     "doctor",
+     "farmer",
+     "cook",
+     "nurse"
+    ],
+    "doctor ｜ 醫生"
+   ]
+  ],
+  [
+   [
+    "our",
+    [
+     "我們的",
+     "也；太",
+     "再一次",
+     "真的、的確"
+    ],
+    "our ｜ 我們的"
+   ],
+   [
+    "too",
+    [
+     "也；太",
+     "我們的",
+     "真的、的確",
+     "再一次"
+    ],
+    "too ｜ 也；太"
+   ]
+  ],
+  [
+   [
+    "我們的",
+    [
+     "our",
+     "really",
+     "again",
+     "too"
+    ],
+    "our ｜ 我們的"
+   ],
+   [
+    "也；太",
+    [
+     "too",
+     "really",
+     "again",
+     "our"
+    ],
+    "too ｜ 也；太"
+   ]
+  ],
+  [
+   [
+    "classroom",
+    [
+     "教室",
+     "國民中學",
+     "高級中學",
+     "班級；課程"
+    ],
+    "classroom ｜ 教室"
+   ],
+   [
+    "class",
+    [
+     "班級；課程",
+     "教室",
+     "體育",
+     "高級中學"
+    ],
+    "class ｜ 班級；課程"
+   ]
+  ],
+  [
+   [
+    "教室",
+    [
+     "classroom",
+     "class",
+     "junior high school",
+     "PE"
+    ],
+    "classroom ｜ 教室"
+   ],
+   [
+    "班級；課程",
+    [
+     "class",
+     "PE",
+     "senior high school",
+     "junior high school"
+    ],
+    "class ｜ 班級；課程"
+   ]
+  ],
+  [
+   [
+    "Nice to meet you.",
+    [
+     "很高興認識你。",
+     "我們的",
+     "再一次",
+     "也；太"
+    ],
+    "Nice to meet you. ｜ 很高興認識你。"
+   ],
+   [
+    "again",
+    [
+     "再一次",
+     "很高興認識你。",
+     "我們的",
+     "也；太"
+    ],
+    "again ｜ 再一次"
+   ]
+  ],
+  [
+   [
+    "很高興認識你。",
+    [
+     "Nice to meet you.",
+     "again",
+     "our",
+     "too"
+    ],
+    "Nice to meet you. ｜ 很高興認識你。"
+   ],
+   [
+    "再一次",
+    [
+     "again",
+     "our",
+     "too",
+     "really"
+    ],
+    "again ｜ 再一次"
+   ]
+  ],
+  [
+   [
+    "pet",
+    [
+     "寵物",
+     "問題",
+     "家人；家庭",
+     "體育"
+    ],
+    "pet ｜ 寵物"
+   ],
+   [
+    "problem",
+    [
+     "問題",
+     "消息；新聞",
+     "家人；家庭",
+     "體育"
+    ],
+    "problem ｜ 問題"
+   ]
+  ],
+  [
+   [
+    "寵物",
+    [
+     "pet",
+     "news",
+     "family",
+     "PE"
+    ],
+    "pet ｜ 寵物"
+   ],
+   [
+    "問題",
+    [
+     "problem",
+     "family",
+     "PE",
+     "pet"
+    ],
+    "problem ｜ 問題"
+   ]
+  ]
+ ]
+}</script>
+<script>const carData=[["car-1-00.webp", "car-1-01.webp", "car-1-02.webp", "car-1-03.webp", "car-1-04.webp", "car-1-05.webp", "car-1-06.webp", "car-1-07.webp", "car-1-08.webp", "car-1-09.webp", "car-1-10.webp", "car-1-11.webp", "car-1-12.webp", "car-1-13.webp", "car-1-14.webp", "car-1-15.webp", "car-1-16.webp"], ["car-2-00.webp", "car-2-01.webp", "car-2-02.webp", "car-2-03.webp", "car-2-04.webp", "car-2-05.webp", "car-2-06.webp", "car-2-07.webp", "car-2-08.webp", "car-2-09.webp", "car-2-10.webp", "car-2-11.webp", "car-2-12.webp", "car-2-13.webp", "car-2-14.webp", "car-2-15.webp", "car-2-16.webp"], ["car-3-00.webp", "car-3-01.webp", "car-3-02.webp", "car-3-03.webp", "car-3-04.webp", "car-3-05.webp", "car-3-06.webp", "car-3-07.webp", "car-3-08.webp", "car-3-09.webp", "car-3-10.webp", "car-3-11.webp", "car-3-12.webp", "car-3-13.webp", "car-3-14.webp", "car-3-15.webp", "car-3-16.webp"], ["car-4-00.webp", "car-4-01.webp", "car-4-02.webp", "car-4-03.webp", "car-4-04.webp", "car-4-05.webp", "car-4-06.webp", "car-4-07.webp", "car-4-08.webp", "car-4-09.webp", "car-4-10.webp", "car-4-11.webp", "car-4-12.webp", "car-4-13.webp", "car-4-14.webp", "car-4-15.webp", "car-4-16.webp"]], mounts=[[[[0.1874, 0.1503], [-0.1874, 0.1503], [0.067, 0.1578], [-0.067, 0.1578], [0.0, 0.0832]], [[0.2028, 0.1451], [-0.1708, 0.1551], [0.0952, 0.1556], [-0.0382, 0.1592], [0.0, 0.0832]], [[0.2169, 0.1396], [-0.153, 0.1594], [0.1227, 0.1527], [-0.0092, 0.1598], [-0.0, 0.0832]], [[0.2296, 0.1338], [-0.1341, 0.1633], [0.1492, 0.1491], [0.02, 0.1597], [0.0, 0.0832]], [[0.2409, 0.1277], [-0.1144, 0.1667], [0.1745, 0.1448], [0.0489, 0.1588], [0.0, 0.0832]], [[0.2507, 0.1213], [-0.0938, 0.1695], [0.1986, 0.1399], [0.0775, 0.1571], [-0.0, 0.0832]], [[0.259, 0.1148], [-0.0725, 0.1718], [0.2212, 0.1344], [0.1055, 0.1546], [0.0, 0.0832]], [[0.2659, 0.1082], [-0.0507, 0.1735], [0.2421, 0.1284], [0.1326, 0.1514], [0.0, 0.0832]], [[0.2712, 0.1015], [-0.0286, 0.1746], [0.2614, 0.1219], [0.1587, 0.1476], [-0.0, 0.0832]], [[0.2751, 0.0947], [-0.0063, 0.1751], [0.2788, 0.115], [0.1836, 0.143], [0.0, 0.0832]], [[0.2775, 0.088], [0.0161, 0.1749], [0.2944, 0.1078], [0.2072, 0.1379], [0.0, 0.0832]], [[0.2784, 0.0812], [0.0384, 0.1742], [0.3081, 0.1002], [0.2292, 0.1322], [-0.0, 0.0832]], [[0.278, 0.0745], [0.0604, 0.1728], [0.3197, 0.0925], [0.2495, 0.126], [0.0, 0.0832]], [[0.2762, 0.0679], [0.082, 0.1709], [0.3295, 0.0846], [0.2681, 0.1194], [-0.0, 0.0832]], [[0.2732, 0.0615], [0.103, 0.1683], [0.3372, 0.0765], [0.2848, 0.1123], [0.0, 0.0832]], [[0.2688, 0.0551], [0.1232, 0.1653], [0.343, 0.0684], [0.2997, 0.105], [0.0, 0.0832]]], [[[0.1874, 0.1503], [-0.1874, 0.1503], [0.0684, 0.1742], [-0.0684, 0.1742], [0.0, 0.0832]], [[0.2028, 0.1451], [-0.1708, 0.1551], [0.1002, 0.1719], [-0.0361, 0.1756], [0.0, 0.0832]], [[0.2169, 0.1396], [-0.153, 0.1594], [0.1312, 0.1687], [-0.0034, 0.1762], [-0.0, 0.0832]], [[0.2296, 0.1338], [-0.1341, 0.1633], [0.161, 0.1647], [0.0293, 0.1758], [0.0, 0.0832]], [[0.2409, 0.1277], [-0.1144, 0.1667], [0.1896, 0.16], [0.0617, 0.1745], [0.0, 0.0832]], [[0.2507, 0.1213], [-0.0938, 0.1695], [0.2167, 0.1545], [0.0936, 0.1724], [-0.0, 0.0832]], [[0.259, 0.1148], [-0.0725, 0.1718], [0.2421, 0.1484], [0.1248, 0.1694], [0.0, 0.0832]], [[0.2659, 0.1082], [-0.0507, 0.1735], [0.2657, 0.1417], [0.1549, 0.1656], [0.0, 0.0832]], [[0.2712, 0.1015], [-0.0286, 0.1746], [0.2874, 0.1344], [0.1838, 0.161], [-0.0, 0.0832]], [[0.2751, 0.0947], [-0.0063, 0.1751], [0.3069, 0.1267], [0.2112, 0.1557], [0.0, 0.0832]], [[0.2775, 0.088], [0.0161, 0.1749], [0.3243, 0.1186], [0.237, 0.1497], [0.0, 0.0832]], [[0.2784, 0.0812], [0.0384, 0.1742], [0.3396, 0.1102], [0.261, 0.1431], [-0.0, 0.0832]], [[0.278, 0.0745], [0.0604, 0.1728], [0.3526, 0.1015], [0.283, 0.136], [0.0, 0.0832]], [[0.2762, 0.0679], [0.082, 0.1709], [0.3634, 0.0927], [0.303, 0.1284], [-0.0, 0.0832]], [[0.2732, 0.0615], [0.103, 0.1683], [0.3719, 0.0837], [0.3209, 0.1204], [0.0, 0.0832]], [[0.2688, 0.0551], [0.1232, 0.1653], [0.3784, 0.0747], [0.3366, 0.112], [0.0, 0.0832]]]];
+'use strict';
+const $=s=>document.querySelector(s), canvas=$('#road'), c=canvas.getContext('2d',{alpha:false}),PI=Math.PI, TAU=PI*2,{abs,sin,cos,max,min,floor}=Math,clamp=(n,a,b)=>max(a,min(b,n)), letters='ABCD'
+const cars=carData.map(team=>team.map(src=>{let im=new Image();im.src=src;return im}))
+let quality=1,W,H,scale,seed=712864
+function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+function resize(){W=innerWidth;H=innerHeight;scale=min(devicePixelRatio||1,2000/W,1200/H)*quality;canvas.width=W*scale;canvas.height=H*scale;c.setTransform(scale,0,0,scale,0,0)}
+resize();window.addEventListener('resize',resize)
+function grad(g,x,y,X,Y,...inks){let a=g.createLinearGradient(x,y,X,Y);inks.forEach((i,k)=>a.addColorStop(k/(inks.length-1),i));return a}
+function glow(g,x,y,r,col,sy=1){if(r<=0)return;g.save();g.translate(x,y);g.scale(1,sy);let a=g.createRadialGradient(0,0,0,0,0,r);a.addColorStop(0,col);a.addColorStop(1,col.slice(0,7)+'00');g.fillStyle=a;g.fillRect(-r,-r,r*2,r*2);g.restore()}
+function line(g,a,b,x,y,s,col){g.strokeStyle=col;g.lineWidth=s;g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke()}
+function poly(ink,...p){c.beginPath();c.moveTo(p[0],p[1]);for(let j=2;j<p.length;j+=2)c.lineTo(p[j],p[j+1]);c.closePath();c.fillStyle=ink;c.fill()}
+function surface(w,h){let el=document.createElement('canvas');el.width=w;el.height=h;return el}
+function space(){
+ let s=surface(2600,1400),g=s.getContext('2d')
+ g.fillStyle=grad(g,0,0,0,970,'#030523','#121046','#381477','#8856ed','#f39ac7');g.fillRect(0,0,2600,1400)
+ g.globalCompositeOperation='lighter'
+ for(let i=0;i<1300;i++){
+ let x=rnd()*2700,y=420+220*sin(x/340-2.5)+(rnd()+rnd()+rnd()-1.5)*240
+ glow(g,x,y,10+rnd()*139,i%3?'#5c179509':'#1445ad13',.65)
+ }
+ for(let i=0;i<3200;i++){let x=rnd()*2600,y=rnd()*908,r=rnd()**6*1.6+.25;g.fillStyle='rgba(217,243,255,'+(.27+.7*rnd())+')';g.fillRect(x,y,r,r)
+ if(i%52===0){glow(g,x,y,12,'#86bfff99');line(g,x-7,y,x+7,y,1,'#c0edff99');line(g,x,y-6,x,y+6,.8,'#ffffffaa')}}
+ for(let i=0;i<25;i++){let x=rnd()*2600,y=rnd()*750;line(g,x,y,x+100,y-28,1.2,grad(g,x,y,x+100,y-28,'#f6faffd0','#52cfff00'))}
+ g.globalCompositeOperation='source-over'
+ function planet(x,y,r,ring){
+  g.save();g.translate(x,y);g.rotate(-.32);glow(g,0,0,r*1.55,'#a769ffba')
+  function bands(a){for(let i=0;i<95;i++){let R=r*(1.18+i*.012);g.strokeStyle=(i%4==1?'#9efaff':'#cda9ff')+(i%12<8?'66':'19');g.lineWidth=1.25;g.beginPath();g.ellipse(0,0,R,R*.145,0,a,a+PI);g.stroke()}}
+  if(ring)bands(PI)
+  g.save();g.beginPath();g.arc(0,0,r,0,TAU);g.clip()
+  g.fillStyle=grad(g,-r,-r*.4,r,r*.45,'#bdf8ff','#8380fd','#4941b2','#292071','#41227a');g.fillRect(-r,-r,r*2,r*2)
+  for(let i=0;i<390;i++){let y=r*(rnd()*2-1);g.beginPath();g.ellipse(0,y,r*1.24,r*.17,0,.3,2.85);g.lineWidth=r*rnd()*.028;g.strokeStyle=i%2?'#5e57f31f':'#fbabfa15';g.stroke()}
+  let shade=g.createRadialGradient(.32*r,.33*r,r*.4,.21*r,.26*r,r*1.26)
+  shade.addColorStop(0,'#070a33cf');shade.addColorStop(.67,'#14053780');shade.addColorStop(.9,'#8973e648');shade.addColorStop(1,'#ebffffed');g.fillStyle=shade;g.fillRect(-r,-r,r*2,r*2)
+  g.restore();if(ring)bands(0);g.restore()
+ }
+ planet(2040,431,185,true);planet(492,328,57,false);planet(746,416,17,false)
+ glow(g,1300,790,680,'#ff9aeee6',.37)
+ for(let k=0;k<3;k++){
+ let d=k+1
+ for(let x=-30;x<2640;){
+ let w=9+d*rnd()*30,y=827+k*55-rnd()**2*(140+65*k)*(1-.6*Math.exp(-((x-1300)**2)/80000)),cl=rnd()<.6?'#66f6ff':'#ff60e8'
+ g.fillStyle=grad(g,0,y,0,1120,['#7f58c2','#402782','#121141'][k],['#ba72ea','#713bce','#472686'][k]);g.fillRect(x,y,w,600)
+ if(rnd()<.4){g.fillRect(x+w*.26,y-21,w*.48,24);g.fillRect(x+w*.47,y-59,2,43);glow(g,x+w*.47,y-58,7,cl)}
+ g.fillStyle=cl+'98';g.fillRect(x+w-3,y,1.8,200)
+ for(let j=0;j<27;j++){if(rnd()>.7)continue;g.fillStyle=rnd()<.8?cl+'72':'#fff6e2aa';g.fillRect(x+3,y+j*9+4,w*(.15+rnd()*.48),2)}
+ x+=w+rnd()*18}
+ }
+ return s
+}
+const sky=space()
+function coastScene(){
+ const s=surface(2600,1400),g=s.getContext('2d')
+ g.fillStyle=grad(g,0,40,0,869,'#1a1958','#773c98','#e85584','#ff9460','#ffe199')
+ g.fillRect(0,0,2600,890)
+ glow(g,1080,631,474,'#ffab48f8')
+ g.fillStyle=grad(g,0,475,0,799,'#fffdeb','#ffea9a','#ffcf68')
+ g.beginPath();g.arc(1080,631,155,0,TAU);g.fill()
+ for(let j=0;j<56;j++){
+  let x=rnd()*2600,y=270+rnd()*523
+  glow(g,x,y,48+245*rnd(),'#ffad8159',.056)
+ }
+ for(let i=0;i<3;i++){
+  g.fillStyle=['#c66483','#824177','#3e3263'][i]
+  g.beginPath();g.moveTo(0,878)
+  for(let x=0;x<=2600;x+=7){
+   let y=861+8*i-(1-Math.exp(-(((x-1100)/600)**2)))*(88+42*Math.sin(x*.013+i*4)+67*Math.sin(x*.004+2*i)+25*sin(x*.023+i)+22*rnd())-5*rnd()
+   g.lineTo(x,y)
+  }
+  g.lineTo(2600,878);g.fill()
+ }
+ g.fillStyle=grad(g,0,873,0,1400,'#f29a94','#a465ae','#5352a4','#0b2750')
+ g.fillRect(0,873,2600,527)
+ for(let n=0;n<1800;n++){
+ let x=rnd()*2600,y=875+rnd()*515
+ g.fillStyle=abs(x-1080)<(95+(y-875)*.45)*rnd()?'#ffe5a08c':'#ffefe936'
+ g.fillRect(x,y,rnd()*76+1,rnd()*3+.5)
+ }
+ for(let x of [697,1450,1648,1960]){
+ let y=885+rnd()*55,b=23+rnd()*46
+ g.fillStyle='#322850';g.beginPath();g.moveTo(x-b*.6,y);g.lineTo(x+b*.67,y);g.lineTo(x+b*.42,y+10);g.lineTo(x-b*.36,y+10);g.fill()
+ line(g,x,y,x,y-b*1.4,3,'#34224f')
+ g.fillStyle='#ffeed8';g.beginPath();g.moveTo(x+3,y-5);g.lineTo(x+3,y-b*1.3);g.lineTo(x+b*.53,y-5);g.fill()
+ }
+ for(let n=0;n<9;n++){
+ let x=1110+320*rnd(),y=496+rnd()*118
+ g.strokeStyle='#54294d';g.lineWidth=3;g.beginPath();g.moveTo(x-15,y);g.quadraticCurveTo(x-5,y-3,x,y+6);g.quadraticCurveTo(x+3,y-5,x+16,y-8);g.stroke()
+ }
+ return s
+}
+function palmSprite(){
+ let el=surface(300,400),g=el.getContext('2d')
+ g.beginPath();g.moveTo(123,400);g.quadraticCurveTo(176,236,149,99);g.quadraticCurveTo(193,209,153,400)
+ g.fillStyle='#241d46';g.fill()
+ for(let j=0;j<13;j++){
+ let len=102+36*rnd(),a=j/13*TAU
+ let dx=cos(a)*len,dy=sin(a)*79+41
+ for(let k=0;k<42;k++){
+ let q=k/42,x=149+dx*q,y=99+dy*q-138*q*(1-q),l=(.26+sin(q*PI))*28
+ line(g,x,y,x+dx*.098,y+l,6-4*q,j%3?'#251d43':'#472857')
+ line(g,x,y,x+dx*.086,y-l*.45,4-2*q,'#291934')
+ }}
+ return el
+}
+const sunset=coastScene(),palm=palmSprite()
+
+function background(w,h,horizon,shift,menu,coast=false){
+ let ww=menu?max(w*1.17,h*1.4):max(1.48*w,h*1.68),hh=ww*1400/2600
+ c.fillStyle='#28165a';c.fillRect(0,0,w,h)
+ c.drawImage(coast?sunset:sky,(w-ww)*.5+shift*ww,horizon-.63*hh,ww,hh)
+}
+function menuArt(t){
+ let w=W,h=H,mid=w*.5,hy=h*.485
+ background(w,h,hy,.005*sin(t*.25),true)
+ glow(c,mid,hy,w*.37,'#ffafffbd',.216)
+ c.fillStyle=grad(c,0,hy,0,h,'#815fd3','#39439d','#231d60','#0b0a2f','#0a0921');c.fillRect(0,hy,w,h-hy)
+ for(let i=0;i<53;i++){let n=(i/52)**2;line(c,0,hy+n*h*.52,w,hy+n*h*.52,n*3+.5,i%2?'#0d0d493d':'#869aff24')}
+ for(let s of [-1,1]){
+ for(let i=0;i<16;i++){let x=mid+s*w*(.08+i*.083);line(c,mid,hy,x,h,i%4?1:4,'#839eff40')}
+ let hue=s<0?'#ff255f':'#15ceff'
+ for(let j=0;j<7;j++){let y=hy+h*(.016*j-.072);line(c,mid+s*w*.058,hy,mid+s*w*.51,y,3+j%2*5,j%3===0?'#ccedff':hue+'80')}
+ glow(c,mid+s*.29*w,.636*h,w*.32,hue+'94',.35)
+ for(let j=0;j<35;j++){
+ let x=mid+s*w*(.095+.4*((j*.191+t*.26)%1)),y=hy+((j*13)%34-15)*.007*h*abs(x-mid)/w
+ line(c,x,y,mid+(x-mid)*1.32,hy+(y-hy)*1.32,j%3+1,j%3?'#ffffff77':hue)}
+ let car=cars[garage[s<0?0:1]][0],cw=min(w*.428,h*.745),ch=cw*592/1088,cx=mid+s*min(w*.247,h*.45),cy=.618*h+sin(t*1.5)*h*.002
+ c.save();c.translate(cx,cy);c.scale(s,1)
+ glow(c,0,ch*.295,cw*.575,'#04001afa',.245)
+ if(car.naturalWidth){
+ c.save();c.scale(1,-.36);c.globalAlpha=.215;c.drawImage(car,-cw*.49,-ch*1.85,cw,ch);c.restore()
+ c.drawImage(car,-cw*.5,-ch*.5,cw,ch)
+ c.globalCompositeOperation='lighter'
+ for(let [x,y] of [[-.346,.14],[-.192,.265]]){glow(c,cw*x,y*ch,cw*.127,'#5ac9ffa0',.125);glow(c,cw*x,y*ch,cw*.04,'#85dcff72')}
+ }
+ c.restore()
+ }
+}
+const LCOL=['#ff4f85','#39dcff','#ffe544','#79ff96']
+function arch(x,y,u,n){
+ if(u<1)return
+ c.save();c.translate(x,y);c.scale(u,u)
+ for(let i=0;i<2;i++){c.beginPath();c.arc(0,.8,11+i*.84,PI,TAU);c.lineWidth=i?.44:1.06;c.strokeStyle='#141741';c.stroke()
+ c.lineWidth=i?.13:.26;c.strokeStyle=i?'#748aff':n%3?'#68faff':'#fd65f7';c.stroke()}
+ for(let j=0;j<9;j++){c.save();c.rotate((j-4)*.325);c.fillStyle='#25255a';c.fillRect(-.75,-12,1.5,1.82);c.fillStyle='#8eecff';c.fillRect(-.47,-11.25,.94,.2);c.restore()}
+ c.restore()
+}
+function gates(P,team,sel){
+ let [x,y,u]=P
+ for(let j=0;j<4;j++){
+ let l=x+(j-2)*4*u,r=l+4*u,z=y-u*3.78,ink=LCOL[j]
+ c.fillStyle='#101439';c.fillRect(l-.12*u,z,.24*u,y-z);c.fillRect(r-.12*u,z,.24*u,y-z);c.fillRect(l,z-u*.52,r-l,u*1.36)
+ c.fillStyle=ink;c.fillRect(l,z-u*.5,r-l,u*.11);c.fillRect(l,z+.79*u,r-l,u*.1);c.fillRect(l+.1*u,z,.08*u,y-z);c.fillRect(r-.16*u,z,.08*u,y-z)
+ c.fillStyle=grad(c,l,z,l,y,ink+(sel===j?'aa':'4d'),ink+'05',ink+'42');c.fillRect(l+.12*u,z+.9*u,3.76*u,y-z-.9*u)
+ if(j===sel){c.fillStyle='#ffe158';c.fillRect(l+.12*u,z-.39*u,3.76*u,1.17*u);glow(c,l+2*u,y,2.5*u,ink+'bb',.21)}
+ c.textAlign='center';c.fillStyle=j===sel?'#101132':'white';c.font='900 '+1.47*u+'px "Comic Sans MS","Chalkboard SE",BookRound,sans-serif';c.fillText(letters[j],l+2*u,z+.64*u)
+ }
+}
+function padAt(proj,z,lane){
+ let x=(lane-1.5)*4
+ for(let i=0;i<3;i++){
+ let a=proj(z+i*2.6),b=proj(z+i*2.6+2),l=a[0]+a[2]*x,q=b[0]+b[2]*x,w=1.58*a[2],v=1.58*b[2]
+ poly('#22ffff',l-w,a[1],q,b[1],l+w,a[1],l+w,a[1]+w*.15,q,b[1]+v*.15,l-w,a[1]+w*.15)
+ }
+}
+function drive(p,w,h,i,t){
+ const coastal=p.coast
+ let stage=p.phase,d=p.road,ask=stage==='read',burst=p.jet>0,boost=burst||p.nitro>0||p.surge>0,fac=boost?min(1,max(p.jet,p.nitro,p.surge)*2,p.elapsed*4)+(burst?.35*min(1,p.jet*3):0):0
+ let turn=sin(p.dist*.016)*.8+.2*sin(p.dist*.031),hy=h*(.415+.074*p.focus-.045*abs(p.bank)-.04*fac),f=13-fac*1.54,near=w*(.0655-.0147*p.focus)*(1-.067*fac),bottom=(.747+.044*p.focus)*h,cam=(p.x-1.5)*(.173-.09*p.focus)*w
+ let tilt=p.bank*.063*(1-p.focus)
+ c.translate(w*.5,h*.58);c.rotate(tilt);let extra=1+abs(tilt)*1.47;c.scale(extra,extra);c.translate(-w*.5,-h*.58)
+ let ease=ask?.09:stage==='rush'?clamp(p.elapsed/1.25,0,1):1;let curve=turn*w*.42*ease, slope=h*ease*(.029*sin(d*.012)+.016*sin(d*.022))
+ function proj(z){
+ let r=f/(f+z),a=z/(z+48),b=z/(z+80)
+ return [w*.5+curve*a*a*2.64-cam*(.19+.81*r)+p.bank*w*.13*(1-r),hy+(bottom-hy)*r+slope*a*a*2.4+.04*h*b*sin(z*.024+d*.009),r*near]
+ }
+ background(w,h,hy+(coastal?.009:.115)*h,-turn*.087-(coastal?.036:.055),false,coastal)
+ let far=proj(335)
+ glow(c,far[0],far[1],w*.45,'#e9adffbd',.4)
+ let speed=p.speed/190,sz=5,off=d%sz,idx=floor(d/sz)
+ let gateZ=ask?9+12*Math.exp(-p.elapsed*1.45):stage==='rush'&&p.elapsed<.34?9-38*p.elapsed:null
+ let prev=proj(62*sz-off)
+ for(let k=61;k>=-3;k--){
+ let z=k*sz-off;if(z<=-11.2)break
+ let n=idx+k,P=proj(z),[x,y,u]=P,[X,Y,U]=prev
+ if(k>30)c.globalAlpha=clamp((62-k)/32,0,1)
+ else if(k===30)c.globalAlpha=1
+ function strip(l,r,ink,b=0,v=b){
+ poly(ink,x+l*u,y-b*u,x+r*u,y-v*u,X+r*U,Y-v*U,X+l*U,Y-b*U)
+ }
+ if(k>30){strip(-8.6,8.6,'#4d4b97');strip(-8.6,-8,'#f77ced');strip(8,8.6,'#6feeff');prev=P;continue}
+ strip(-8.6,8.6,n%2?'#202444':'#242749')
+ if(k<30){
+ strip(-6.5,6.5,coastal?(n%2?'#443959':'#4b3e5b'):(n%2?'#30345b':'#34385e'))
+ for(let j=-1;j<=1;j++)strip(j*4-.045,j*4+.045,n%3?'#aec5fbaf':'#8292db52')
+ for(let j=-3;j<=3;j+=2){strip(j*2-.77,j*2-.63,'#25285640');strip(j*2+.6,j*2+.78,'#25285644')}
+ line(c,x-8*u,y,x+8*u,y,max(.35,u*.027),'#101a4690')
+ }
+ for(let s of [-1,1]){
+ let ink=coastal?(s<0?'#ffbf55':'#ff7d69'):(s<0?'#ff48ce':'#33edff'),ed=s*8
+ strip(s*6.33,s*8,ink+'25');strip(s*7.24,s*8,ink+'48')
+ strip(s*7.72,s*7.83,'#e9f7ff');strip(s*7.96,s*8.49,n%3?'#9e87dd':'#48407f')
+ strip(ed,ed,'#101640',0,1.23);strip(ed,ed,ink,.12,.32);strip(ed,ed,n%4===0?'#48459b':ink,.99,1.22)
+ strip(ed,s*8.67,'#878bd7',1.24)
+ if(k<22){
+  strip(s*7.11,s*7.65,n%2?'#ed4e69':'#f3f5ff')
+  strip(s*7.02,s*7.1,'#130e33')
+  strip(ed,ed,'#ffffff',1.1,1.14)
+ }
+ if(coastal&&n%4===0&&k<27){
+ c.save();c.translate(x+s*u*9.29,y);c.scale(s,1);c.drawImage(palm,-u*3.9,-u*9,u*7.3,u*9.8);c.restore()
+ }
+ if(n%3===0&&k<42){
+  let a=x+s*u*8.39,b=y-u*1.12
+  line(c,a,b,a+s*u*1.04,b-u*3.2,.33*u,'#15153a');line(c,a,b,a+s*u*1.04,b-u*3.2,.108*u,ink)
+  glow(c,a+s*u*1.04,b-u*3.2,u*1.42,ink+'a8')
+ }
+ if(n%8===1&&k<40){
+  let a=x+s*u*9.31,b=y-u*2.61
+  c.fillStyle='#161937';c.fillRect(a-u*1.45,b-u*.93,u*2.9,u*1.86)
+  for(let j=-1;j<=1;j++){let q=a+j*u*.81,m=(turn<0?-1:1)*u*.42;poly(ink,q-m,b-u*.72,q,b-u*.72,q+m,b,q,b+u*.72,q-m,b+u*.72,q,b)}
+ }
+ }
+ if(!coastal&&(n%22===6||(n%81>66&&n%3===0)))arch(x,y,u,n)
+ if(k>0&&n%11===0){line(c,x-u*7.9,y,x+u*7.9,y,u*.07,'#95cdff80')}
+ if(!ask&&p.pad&&p.pad.z>=z&&p.pad.z<z+sz){let [bx,by,bu]=proj(p.pad.z);glow(c,bx+(p.pad.lane-1.5)*4*bu,by,bu*3.1,'#08edffb0',.58);padAt(proj,p.pad.z,p.pad.lane)
+ if(p.pad.z>19){c.fillStyle='#8affff';c.textAlign='center';c.font='italic 900 '+(w*.029)+'px "Comic Sans MS",BookRound,sans-serif';c.fillText('BOOST',bx+(p.pad.lane-1.5)*4*bu,by-bu*.92)}}
+ prev=P
+ }
+ if(gateZ!==null)gates(proj(gateZ),i,p.lane)
+ if(stage==='count'||(stage==='race'&&clock<3.92)||stage==='rush'&&p.hits===set.length&&p.remaining<145){
+ const first=stage!=='rush',D=first?18-d:p.remaining
+ if(D>-5){
+ const [x,y,u]=proj(D)
+ c.save();c.translate(x,y);c.scale(u,u);c.fillStyle='#111939'
+ c.fillRect(-8.6,-6.5,.63,6.6);c.fillRect(7.97,-6.5,.63,6.6);c.fillRect(-8.6,-6.5,17.2,2.57)
+ c.fillStyle='#7cfcff';c.fillRect(-8.6,-6.5,17.2,.085);c.fillRect(-8.6,-4,17.2,.085)
+ c.fillStyle='#ffffff';c.textAlign='center';c.font='italic 900 2px "Comic Sans MS",BookRound,sans-serif';c.fillText(first?'START':'FINISH',0,-4.57)
+ for(let j=0;j<5;j++){for(let k=0;k<4;k++)for(let sign of [-1,1]){c.fillStyle=(k+j)%2?'#f9ffff':'#121836';c.fillRect(sign*(5+j*.55),-6.32+k*.55,.55*sign,.55)}
+ if(first){c.beginPath();c.arc((j-2)*1.11,-3.54,.335,0,TAU);c.fillStyle=stage==='race'?'#4affba':j<4-Math.ceil(left)?'#ff3443':'#292d5f';c.fill()}}
+ c.restore()
+ }
+ }
+ if(stage!=="done"){
+ // Both views share the same six live positions. Cars become ghosts when they overlap.
+ const opponent=players[1-i],delta=opponent.dist-p.dist
+ let placed=[];let traffic=(ask?[opponent]:[...bots,opponent]).sort((a,b)=>b.dist-a.dist)
+ for(let car of traffic){
+ let z=car.dist-p.dist,other=car===opponent
+ if(z< -4.3||z>164||car.phase==='done'||(!other&&car.phase==='read'))continue
+ // Don't reveal a rival's answer. Render a side-by-side ghost on approach instead.
+ if(ask&&z>4)continue
+ let lane=car.phase==='read'||ask?(p.x>=1.5?p.x-1.09:p.x+1.09):car.x
+ if(other&&abs(lane-p.x)<.83&&z<12)lane+=clamp((12-z)/8,0,1)*(p.x>=1.5?-1.05:1.05)
+ let [x,y,u]=proj(z);x+=(lane-1.5)*4*u
+ let size=u*(ask?5.54:other?7.6:6.96),ang=car.phase==='read'?0:car.yaw*(other?.75:.47),pic=cars[car.model][1+Math.round(abs(ang)*15)]
+ let top=y-size*.37,fade=clamp((z+4.3)/3,0,1)*clamp((164-z)/45,0,1)
+ if(ask)fade*=.75
+ if(abs(p.x-lane)<.86&&z<5)fade*=clamp((z+1)/6,.19,1)
+ c.save();c.globalAlpha=fade
+ glow(c,x,y-size*.044,size*.32,'#050816fa',.26)
+ c.translate(x,y-size*.186);c.scale(ang>0?-1:1,1)
+ c.drawImage(pic,-size*.5,-size*.2956,size,size*.5912)
+ c.restore()
+ if((z<58||other)&&x>.04*w&&x<.96*w){
+ let fs=other?w*.027:clamp(u*.76,w*.014,w*.021),width=fs*(other?4.62:3.78),tx=clamp(x,width*.57,w-width*.57),ty=ask?y-size*.03:top-fs*1.12
+ if(!other&&placed.some(([a,b])=>abs(tx-a)<width*1.03&&abs(ty-b)<fs*1.54))continue
+ placed.push([tx,ty])
+ c.save();c.globalAlpha=fade
+ c.fillStyle=other?(i?'#be1243':'#1052ca'):'#101632cf'
+ c.fillRect(tx-width*.5,ty-fs*.69,width,fs*1.38)
+ c.fillStyle=other?'#fff':'#c4ceff';c.textAlign='center';c.font='900 '+fs+'px "Comic Sans MS",BookRound,sans-serif'
+ c.fillText(other?'TEAM '+'BA'[i]:'CPU '+(car.model+1),tx,ty+fs*.35)
+ c.restore()
+ }
+ }
+ if(!ask&&opponent.phase!=='done'&&(delta< -2||delta>100||opponent.phase==='read'||abs(opponent.x-p.x)>1.56)){
+ let text='TEAM '+'BA'[i]+'  '+(delta< -2?'▼ ':delta>2?'▲ ':'↔ ')+Math.round(abs(delta))+' m',cx=w*.5,cy=h*.32
+ c.save();c.fillStyle='#080f36da';c.fillRect(cx-w*.163,cy-h*.025,w*.326,h*.05)
+ c.drawImage(cars[opponent.model][0],cx-w*.15,cy-w*.022,w*.082,w*.045)
+ c.fillStyle=i?'#ffabb5':'#92eaff';c.textAlign='left';c.font='bold '+w*.023+'px "Comic Sans MS",BookRound,sans-serif'
+ c.fillText(text,cx-w*.057,cy+w*.009);c.restore()
+ }
+ }
+ let drift=p.yaw,a=abs(drift),sign=drift>0?-1:1,frame=Math.round(a*15),img=cars[p.model][1+frame]
+ let ww=min(w,h*1.06)*(.674-.169*p.focus+.041*abs(p.bank)-fac*.051),hh=ww*350/592
+ let xx=w*.5+(p.x-1.5)*4*near-cam+p.bank*w*.034,yy=bottom+min(1,speed)*h*.0019*sin(t*45)-ww*.087
+ let pins=mounts[p.model>1?1:0][frame].map(([x,y])=>[xx+sign*x*ww,yy+y*ww])
+ // Keep the smoke in the wake, with inertia relative to the chase camera.
+ let dt=clamp(t-p.lastPuff,0,.15)
+ p.lastPuff=t
+ let density=clamp((a-.15)*1.76,0,1)*min(1,speed*1.4)
+ let clouds=p.cloud
+ for(let q of clouds){
+ q.age+=dt
+ q.x+=dt*(q.vx-p.v*.192-p.bank*.093);q.y+=dt*(q.vy+.52*speed+q.age*.56)
+ q.vx*=Math.exp(-dt*1.38)
+ }
+ while(clouds.length&&clouds[0].age>.93)clouds.shift()
+ if(dt&&density>.02){
+ p.debt=(p.debt||0)+dt*(quality>.75?43:29)
+ let n=floor(p.debt);p.debt-=n
+ for(let m=0;m<n;m++)for(let j of [0,1]){
+ let [x,y]=pins[j],k=(n-m-1)/n*dt
+ clouds.push({x:x/w+(rnd()-.5)*.038-p.bank*k*.5,y:y/h+(rnd()-.5)*.02+k*.34,vx:-drift*(.32+rnd()*.35)+(rnd()-.5)*.24,vy:-rnd()*.31,age:k,density,kind:floor(rnd()*5),roll:rnd()*6.28,spin:rnd()*2-1.25,size:.74+rnd()*.51,front:j===1})
+ }}
+ if(burst){
+ c.save()
+ c.globalCompositeOperation='lighter'
+ let a=min(1,p.jet*3,(2-p.jet)*6)
+ c.globalAlpha=a*.68
+ c.fillStyle=grad(c,0,0,w,0,'#752cffc5','#11c8ff13','#00000000','#11c8ff13','#752cffc5')
+ c.fillRect(0,0,w,h)
+ for(let j=0;j<2;j++){
+ let b=((2-p.jet)*1.55+j*.5)%1
+ c.strokeStyle='#9cfeff';c.lineWidth=2+5*b;c.globalAlpha=(1-b)*a*.69
+ c.beginPath();c.ellipse(xx,yy+ww*.108,ww*(.12+b*.93),ww*(.037+.43*b),0,0,TAU);c.stroke()
+ }
+ c.restore()
+ }
+ if(boost||speed>.63){c.save();c.globalCompositeOperation='lighter'
+ for(let k=0;k<(boost?72:36);k++){
+ let b=k*2.397,r=(k*.31+t*(1.32+(k%6)*.084)*min(1,speed))%1,q=(.29+r*.51),sx=cos(b)*w,sy=sin(b)*h,ox=w*(.5+turn*.16),oy=hy+.07*h
+ let ex=q+.079+.16*fac+.057*a
+ line(c,ox+sx*q,oy+sy*q,ox+sx*ex,oy+sy*ex,1.1+fac*1.4,boost?(k%2?'#63e8ff84':'#fff6ff59'):'#b2d8ff46')
+ }c.restore()}
+ c.save()
+ glow(c,xx,yy+ww*.119,ww*(.39+.13*a),'#040516ff',.32)
+ glow(c,xx,yy+ww*.143,ww*.35,i?'#06e9ff94':'#ff144f8a',.21)
+ // Short paired skid marks start at the actual rear tyre positions.
+ if(density>.07)for(let j=0;j<2;j++){
+ let [x,y]=pins[j],X=x-drift*w*.61,Y=y+h*.42
+ let g=grad(c,x,y,X,Y,'#080821bd','#10122e00')
+ c.globalAlpha=density;line(c,x,y,X,Y,ww*.049,g);c.globalAlpha=1
+ }
+ function plume(front){
+ for(let q of clouds){
+ if(front!==q.front)continue
+ let age=q.age,r=w*(.044+.397*Math.sqrt(age*.77)+.102*age)*q.size
+ c.save();c.translate(q.x*w,q.y*h);c.rotate(q.roll+q.spin*age)
+ c.globalAlpha=q.density*(front?.32:.51)*clamp(1.1-age*1.49,0,1)*min(1,.36+age*13)
+ c.drawImage(fog[q.kind],-r,-r,r*2,r*2)
+ c.restore()
+ }}
+ plume(false)
+ c.save();c.translate(xx,yy);c.scale(sign,1)
+ if(img.naturalWidth)c.drawImage(img,-ww*.5,-hh*.5,ww,hh)
+ c.restore()
+ c.globalCompositeOperation='lighter'
+ for(let j of [2,3]){
+ let [x,y]=pins[j],len=ww*(.084+.52*fac+.014*sin(t*52+j))*min(1,speed+.04)
+ glow(c,x,y,.099*ww,'#51bfffaa')
+ if(speed>.03){
+ let ex=x-drift*len*1.47,ey=y+len*(1-.49*a)
+ let flame=grad(c,x,y,ex,ey,'#ffffff','#5deaff',burst?'#e878ffcc':boost?'#3c51ffaa':'#376bfa69','#9135ff00')
+ poly(flame,x-ww*.027,y,x+ww*.027,y,ex+ww*.018,ey,ex-ww*.018,ey)
+ line(c,x,y,ex,ey,ww*.016,flame)}
+ }
+ c.globalCompositeOperation='source-over'
+ plume(true)
+ c.restore()
+}
+// Reusable clusters at three scales soften both the edge and core of the tyre smoke.
+const fog=Array.from({length:5},()=>{
+ let tile=surface(192,192),g=tile.getContext('2d')
+ glow(g,96,96,95,'#d1dff9cf')
+ for(let i=0;i<108;i++){
+ let th=rnd()*TAU,rr=Math.sqrt(rnd())*61,x=96+cos(th)*rr,y=96+sin(th)*rr,r=9+rnd()*(i<24?36:18)
+ glow(g,x,y,min(94-rr,r),y>110?'#a8bad74e':'#f9fbff83')
+ }
+ return tile
+})
+
+loadParts('logo',8,44927,'image/png').then(blob=>{$('#badge').src=$('#owl').src=URL.createObjectURL(blob)}).catch(()=>{$('#owl').alt='Avy English'})
+const bank=JSON.parse($('#unitdata').textContent),play=$('#play'),menu=$('#menu'),shade=$('#shade'),modal=$('#modal'),names=['紅隊','藍隊'],keynames=['A / D','← / →']
+$('#unit').textContent=bank.unit
+const soundBtn=$('#sound')
+
+const carNames=['赤焰','藍翼','黃蜂','紫電'],garage=[2,3]
+const CRUISE=80,START_RUN=300,SPRINT=460
+let practice=false
+function isSea(i){
+ const v=$('#circuit').value
+ return v==='sea'||v===(i?'split':'reverse')
+}
+function sceneLabels(){document.querySelectorAll('.garage div').forEach((el,i)=>{
+ let l=el.querySelector('small')||el.appendChild(document.createElement('small'))
+ l.textContent=isSea(i)?'海岸':'星空'
+})}
+$('#circuit').addEventListener('change',sceneLabels);sceneLabels()
+function choose(i,dir){
+ garage[i]=(garage[i]+dir+4)%4
+ $('#choice'+i).textContent=carNames[garage[i]]+'  '+(garage[i]+1)+'/4'
+ if(dir)beep(330+100*garage[i],.16,.04,1.45)
+}
+for(let i of [0,1]){
+ choose(i,0)
+ $('#prev'+i).onclick=()=>choose(i,-1)
+ $('#next'+i).onclick=()=>choose(i,1)
+}
+$('#trial').onclick=()=>start(true)
+const levels={music:65,motor:78,effects:75}
+try {const saved=JSON.parse(localStorage.getItem('avyTurboSound2'));for(let k in levels)if(Number.isFinite(saved?.[k]))levels[k]=clamp(saved[k],0,100)}catch{}
+let ac=null,muted=false,mixer=null,trackBuffer=null,trackSource=null,noise=null,engines=[],soundTimer=0,preview=false
+function bus(to,initial=0){
+ const g=ac.createGain();g.gain.value=initial;g.connect(to);return g
+}
+function stereo(to,pan){
+ if(!ac.createStereoPanner)return to
+ const p=ac.createStereoPanner();p.pan.value=pan;p.connect(to);return p
+}
+function smooth(param,v,sec=.035){param.setTargetAtTime(v,ac.currentTime,sec)}
+function filter(type,hz,q,to){
+ let f=ac.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.value=hz;f.connect(to);return f
+}
+function vehicle(i){
+ const pan=i?.61:-.61,m=stereo(mixer.motor,pan),fx=stereo(mixer.effects,pan)
+ const body=bus(m),motor=filter('lowpass',1100,.72,body),skid=bus(fx),wind=bus(m),jet=bus(fx)
+ const rubber=filter('bandpass',970,6.5,skid),air=filter('bandpass',490,.8,wind),flame=filter('bandpass',1800,1.5,jet)
+ const src=ac.createBufferSource();src.buffer=noise;src.loop=true
+ ;[rubber,air,flame].forEach(f=>src.connect(f));src.start(ac.currentTime,i*.65)
+ // Combustion pulses, exhaust harmonics and a much softer transmission whine.
+ let waves=[[0,.38,.58,.21,.91,.16,.28,.09,.46,.12,.15,.05,.2,.02,.09,.02,.12,.02,.04,.05,.06],[0,.29,.71,.31,.68,.14,.43,.19,.38,.08,.39,.08,.17,.04,.11,.04,.06,.02,.11,.03,.08]]
+ let voices=[0,1,2].map(j=>{
+  const o=ac.createOscillator()
+  if(j<2){
+   const a=new Float32Array(waves[(i+j)%2])
+   o.setPeriodicWave(ac.createPeriodicWave(new Float32Array(a.length),a))
+  }else o.type='sine'
+  o.frequency.value=40;o.connect(bus(motor,[1,.48,.115][j]));o.start(ac.currentTime);return o
+ })
+ return {body,motor,voices,skid,wind,jet,rubber,air,flame,fx,gear:1,dip:0,nextPass:0}
+}
+async function loadParts(name,count,lastSize,type){
+ const clips=await Promise.all(Array.from({length:count},async(_,i)=>{
+  const path=name+'-'+String(i).padStart(2,'0')+'.bin'
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    const res=await fetch(path)
+    if(!res.ok)throw Error(res.status)
+    const part=await res.arrayBuffer()
+    if(part.byteLength!==(i===count-1?lastSize:65536))throw Error('incomplete')
+    return part
+   }catch(err){if(attempt===2)throw err;await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)))}
+  }
+ }))
+ return new Blob(clips,{type})
+}
+function loadTheme(){
+ return loadParts('music',16,42048,'audio/mpeg').then(blob=>blob.arrayBuffer())
+}
+const themeData=loadTheme().catch(()=>null)
+function soundOn(){
+ try{
+ if(!ac){
+  ac=new (window.AudioContext||window.webkitAudioContext)()
+  const lim=ac.createDynamicsCompressor()
+  lim.threshold.value=-9;lim.knee.value=8;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.16;lim.connect(ac.destination)
+  let master=bus(lim,muted?0:1)
+  mixer={master,motor:bus(master),music:bus(master),effects:bus(master)}
+  noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate)
+  let data=noise.getChannelData(0);for(let j=0;j<data.length;j++)data[j]=Math.random()*2-1
+  engines=[vehicle(0),vehicle(1)]
+  themeData.then(bytes=>bytes||loadTheme()).then(bytes=>ac.decodeAudioData(bytes)).then(buf=>{trackBuffer=buf;if((stage==='live'&&!paused)||preview)playMusic()}).catch(()=>{$('#mixOpen').textContent='音樂載入失敗'})
+
+  mixNow()
+ }
+ if(ac.state!=='running')ac.resume().catch(()=>{})
+ }catch(e){$('#mixOpen').textContent='音訊無法啟動'}
+}
+function playMusic(){
+ if(!trackBuffer||trackSource)return
+ let s=ac.createBufferSource();s.buffer=trackBuffer;s.loop=true;s.loopEnd=min(51.2,trackBuffer.duration)
+ s.connect(mixer.music);s.start(ac.currentTime,stage==='live'?max(0,clock-3)%s.loopEnd:0);trackSource=s
+}
+function stopMusic(){
+ if(trackSource){trackSource.stop(ac.currentTime+.07);trackSource=null}
+}
+function beep(hz,len=.15,vol=.058,pitch=1,delay=0,i=-1,type='sine'){
+ if(muted||!mixer)return
+ let s=ac.currentTime+delay,o=ac.createOscillator(),a=bus(i<0?mixer.effects:engines[i].fx)
+ o.type=type;o.frequency.setValueAtTime(hz,s);o.frequency.exponentialRampToValueAtTime(hz*pitch,s+len)
+ a.gain.setValueAtTime(.00001,s);a.gain.exponentialRampToValueAtTime(vol,s+min(.011,len*.18));a.gain.exponentialRampToValueAtTime(.00001,s+len)
+ o.connect(a);o.start(s);o.stop(s+len)
+}
+function rush(i,from,to,len,vol,delay=0,q=1){
+ if(muted||!mixer)return
+ const start=ac.currentTime+delay,source=ac.createBufferSource(),a=bus(engines[i].fx),f=filter('bandpass',from,q,a)
+ source.buffer=noise;source.connect(f)
+ f.frequency.setValueAtTime(from,start);f.frequency.exponentialRampToValueAtTime(to,start+len)
+ a.gain.setValueAtTime(0,start);a.gain.linearRampToValueAtTime(vol,start+len*.15);a.gain.exponentialRampToValueAtTime(.0001,start+len)
+ source.start(start,Math.random()*.4);source.stop(start+len)
+}
+function shiftSound(i){
+ rush(i,1800,530,.105,.34);rush(i,440,2100,.43,.21,.08)
+ beep(155,.15,.19,.39,0,i,'triangle');beep(310,.081,.09,.45,.064,i,'triangle')
+}
+function passSound(i){
+ const e=engines[i];if(!e||clock<e.nextPass)return
+ e.nextPass=clock+.48
+ rush(i,1500,245,.48,.27,0,.83);beep(235,.34,.05,.5,0,i,'triangle')
+}
+function nitroSound(i){
+ rush(i,310,3800,.9,.48);rush(i,3100,610,.94,.19,.15)
+ beep(107,.54,.15,.36,0,i,'triangle');beep(355,.91,.052,3.2,.04,i)
+}
+function mixNow(){
+ if(!mixer)return
+ const active=!paused&&(stage==='live'||stage==='count'),demo=preview&&!active,muting=muted||(paused&&!demo)||document.hidden
+ const reading=active&&players.some(p=>p.phase==='read'),driving=active&&players.some(p=>['race','rush'].includes(p.phase))
+ smooth(mixer.master.gain,muting?0:1,.014)
+ smooth(mixer.music.gain,levels.music*.0068*(demo?1:!active||stage==='count'?0:reading?(driving?.49:.23):1),.09)
+ smooth(mixer.motor.gain,levels.motor*.012)
+ smooth(mixer.effects.gain,levels.effects*.013)
+ if(!muting&&((stage==='live'&&active)||demo))playMusic()
+ engines.forEach((e,i)=>{
+  const p=players[i],on=active&&p.phase!=='done',ask=on&&p.phase==='read',count=stage==='count'
+  let sec=demo?ac.currentTime:clock
+  let speed=on?p.speed:demo?140+95*sin(sec*2):0
+  let g=1+[59,108,163,225,290,355].filter(x=>speed>=x).length
+  if(g!==e.gear){
+   if(on&&!ask&&g>e.gear&&speed>44&&p.elapsed>.21){e.dip=sec+.105;rush(i,1150,250,.12,.105)}
+   e.gear=g
+  }
+  const cut=on&&sec<e.dip,drift=on&&!ask?clamp((abs(p.yaw)-.32)*1.6,0,1)*min(1,speed/130):0
+  const jet=on&&p.jet>0,thrust=on&&p.nitro>0
+  let rev=count&&!demo?23+38*(.5-.5*cos(6.283*(sec+.075*i)))+sec*6:ask?38:25+speed*.235+min(1,(speed-[0,59,108,163,225,290,355][g-1])/54)*25+drift*8+(jet?8:0)
+  rev*=(i?1.057:.984)*(1+.009*sin(sec*51+i)+.006*sin(sec*77))*(cut?.81:1)
+  e.voices.forEach((o,j)=>smooth(o.frequency,max(18,rev)*[1,1.012,10.02][j],cut?.022:.066))
+  const power=demo?.18:!on?0:ask?.039:count?.146:((thrust?.273:.222)+(jet?.027:0))*(reading?.72:1)
+  smooth(e.body.gain,power*(cut?.36:1),.027)
+  smooth(e.motor.frequency,ask?460:430+rev*10+(jet?690:0),.06)
+  smooth(e.wind.gain,on&&!ask?.115*min(1,speed/290):0,.09)
+  smooth(e.air.frequency,290+speed*1.7,.09)
+  smooth(e.skid.gain,.28*drift*drift,.05);smooth(e.rubber.frequency,890+510*drift+75*sin(sec*14),.042)
+  smooth(e.jet.gain,jet?.19*min(1,p.jet*2):0,.052);smooth(e.flame.frequency,jet?920+p.jet*570:750,.063)
+ })
+}
+function toggle(){
+ muted=!muted
+ $('#waves').setAttribute('d',muted?'M16 9l6 6M22 9l-6 6':'M16 8q4 4 0 8M19 4q7 8 0 16')
+ soundBtn.setAttribute('aria-label',muted?'開啟聲音':'全部靜音');soundBtn.title=muted?'開啟聲音':'全部靜音'
+ if(!muted){soundOn();beep(550)}
+ mixNow()
+}
+soundBtn.onclick=toggle
+function soundPanel(fromPause=false){
+ const leave=()=>{preview=false;stopMusic();mixNow();closePop();if(fromPause){paused=false;pause()}}
+ const demo=()=>{
+  soundOn();if(muted)toggle()
+  preview=!preview
+  if(preview){playMusic();nitroSound(0);shiftSound(1)}else stopMusic()
+  mixNow();$('#modal .actions button').textContent=preview?'停止試聽':'試聽賽車聲'
+ }
+ popup('<h2>賽車音量</h2><p>單隊進入答題區時，該隊的引擎聲會變小。兩隊一起讀題時，背景音樂會再降低。</p>'+Object.entries({music:'背景音樂',motor:'引擎與風聲',effects:'換檔、氮氣與提示音'}).map(([k,label])=>'<label class="fader">'+label+'<input type="range" min="0" max="100" value="'+levels[k]+'" id="'+k+'"><output>'+levels[k]+'%</output></label>').join(''),[['試聽賽車聲',demo],['恢復預設',()=>{for(let [k,v] of Object.entries({music:65,motor:78,effects:75})){$('#'+k).value=v;$('#'+k).oninput()}}],['完成',leave]])
+ for(let k in levels){
+  let input=$('#'+k);input.oninput=()=>{
+   levels[k]=+input.value;input.nextElementSibling.textContent=input.value+'%'
+   try{localStorage.setItem('avyTurboSound2',JSON.stringify(levels))}catch{}
+   mixNow()
+  }
+ }
+}
+$('#mixOpen').onclick=()=>soundPanel(false)
+$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){popup('<h2>全螢幕顯示</h2><p>這個視窗不支援直接切換。請用 Edge 或 Chrome 開啟遊戲，再按 F11。</p>',[['返回',closePop]])}}
+document.querySelectorAll('select').forEach(e=>{(e.onchange=()=>{e.previousElementSibling.textContent=e.selectedOptions[0].text})()})
+let players=[],bots=[],set=[],stage='menu',left=0,paused=false,clock=0,navFrame=0,holds=new Map(),last=performance.now(),ready=false
+const panes=[0,1].map(i=>{
+ const el=document.createElement('section');el.className='half '+(i?'right':'')
+ el.innerHTML='<div class="team"><b>TEAM '+('AB'[i])+'</b><strong class="pos"></strong><span></span><em></em></div><div class="question" hidden><div class="qmeta"><span></span><b></b></div><div class="stem"></div><div class="opts"></div><div class="timer"></div></div><div class="note"></div><div class="pad"></div><div class="speed"><em></em><span></span> <small>KM/H</small><div></div></div>'
+ play.appendChild(el)
+ const get=s=>el.querySelector(s)
+ for(let dir of [-1,1]){
+ let b=document.createElement('button')
+ b.setAttribute("aria-label",names[i]+(dir<0?'左移':'右移'))
+ b.innerHTML='<svg viewBox="0 0 36 36" style="transform:scaleX('+dir+')"><path d="M8 7l11 11L8 29M18 7l11 11-11 11"/></svg>'
+ b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(e){}press(e.pointerId,i,dir,b)}
+ b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>release(e.pointerId)
+ get('.pad').appendChild(b)
+ }
+ const gear=document.createElement('button')
+ gear.className='gear';gear.hidden=true;gear.setAttribute('aria-label',names[i]+'換檔')
+ gear.innerHTML='<span class="lever"><svg viewBox="0 0 40 40"><path d="M9 10V30M20 10V30M31 10V30M9 20H31"/><circle cx="31" cy="10" r="4"/></svg></span><span class="gearcopy">換檔 <b class="pickletter"></b><small>SHIFT　'+(i?'↑':'W')+'</small></span>'
+ gear.onpointerdown=e=>{e.preventDefault();shiftGear(i)}
+ gear.onclick=e=>{if(e.detail===0)shiftGear(i)}
+ get('.pad').appendChild(gear)
+ const boost=document.createElement('button')
+ boost.className='nitro';boost.setAttribute('aria-label',names[i]+'氮氣')
+ boost.innerHTML='<svg class="bolt" viewBox="0 0 40 48"><path d="M21 2H37L23 19H36L5 47L15 26H4Z"/></svg><span><strong>氮氣</strong><small></small></span><i><b></b></i>'
+ boost.onpointerdown=e=>{e.preventDefault();fireNitro(i)}
+ boost.onclick=e=>{if(e.detail===0)fireNitro(i)}
+ get('.pad').appendChild(boost)
+ return {boost,level:boost.querySelector('i b'),status:boost.querySelector('small'),action:boost.querySelector('strong'),pos:get('.pos'),gear,letter:gear.querySelector('.pickletter'),score:get('.team span'),dist:get('.team em'),question:get('.question'),q:get('.stem'),meta:get('.qmeta span'),time:get('.qmeta b'),opts:get('.opts'),bar:get('.timer'),note:get('.note'),slip:get('.speed em'),speed:get('.speed span'),gauge:get('.speed div'),buttons:get('.pad').children}
+})
+function popup(html,btns){
+ modal.innerHTML=html+'<div class="actions"></div>';let box=modal.lastElementChild
+ btns.forEach(([title,f],j)=>{let el=document.createElement('button');el.textContent=title;el.onclick=f;if(j===btns.length-1)el.className='primary';box.appendChild(el)})
+ shade.hidden=false;modal.scrollTop=0
+}
+function closePop(){shade.hidden=true;modal.innerHTML=''}
+function help(){
+ popup('<h2>雙人換檔賽</h2><div class="row"><div>TEAM A　紅隊<br>A / D 換道　W 換檔／氮氣</div><div>TEAM B　藍隊<br>← / → 換道　↑ 換檔／氮氣</div></div><h3>01　選車出發</h3><p>四款車性能相同。預設紅隊跑星空城市，藍隊跑夕陽海岸，也能互換或共用場景。兩隊里程相同，與四台電腦車比賽。分割畫面各自跟車，靠近時會看到對手的車，按住方向鍵可甩尾，壓過藍色加速帶可加速。對手與電腦車可穿越，不會擋路。</p><h3>02　選答案，按換檔</h3><p>用下方左右鍵換車道，黃框是目前選項。按黃色換檔鍵立刻送出。答題區定速 80 km/h，通過閘門才繼續累計里程，答錯就留在原題，換道後再按一次。閱讀提醒結束也能繼續作答。</p><h3>03　中間鍵放氮氣</h3><p>起跑滿格。競速時按藍色中間鍵，可額外加速 2 秒。一次答對補滿，重試答對補 50%。按住方向飄移或同車道跟車，每秒補 25%。每段首次超越同一台行駛中的車，補 20%。能量最多 100%，可留到下一段。</p><h3>04　衝過終點</h3><p>答對立刻噴射 5 秒，首次就答對可累積連擊。每過一關跑 460 公尺，兩隊各自進下一題。兩隊中先衝線者勝出，另列全場六車排名。空白鍵可暫停換手或調整音量。</p>',[['返回',closePop],['開始比賽',start]])
+}
+$('#how').onclick=help
+function release(k){let h=holds.get(k);if(h){holds.delete(k);if(![...holds.values()].some(a=>a.b===h.b))h.b.classList.remove('held')}}
+function releaseAll(){for(let k of [...holds.keys()])release(k)}
+function step(i,dir){let p=players[i];let target=clamp(p.lane+dir,0,3);p.swing=dir;p.spin=.61
+ if(p.lane!==target){p.lane=target;beep(235+55*target,.09,.029,1.3,0,i);selection(i)}}
+function press(k,i,dir,b){if(paused||stage!=='live'||players[i].phase==='done'||holds.has(k))return
+ step(i,dir);holds.set(k,{i,dir,b,wait:.42});b.classList.add('held')}
+const keys={KeyA:[0,-1],KeyD:[0,1],ArrowLeft:[1,-1],ArrowRight:[1,1]}
+window.onkeydown=e=>{
+ if($('#modal .fader'))return
+ if(e.code==='Space'&&!e.repeat&&stage!=='menu'&&stage!=='end'){e.preventDefault();pause();return}
+ if(e.code==='Escape'&&shade.hidden&&stage!=='menu'&&stage!=='end'){pause();return}
+ if(stage==='menu'&&keys[e.code]&&shade.hidden&&document.activeElement?.tagName!=='SELECT'){e.preventDefault();if(!e.repeat)choose(...keys[e.code]);return}
+ if(stage==='live'&&(e.code==='KeyW'||e.code==='ArrowUp')){e.preventDefault();if(!e.repeat){let i=e.code==='KeyW'?0:1;if(players[i].phase==='read')shiftGear(i);else fireNitro(i)}return}
+ if(stage==='menu'||!keys[e.code])return
+ e.preventDefault();if(e.repeat)return
+ let [i,d]=keys[e.code];press(e.code,i,d,panes[i].buttons[d===1?1:0])
+}
+window.onkeyup=e=>release(e.code)
+window.onblur=()=>{if(preview){$('#modal .actions button')?.click()}releaseAll();if(!paused&&!['end','menu'].includes(stage))pause()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)window.onblur()})
+window.addEventListener('contextmenu',e=>{if(!play.hidden)e.preventDefault()})
+function shuffle(a){let arr=[...a];for(let i=arr.length-1;i>0;i--){let j=floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function buildRace(mode,n){
+ let V=shuffle(bank.vocab),G=shuffle(bank.grammar),track=[],used=new Set()
+ for(let k=0;k<n;k++){
+ let grammar=mode==='grammar'||(mode==='mix'&&k%2===1),pool=grammar?G:V
+ if(!pool.length)pool.push(...shuffle(grammar?bank.grammar:bank.vocab))
+ if(!grammar){let j=pool.findIndex(pair=>pair.every(x=>!used.has(x[2])));if(j>=0)pool.push(...pool.splice(j,1))}
+ let pair=shuffle(pool.pop());pair.forEach(x=>used.add(x[2]));let pos=shuffle([0,1,2,3])
+ let teams=pair.map(([q,options,hint],i)=>{
+ const opts=shuffle(options.slice(1));opts.splice(pos[i],0,options[0]);return {q,opts,hint,key:pos[i]}
+ })
+ let reading=$('#read').value
+ track.push({grammar,teams,bonus:floor(Math.random()*4),reading:reading==='off'?0:reading==='auto'?(grammar?20:12):+reading})
+ }
+ return track
+}
+function start(trial=false){
+ practice=trial===true; soundOn()
+ if(!ready){$('#start').textContent='準備中…';return}
+ document.activeElement?.blur();stopMusic();engines.forEach(e=>{e.gear=1;e.dip=e.nextPass=0});releaseAll();closePop()
+ set=buildRace($('#mode').value,+$('#total').value);clock=0
+ players=[0,1].map(i=>({model:garage[i],coast:isSea(i),fuel:100,jet:0,fired:0,passed:new Set(),passes:0,award:'',until:0,phase:'count',elapsed:0,remaining:START_RUN,road:0,finishTime:null,wrong:[],yaw:0,spin:0,swing:0,cloud:[],lastPuff:0,bank:0,x:i+1,focus:0,lane:i+1,speed:0,v:0,nitro:0,streak:0,hits:0,dist:0,log:[],pad:null,surge:0}))
+ bots=[0,3,1,2].map((x,k)=>({model:k,x,lane:x,speed:0,dist:[7,7,16,16][k],yaw:0,think:2.1+k*.67,hits:0,phase:'race',finishTime:null,elapsed:0}))
+ menu.hidden=true;play.hidden=false;paused=false;last=performance.now()
+ stage='count';left=3;mixNow();beep(430,.22,.115)
+ players.forEach((p,i)=>{
+ setPane(i,false);for(let b of panes[i].buttons)b.disabled=false
+ panes[i].note.innerHTML='<b>3</b><p>'+keynames[i]+'　點一下換一格</p>'
+ })
+ updateUI()
+}
+$('#start').onclick=start
+function back(){releaseAll();paused=false;closePop();stage='menu';stopMusic();mixNow();menu.hidden=false;play.hidden=true}
+function pause(){
+ if(['menu','end'].includes(stage))return
+ if(paused){paused=false;closePop();last=performance.now();soundOn();mixNow();return}
+ releaseAll();paused=true;mixNow();stopMusic()
+ popup(('<h2>'+(practice?'試駕':'比賽')+'暫停</h2><p>可以交換車手了。紅隊使用左下角或 A / D，藍隊使用右下角或方向鍵。點一下換一格，按住連續換道。</p>')+(practice?'':'<p>每隊 '+set.length+' 題。紅隊通過 '+players[0].hits+' 題，藍隊通過 '+players[1].hits+' 題。中間鍵為 W 和 ↑。答題換檔，競速放氮氣。</p>'),[['離開比賽',back],['調整音量',()=>soundPanel(true)],[muted?'開啟聲音':'全部靜音',()=>{toggle();paused=false;pause()}],['繼續比賽',pause]])
+}
+$('#pause').onclick=pause
+function selection(i){
+ let ui=panes[i],p=players[i],lane=p.lane
+ ui.letter.textContent=letters[lane]
+ Array.from(ui.opts.children).forEach((node,k)=>{
+  node.classList.toggle('sel',k===lane)
+  node.classList.toggle('miss',p.wrong.includes(k))
+ })
+}
+function clearHands(i){
+ for(let [k,h] of holds)if(h.i===i)release(k)
+}
+function setPane(i,ask){
+ let ui=panes[i]
+ ui.question.hidden=ui.gear.hidden=!ask;ui.boost.hidden=ask
+ ui.note.hidden=ask
+}
+function question(p,i){
+ const ui=panes[i],round=p.hits,ex=set[round],q=ex.teams[i]
+ p.dist=START_RUN+SPRINT*p.hits;p.phase='read';p.elapsed=0;p.pad=null;p.wrong=[];p.bonusLane=i?3-ex.bonus:ex.bonus
+ setPane(i,true);beep(720,.31,.052,.73,0,i)
+ clearHands(i);p.spin=0;p.jet=p.until=p.nitro=p.surge=0;p.speed=CRUISE
+ ui.time.classList.remove('retry');ui.gear.classList.remove('reject')
+ ui.meta.textContent=(round+1)+' / '+set.length+'　'+(ex.grammar?'文法':'單字')+'　定速區'
+ ui.q.textContent=q.q.replace(' — ','\n');ui.opts.replaceChildren()
+ q.opts.forEach((txt,n)=>{let item=document.createElement('span');let b=document.createElement('i');b.textContent=letters[n];item.append(b,txt);ui.opts.append(item)})
+ selection(i)
+}
+function fireNitro(i){
+ const p=players[i]
+ if(paused||stage!=='live'||!p||!['race','rush'].includes(p.phase)||p.jet>0||p.fuel<100||p.elapsed<.28)return
+ p.fuel=0;p.jet=2;p.fired++
+ p.speed=min(390,p.speed+60);p.until=0
+ nitroSound(i)
+ updateUI()
+}
+function gainFuel(p,amount,why){
+ if(p.fuel>=100)return
+ let before=p.fuel
+ p.fuel=min(100,p.fuel+amount)
+ if(before<100&&p.fuel===100){
+  p.award='氮氣已滿';p.until=clock+1.15;beep(960,.16,.032,1.5)
+ }else if(why){p.award=why;p.until=clock+.8}
+}
+function collect(p,i,dt,held){
+ if(p.phase!=='race'&&p.phase!=='rush')return
+ let drift=held&&abs(p.yaw)>.46&&p.speed>90
+ let draft=false
+ for(let o of [...bots,players[1-i]]){
+ if(o.phase==='done'||o.phase==='read')continue
+ let gap=o.dist-p.dist
+ if(gap>2&&gap<23&&abs(o.x-p.x)<.46)draft=true
+ }
+ if(drift)gainFuel(p,dt*25,'飄移蓄力')
+ else if(draft)gainFuel(p,dt*25,'跟車蓄力')
+}
+function awardPasses(p,i){
+ if(!['race','rush'].includes(p.phase))return
+ for(let o of [...bots,players[1-i]]){
+ if(o.phase==='done'||o.phase==='read'||p.passed.has(o))continue
+ if(o.prev>p.prev&&p.dist>=o.dist){
+ p.passed.add(o);p.passes++;passSound(i)
+ gainFuel(p,20,'超車蓄力')
+ }
+ }
+}
+function shiftGear(i){
+ const p=players[i],ui=panes[i]
+ if(paused||stage!=='live'||!p||p.phase!=='read'||practice)return
+ const q=set[p.hits].teams[i],lane=p.lane
+ clearHands(i)
+ if(lane!==q.key){
+ p.wrong.push(lane);p.nitro=p.surge=0;p.speed=CRUISE;p.streak=0
+ ui.time.classList.add('retry');ui.gear.classList.remove('reject')
+ void ui.gear.offsetWidth;ui.gear.classList.add('reject')
+ beep(258+i*25,.31,.096,.51,0,i,'triangle')
+ selection(i);updateUI();return
+ }
+ const first=!p.wrong.length
+ p.log.push({...q,hit:first,pick:lane,wrong:[...p.wrong]})
+ p.hits++;p.passed.clear();gainFuel(p,first?100:50,first?'一次答對':'答對補充');p.streak=first?p.streak+1:0
+ p.phase='rush';p.remaining=SPRINT;p.road=p.dist;p.elapsed=0;p.nitro=5;p.speed=254+clamp(p.streak-1,0,3)*11
+ p.pad={z:158,lane:p.bonusLane}
+ p.swing=0;p.spin=0
+ setPane(i,false)
+ ui.opts.replaceChildren()
+ ui.note.innerHTML='<b style="color:#7bffda">'+(p.streak>1?'COMBO × '+p.streak:'TURBO!')+'</b><p></p>'
+ ui.note.querySelector('p').textContent='答對加速　'+letters[lane]+'　'+q.opts[lane]
+ shiftSound(i);beep(490+i*120,.32,.066,1.5,.094,i);mixNow()
+ updateUI()
+}
+function finishDriver(p,i){
+ clearHands(i);p.dist=START_RUN+SPRINT*set.length;p.phase='done';p.elapsed=0;p.jet=p.until=p.speed=p.nitro=p.surge=p.spin=p.yaw=p.bank=0
+ p.pad=null;p.cloud=[];p.finishTime=Math.round((clock-3)*100)/100
+ setPane(i,false)
+ const ui=panes[i]
+ ui.note.innerHTML='<b>FINISH!</b><p>完賽　'+p.finishTime.toFixed(2)+' 秒　・　一次答對 '+p.log.filter(x=>x.hit).length+' / '+set.length+'</p>'
+ for(let b of ui.buttons)b.disabled=true
+ rush(i,720,2600,.95,.21);[659,831,988].forEach((n,k)=>beep(n,.5,.075,1,k*.086,i,'triangle'))
+}
+function updateUI(){
+ let n=Math.ceil(left)
+ players.forEach((p,i)=>{
+ let el=panes[i]
+ el.score.textContent=practice?'飄移試駕':'通過 '+p.hits+' / '+set.length;el.dist.textContent=Math.floor(p.dist+.000001)+' m';el.pos.textContent=stage==='count'?'– / 6':rankOf(p)+' / 6';el.pos.setAttribute('aria-label','全場第 '+rankOf(p)+' 名')
+ if(!el.boost.hidden){
+ let ready=p.fuel>=100&&p.jet<=0,fire=p.jet>0
+ el.boost.classList.toggle('full',ready);el.boost.classList.toggle('burning',fire)
+ el.action.textContent=p.phase==='done'?'完賽':fire?'噴射中':ready?'放氮氣':'氮氣 '+floor(p.fuel)+'%'
+ el.status.textContent=p.phase==='done'?'FINISH':stage==='count'?'起跑後可用':fire?p.jet.toFixed(1)+' 秒':ready?'NITRO　'+(i?'↑':'W'):'飄移・跟車蓄力'
+ el.level.style.transform='scaleX('+(fire?p.jet/2:p.fuel/100)+')'
+ }
+ el.slip.textContent=p.phase==='read'?'定速':p.jet>0?'NITRO!':p.until>clock?p.award:abs(p.yaw)>.45?'DRIFT  '+Math.round(abs(p.yaw)*60)+'°':p.nitro>0?'TURBO':p.phase==='read'?'定速':''
+ el.speed.textContent=Math.round(p.speed);el.gauge.style.transform='scaleX('+clamp(p.speed/390,.03,1)+')'
+ if(stage==='count')el.note.firstChild.textContent=n
+ if(p.phase==='read'){
+ const hint=set[p.hits].reading,rem=hint-p.elapsed
+ el.time.textContent=p.wrong.length?(p.wrong.includes(p.lane)?'答錯了，請換車道再換檔':'選好後，再按換檔'):(hint&&rem>0?'閱讀提醒 '+Math.ceil(rem)+' 秒　':'')+'選好就按換檔'
+ el.bar.hidden=!hint||rem<=0||!!p.wrong.length
+ if(!el.bar.hidden)el.bar.style.transform='scaleX('+clamp(rem/hint,0,1)+')'
+ }
+ if((p.phase==='rush'||p.phase==='race')&&p.elapsed>3.3){
+ let label=practice?'自由試駕　'+n+' 秒':p.surge>.1?'加速帶 BOOST!':p.phase==='rush'&&p.hits===set.length?'最後衝刺　'+Math.ceil(p.remaining)+' m':''
+ el.note.hidden=!label
+ if(label&&el.note.textContent!==label)el.note.innerHTML='<p>'+label+'</p>'
+ }
+ })
+}
+function tick(dt){
+ clock+=dt
+ if(stage==='count'){
+ let old=Math.ceil(left);left-=dt
+ if(left>0){if(Math.ceil(left)!==old)beep(430,.22,.115);return}
+ stage='live';left=practice?30:0;playMusic();mixNow();beep(880,.45,.11,1.01);[0,1].forEach(i=>rush(i,300,1700,.85,.24))
+ const bonus=floor(Math.random()*4)
+ players.forEach((p,i)=>{
+ p.phase='race';p.pad={z:117,lane:i?3-bonus:bonus}
+ panes[i].note.innerHTML='<b>GO!</b><p>'+keynames[i]+'　按住甩尾，中間放氮氣</p>'
+ })
+ updateUI();return
+ }
+ if(practice&&(left-=dt)<=0){
+ releaseAll();stage='end';stopMusic();mixNow()
+ return popup('<h2>試駕完成</h2><p>回主畫面可以換車或開始英文比賽。</p>',[['回主畫面',back],['再試一次',()=>start(true)]])
+ }
+ for(let v of [...players,...bots])v.prev=v.dist
+ for(let h of holds.values()){h.wait-=dt;if(h.wait<=0){step(h.i,h.dir);h.wait=.255}}
+ players.forEach((p,i)=>{
+ if(p.phase==='done')return
+ p.elapsed+=dt
+ const ask=p.phase==='read'
+ p.focus+=((ask?1:0)-p.focus)*dt*4
+ let delta=p.lane-p.x;p.v+=(delta*69-15*p.v)*dt;p.x=clamp(p.x+p.v*dt,0,3)
+ p.jet=max(0,p.jet-dt);p.nitro=max(0,p.nitro-dt);p.surge=max(0,p.surge-dt)
+ let target=ask?CRUISE:176
+ if(p.nitro>0)target+=78+clamp(p.streak-1,0,3)*11
+ if(p.surge>0)target+=42
+ if(!ask&&p.jet>0)target+=60
+ p.speed+=(target-p.speed)*(1-Math.exp(-dt*3.5));let dz=p.speed*dt/3.6;p.road+=dz
+ // The scenery rolls in the answer zone. Course distance accrues only on timed track segments.
+ if(!ask){
+ p.dist+=practice?dz:min(dz,p.remaining)
+ if(!practice){
+ p.remaining-=dz
+ if(p.remaining<=0){
+ if(p.hits===set.length)finishDriver(p,i)
+ else question(p,i)
+ return
+ }
+ }
+ }
+ // Heading is independent of the lane lock. It lags the steering input, then settles.
+ let held=0
+ for(let h of holds.values())if(h.i===i)held=h.dir
+ p.spin=max(0,p.spin-dt)
+ let bend=Math.sin(p.dist*.016)*.8+.2*Math.sin(p.dist*.031),auto=Math.sign(bend)*clamp((abs(bend)-.35)*1.52,0,.81)
+ let side=held||p.swing*min(1,p.spin*3)
+ let slip=side?side*(held?.96:.79):auto
+ let desired=(ask?side*.22:slip)*min(1,p.speed/130)
+ p.yaw+=(desired-p.yaw)*(1-Math.exp(-dt*(side?6.3:4.2)))
+ p.bank+=(p.yaw-p.bank)*(1-Math.exp(-dt*4.4))
+ if(!ask)collect(p,i,dt,held)
+ if(practice&&!p.pad&&left>4)p.pad={lane:(Math.floor(clock/3)+2*i)%4,z:161}
+ if(p.pad){p.pad.z-=dz;if(p.pad.z<0){if(abs(p.x-p.pad.lane)<.51){p.surge=1.65;rush(i,360,2200,.58,.31);beep(420,.44,.045,2.2,0,i)}p.pad=null}}
+ })
+ paceCars(dt)
+ players.forEach(awardPasses)
+ if(players.every(p=>p.phase==='done')){updateUI();finish();return}
+}
+// Rank by the same clock for all six cars. At a gate use arrival order until someone shifts.
+function compare(a,b){
+ if(a.phase==='done'||b.phase==='done'){
+  if(a.phase!==b.phase)return a.phase==='done'?-1:1
+  return a.finishTime-b.finishTime
+ }
+ return Math.round((b.dist-a.dist)*1000)||b.hits-a.hits||(a.phase==='read'&&b.phase==='read'?b.elapsed-a.elapsed:0)
+}
+function rankOf(p){return 1+[...players,...bots].filter(o=>compare(o,p)<0).length}
+function paceCars(dt){
+ bots.forEach((b,k)=>{
+ if(b.phase==='done')return
+ b.elapsed+=dt
+ if(b.phase==='read'){
+ if(b.elapsed<b.solve)return
+ b.phase='rush';b.hits++;b.elapsed=0;b.speed=233-k*5
+ }
+ let target=b.phase==='rush'&&b.elapsed<4.8?239-k*6:183-k*5+9*Math.sin(clock*.87+1.61*k)
+ b.think-=dt
+ if(b.think<=0){
+ let near=[...players,...bots].filter(o=>o!==b&&o.phase!=='done'&&o.phase!=='read'&&abs(o.dist-b.dist)<17)
+ let lanes=[0,1,2,3].filter(x=>x!==b.lane&&abs(x-b.lane)<=1&&near.every(o=>o.lane!==x&&abs(o.x-x)>.65))
+ if(lanes.length)b.lane=lanes[(k+floor(clock))%lanes.length]
+ b.think=2.3+k*.42
+ }
+ let dx=b.lane-b.x
+ b.x+=dx*(1-Math.exp(-dt*2.6));b.yaw=clamp(dx*.88+.44*Math.sin(b.dist*.016),-1,1)*min(1,b.speed/149)
+ b.speed+=(target-b.speed)*(1-Math.exp(-dt*3.25))
+ b.dist+=b.speed*dt/3.6
+ let gate=START_RUN+SPRINT*b.hits
+ if(!practice&&b.dist>=gate){
+ b.dist=gate;b.elapsed=0;b.yaw=0
+ if(b.hits===set.length){b.phase='done';b.finishTime=Math.round((clock-3)*100)/100;b.speed=0;return}
+ b.phase='read';b.speed=CRUISE
+ b.solve=(5.8+k*3.4+(b.hits*3+k)%4*.41)*(set[b.hits].grammar?1.45:1)
+ }
+ })
+}
+function finish(){
+ stage='end';releaseAll();stopMusic();mixNow();[440,554,659,880,1109,1318].forEach((n,k)=>beep(n,.77,.13,1,k*.109,-1,'triangle'))
+ result(false)
+}
+function result(all){
+ let m=players.map(p=>p.finishTime),win=m[0]===m[1]?'平手！':names[m[0]<m[1]?0:1]+'贏得雙隊賽！'
+ let standings=[...players,...bots].sort(compare).map(v=>{
+ const i=players.indexOf(v),tag=i>=0?'TEAM '+'AB'[i]:'CPU '+(v.model+1)
+ return '<span class="'+(i>=0?'human':'')+'">'+rankOf(v)+'　'+tag+' · '+(v.phase==='done'?v.finishTime.toFixed(2)+' 秒':Math.floor(v.dist)+' m')+'</span>'
+ }).join('')
+ let html='<h2>'+win+'　<span style="font:italic bold 1em var(--en);color:#ffe349">FINISH</span></h2><div class="row">'+players.map((p,i)=>'<div>TEAM '+'AB'[i]+'　一次答對 '+p.log.filter(v=>v.hit).length+' / '+set.length+'<br><strong>'+m[i].toFixed(2)+' 秒</strong><small class="awards">氮氣 '+p.fired+' 次　超車 '+p.passes+' 次</small></div>').join('')+'</div><div class="placings">'+standings+'</div><h3>'+(all?'全部題目':'錯題回顧')+'</h3><div id="details"></div>'
+ popup(html,[['回主畫面',back],[all?'只看錯題':'查看全部',()=>result(!all)],['再賽一場',start]])
+ let box=$('#details')
+ set.forEach((e,k)=>players.forEach((p,i)=>{
+ let v=p.log[k];if(v.hit&&!all)return;let div=document.createElement('div');div.className='item'
+ div.append(names[i]+'・'+(k+1)+'　'+v.q)
+ let txt=document.createElement('small'),right=document.createElement('b'),exp=document.createElement('small')
+ txt.textContent='重試 '+v.wrong.length+' 次　'+v.wrong.map(j=>letters[j]).join(' → ');right.textContent='正解 '+letters[v.key]+'　'+v.opts[v.key];exp.textContent=v.hint
+ if(!v.hit)div.append(txt);div.append(right,exp);box.append(div)
+ }))
+ if(!box.childElementCount)box.textContent='兩隊都一次答對！'
+}
+let sampleRate=0,slowFrames=0,lastHud=0;function animate(now){
+ let dt=clamp((now-last)/1000,0,.25);last=now
+ if(ac&&now-soundTimer>=24){soundTimer=now;mixNow()}
+ if(stage==='menu'){if(now-navFrame>33){menuArt(now/1000);navFrame=now}}
+ else if(stage!=='end'){
+ if(innerHeight>=innerWidth&&!paused)pause()
+ if(!paused&&quality>.65){
+ sampleRate++;if(dt>.041)slowFrames++
+ if(sampleRate===32){if(slowFrames>21){quality*=.8;resize()}sampleRate=slowFrames=0}
+ }
+ if(!paused){while(dt>.000001&&stage!=='end'){let delta=min(dt,1/90);tick(delta);dt-=delta}if(stage!=='end'&&now-lastHud>=50){updateUI();lastHud=now}}
+ for(let i=0;i<2;i++){
+ c.save();c.translate(i*W*.5,0);c.beginPath();c.rect(0,0,W*.5,H);c.clip();drive(players[i],W*.5,H,i,clock);c.restore()
+ }
+ }
+ requestAnimationFrame(animate)
+}
+menuArt(0)
+Promise.all(cars.flat().map(im=>im.decode())).then(()=>{ready=true;if($('#start').textContent==='準備中…'){$('#start').innerHTML='<i class="flag"></i>開始比賽';start(practice)}requestAnimationFrame(animate)}).catch(()=>{popup('<h2>賽車圖檔讀取失敗</h2><p>請重新開啟遊戲。</p>',[['重新整理',()=>location.reload()]])})
+
+</script></body></html>
