@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#070823"><title>Nitro Race · 雙隊換檔賽 · Avy English</title>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#070823"><title>Nitro Race · 四世界闖關 · Avy English</title>
 <!-- Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -315,6 +315,39 @@ nav button{pointer-events:auto}
  .stem{font-size:min(calc(2.16 * var(--gw,1vw)),calc(4.43 * var(--gh,1vh)))}
  .qmeta,.qmeta b{font-size:min(calc(1.35 * var(--gw,1vw)),calc(3.15 * var(--gh,1vh)))}
 }
+#worlds{align-items:flex-start;text-align:left;white-space:nowrap;background:linear-gradient(140deg,#134377,#111637);border-color:#68e5ff;line-height:1.28}
+#worlds span{font-size:min(1.35vw,3vh);color:#9defff}
+#worlds b{font-size:min(1.52vw,3.52vh)}
+#modal:has(.maps){width:min(96%,1120px);max-height:96%;padding:min(1.8vw,2.4vh);text-align:center}
+#modal:has(.maps) h2{font-size:min(3vw,5.7vh);margin:0}
+#modal:has(.maps) p{font-size:min(1.7vw,3.5vh);margin:1vh 0}
+.maps{display:grid;grid-template-columns:repeat(4,1fr);gap:.82vw}
+.maps article{background:#141d44;border-radius:1vw;overflow:hidden;border:1px solid var(--wc);padding-bottom:1.6vh}
+.maps img{display:block;width:100%;height:min(12vw,23vh);object-fit:cover}
+.maps strong{color:var(--wc);font-size:min(2.05vw,4.34vh);display:block;margin:.7vh 0 0}
+.maps small{font-size:min(1.38vw,3.08vh);display:block;padding:0 .08vw 1.2vh}
+.maps section,#routes{display:flex;gap:.55vw;justify-content:center}
+.maps .routeChoice{font-size:min(1.65vw,3.48vh);padding:.36em .42em;width:42%;color:white;border-radius:.55em;background:#28355a;min-height:32px}
+.routeChoice[aria-pressed=true]{border:2px solid #fff;background:#ba1a52}
+.routeChoice[aria-pressed=true][data-i="1"]{background:#0074be}
+.routeChoice[aria-pressed=true]:before{content:'✓ '}
+#routes{font-size:min(1.36vw,3.25vh);margin:1.44vh 0;gap:3vw}
+#routes span:first-child{color:#ffacc0}#routes span:last-child{color:#9cefff}
+#modal:has(.maps) .actions{margin:.5vh 0 0}
+#modal:has(.maps) .actions button{font-size:min(2vw,3.8vh);padding:.4em 2.8em}
+.worldLine{position:absolute;z-index:1;top:9.4%;left:2.3%;display:flex;gap:.4vw;align-items:center;font:bold min(1.44vw,3.25vh)/1.2 var(--en);color:var(--wc);pointer-events:none}
+.right .worldLine{left:auto;right:2.3%;flex-direction:row-reverse}
+.worldLine span{background:#060d2aeb;border:1px solid var(--wc);border-radius:.5em;padding:.22em .5em}
+.worldLine span+span{color:white}
+.worldLine span:empty{display:none}
+.half:has(.question:not([hidden])) .worldLine{display:none}
+.note{top:16.2%}
+.note p{margin-top:.1em;max-width:94%}
+.note.route b{font-size:min(2.72vw,5.5vh);color:#fff4a0}
+.note.route p{font-size:min(1.78vw,3.85vh);background:#060b28ee}
+.pad .nitro.jump{background:linear-gradient(140deg,#007dff,#782cea);border:3px solid #ffed51;box-shadow:0 0 12px #ffe327}
+.pad .nitro.jump strong{color:#ffff79}
+@media(max-height:510px){.worldLine{font-size:min(1.54vw,3.32vh)}.note.route b{font-size:5.3vh}.note p{font-size:3.33vh}}
 </style></head>
 <body>
 <main id="screen">
@@ -324,12 +357,12 @@ nav button{pointer-events:auto}
 <button id="trial" class="ctl">飄移試駕</button><button id="how" class="ctl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17h.01"/></svg>玩法</button>
 <button id="mixOpen" class="ctl"><svg viewBox="0 0 24 24"><path d="M4 9v6m4-10v14m4-17v20m4-16v12m4-10v8"/></svg>音量</button><button id="sound" class="ctl" aria-label="音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8q4 4 0 8M19 4q7 8 0 16"/></svg></button>
 <button class="ctl" id="full" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></nav>
-<div id="title"><h1><span>NITRO</span> <span>RACE</span></h1><div class="subtitle">雙隊換檔賽 <small id="unit"></small></div></div>
+<div id="title"><h1><span>NITRO</span> <span>RACE</span></h1><div class="subtitle">四世界闖關 <small id="unit"></small></div></div>
 <div class="garage g0"><button aria-label="紅隊上一輛" id="prev0">‹</button><div><b>TEAM A</b><strong id="choice0" aria-live="polite"></strong></div><button aria-label="紅隊下一輛" id="next0">›</button></div><div class="garage g1"><button aria-label="藍隊上一輛" id="prev1">‹</button><div><b>TEAM B</b><strong id="choice1" aria-live="polite"></strong></div><button aria-label="藍隊下一輛" id="next1">›</button></div>
 <div class="base">
-<div class="pick"><label for="circuit">賽道場景</label><b></b><select id="circuit"><option value="split">左星空・右海岸</option><option value="reverse">左海岸・右星空</option><option value="city">星空城市</option><option value="sea">夕陽海岸</option></select></div>
+<button id="worlds" type="button" class="pick" aria-label="選擇起跑世界"><span>四世界闖關 ▾</span><b id="routeInfo"></b></button>
 <div class="pick"><label for="mode">題庫</label><b></b><select id="mode"><option value="mix">單字＋文法</option><option value="vocab">單字</option><option value="grammar">文法</option></select></div>
-<div class="pick"><label for="total">每隊題數</label><b></b><select id="total"><option value="2" selected>2 題・試跑</option><option value="4">4 題・短賽</option><option value="8">8 題・接力</option><option value="12">12 題・挑戰</option></select></div>
+<div class="pick"><label for="total">每隊題數</label><b></b><select id="total"><option value="2">2 題・試跑</option><option value="4">4 題・短賽</option><option value="8" selected>8 題・接力</option><option value="12">12 題・挑戰</option></select></div>
 <div class="pick"><label for="read">閱讀提醒</label><b></b><select id="read"><option value="auto">自動提醒</option><option value="10">10 秒</option><option value="15">15 秒</option><option value="20">20 秒</option><option value="25">25 秒</option><option value="30">30 秒</option><option value="off">不提醒</option></select></div>
 <button class="primary" id="start"><i class="flag"></i>開始比賽</button>
 </div></section>
@@ -2101,10 +2134,198 @@ function padAt(proj,z,lane){
  poly('#22ffff',l-w,a[1],q,b[1],l+w,a[1],l+w,a[1]+w*.15,q,b[1]+v*.15,l-w,a[1]+w*.15)
  }
 }
+const worlds=[
+ {name:'沙漠金字塔',short:'沙漠',en:'Desert Dash',skill:'踩金箭頭，加速 2 秒',color:'#ffca44',road:['#65505a','#614a52'],rail:['#ff9a21','#ffe568']},
+ {name:'糖果樂園',short:'樂園',en:'Candy Carnival',skill:'接 3 顆星，擋一次糖漿',color:'#ff9ddd',road:['#593e8b','#644895'],rail:['#ff77b9','#8ef9fc']},
+ {name:'海灣斷橋',short:'海灣',en:'Bridge Bay',skill:'斷橋前按閃電鍵飛過去',color:'#67ffdf',road:['#344e72','#39567d'],rail:['#ffaf28','#6efaff']},
+ {name:'雪山極光',short:'雪山',en:'Aurora Pass',skill:'接藍色輪胎，防滑 5 秒',color:'#92e2ff',road:['#3f4d8f','#394885'],rail:['#adaaff','#75eaff']}
+]
+const horizons=worlds.map((w,i)=>{let im=new Image();im.src='world-'+i+'.webp';return im})
+const firstWorld=[0,1]
+function worldTurn(id,d){
+ return [sin(d*.016)*.74+sin(d*.039)*.24,sin(d*.023)*.63+sin(d*.042)*.26,sin(d*.009)*.55+sin(d*.015)*.17,-sin(d*.031)*.73+sin(d*.061)*.19][id]
+}
+function worldSky(id,w,h,hy,turn,t){
+ let bw=max(w*1.19,h*1.54),bh=bw/2,top=hy-bh*.56
+ c.fillStyle=['#6ab2cd','#95a0df','#56b9e3','#060e36'][id];c.fillRect(0,0,w,h)
+ let ground=['#e6aa6e','#64cd9e','#1698c2','#c7e9fb'][id]
+ c.fillStyle=ground;c.fillRect(0,hy,w,h)
+ const img=horizons[id]
+ if(img.naturalWidth)c.drawImage(img,(w-bw)*.5+turn*bw*.074,top,bw,bh)
+ else background(w,h,hy,0,false,id===2)
+ c.fillStyle=grad(c,0,top+bh*.85,0,top+bh,ground+'00',ground);c.fillRect(0,top+bh*.85,w,bh*.16)
+ if(id===2)for(let j=0;j<55;j++){
+  let r=((j*.153+t*.28)%1),y=hy+h*(r*r*.74),x=(sin(j*3.3)+1)*w*.5
+  line(c,x,y,x+(r+.23)*w*.112,y,1+2*r,'#ceffff8a')
+ }
+ if(id===3)for(let j=0;j<55;j++){
+  let q=(j*.127+t*(.07+j%4*.015))%1
+  c.fillStyle='#fafcffad';c.fillRect(w*((j*.376+.04*sin(t+j))%1),q*h,1+j%3,1+j%3)
+ }
+}
+function decor(id,x,y,u,s,n){
+ c.save();c.translate(x,y);c.scale(u*s,u)
+ if(id===0){
+  poly('#a54819',-1.04,0,-.63,-6.7,.63,-6.7,1.04,0)
+  poly('#f69f37',-1.04,0,-.63,-6.7,0,-6.7,0,0)
+  poly('#ffdf5a',-.94,-6.4,0,-8.45,.94,-6.4)
+  c.fillStyle='#00dbdc';c.fillRect(-.86,-5.8,1.72,.38);c.fillRect(-.98,-1.45,1.96,.35)
+ }else if(id===1){
+  line(c,0,0,0,-5,.45,'#fff5da')
+  for(let j=0;j<5;j++){c.beginPath();c.arc(0,-5.5,2.09-j*.4,0,TAU);c.fillStyle=j%2?'#fff5eb':(n%2?'#ff4d99':'#20c8ce');c.fill()}
+ }else if(id===3){
+  line(c,0,0,0,-3,.5,'#3b2954')
+  for(let j=0;j<3;j++){
+   let y=-1-j*1.65,r=2.3-j*.45
+   poly('#12506e',-r,y,0,y-3.5,r,y)
+   poly('#c8f7ff',-r*.83,y-.55,0,y-3.5,r*.83,y-.55,0,y-1.07)
+  }
+ }
+ c.restore()
+}
+function worldItem(o,P,t){
+ let [x,y,u]=P
+ x+=(o.lane-1.5)*4*u
+ const hazard=o.bad
+ if(hazard){
+  let shade=['#e19635','#f93c97','#00aadd','#7ceaff'][o.world]
+  c.save();c.translate(x,y);c.scale(u,u)
+  c.beginPath();c.ellipse(0,0,1.92,.62,0,0,TAU);c.fillStyle=shade;c.fill();c.strokeStyle='#fff6cc';c.lineWidth=.08;c.stroke()
+  for(let j=-1;j<=1;j++)line(c,j-.22,.24,j+.18,-.21,.11,'#ffffffbc')
+  c.restore();return
+ }
+ c.save();c.translate(x,y);c.scale(u,u)
+ const col=worlds[o.world].color
+ glow(c,0,-.25,2.24,col+'ab',.36)
+ c.translate(0,-1.85+.13*sin(t*5))
+ if(o.world===1){
+  c.beginPath()
+  for(let j=0;j<10;j++){let a=j*PI/5-PI/2+.14*sin(t*5),r=j%2?.78:1.65;c.lineTo(cos(a)*r,sin(a)*r)}
+  c.closePath();c.strokeStyle='#69375c';c.lineWidth=.28;c.stroke();c.fillStyle='#ffe737';c.fill();c.lineWidth=.084;c.strokeStyle='#fffdb0';c.stroke()
+ }else if(o.world===3){
+  for(let [r,f] of [[1.53,'#5df4ff'],[1.36,'#10235b'],[.9,'#1ec7ff'],[.74,'#202056']]){c.beginPath();c.arc(0,0,r,0,TAU);c.fillStyle=f;c.fill()}
+  for(let j=0;j<6;j++){let a=t*2+j*TAU/6;line(c,0,0,.82*cos(a),.82*sin(a),.16,'#efffff')}
+ }else{
+  for(let j=-1;j<=1;j++){let b=.92*j;poly('#ffdc26',-1.54,b+.5,0,b-.35,1.54,b+.5,1.54,b-.1,0,b-.99,-1.54,b-.1)}
+ }
+ c.restore()
+}
+function nextLeg(p,i,trialStep=0){
+ const length=practice?360:p.remaining,offset=p.dist
+ const worldStep=practice?trialStep:min(3,floor(min(p.hits,set.length-1)/Math.ceil(set.length/4)))
+ const id=(firstWorld[i]+worldStep)%4,changed=p.world!==id
+ p.world=id;p.step=worldStep;p.gaps=[];p.items=[];p.pad=null;p.nextPractice=offset+length
+ if(changed){p.intro=clock+2;p.stars=0;p.grip=0;p.slow=0;p.ice=0;p.visit.push(id);if(clock>3.1)beep(580,.35,.06,1.94,0,i)}
+ if(!practice&&p.hits===set.length)return
+ let baseLane=p.lane
+ const add=(at,lane,bad=false)=>p.items.push({at:offset+at*length,lane,world:id,bad})
+ if(id===0){add(.38,baseLane);add(.62,(baseLane+1)%4,true);add(.79,(baseLane+2)%4)}
+ if(id===1){for(let u of [.27,.43,.58])add(u,baseLane);add(.81,baseLane,true);add(.81,(baseLane+1)%4,true)}
+ if(id===2){p.gaps=[{at:offset+length*.6,end:offset+length*.6+min(85,length*.2)}]}
+ if(id===3){add(.32,baseLane);for(let j=0;j<4;j++)add(.61,j,true)}
+}
+function skillText(p,msg){p.skill=msg;p.skillUntil=clock+1.31}
+function collectRoad(p,i){
+ for(let o of p.items){
+  if(o.used||o.at>p.dist)continue
+  o.used=true
+  if(Math.round(p.x)!==o.lane)continue
+  if(o.bad){
+   if(p.flight>0||p.ice>0)continue
+   if(p.grip>0){skillText(p,'輪胎抓地！');continue}
+   if(p.shield){p.shield=false;skillText(p,'護盾擋下！');beep(730,.28,.065,1.24,0,i);continue}
+   p.slow=1.14
+   if(p.world===3)p.ice=1.14
+   skillText(p,['沙地減速','糖漿減速','','冰面打滑'][p.world]);beep(305,.25,.065,.5,0,i);continue
+  }
+  if(p.world===0){p.surge=2;skillText(p,'金箭頭加速！');rush(i,460,1600,.53,.18)}
+  if(p.world===1){
+   p.stars++;skillText(p,'★  '+p.stars+' / 3')
+   if(p.stars===3){p.stars=0;p.shield=true;skillText(p,'彩虹護盾！')}
+  }
+  if(p.world===3){p.grip=5;skillText(p,'防滑輪胎！')}
+  beep(550+110*p.stars,.24,.068,1.55,0,i)
+ }
+}
+function gapAt(p){
+ if(!p.gaps||p.phase==='read'||p.phase==='done')return null
+ return p.gaps.find(g=>g.end+13>p.dist)||null
+}
+function bridgeState(p){
+ let gap=gapAt(p)
+ if(!gap)return {gap:null,dist:Infinity,lift:0}
+ let dist=gap.at-p.dist,u=clamp((p.dist-gap.at+6)/(gap.end-gap.at+12),0,1)
+ return {gap,dist,lift:gap.armed?4*u*(1-u):0,u}
+}
+function wing(X,Y,w,f){
+ c.save();c.translate(X,Y);c.scale(w,w)
+ for(let s of [-1,1]){
+  c.save();c.scale(s,1)
+  poly('#09244b',.09,.055,.32,-.027,.48,-.085,.422,.029,.14,.105)
+  poly('#cbfaff',.11,.045,.464,-.077,.383,.005,.158,.071)
+  poly('#1ecfff',.117,.066,.461,-.073,.41,.019,.168,.084)
+  poly('#3873cc',.27,.038,.36,-.02,.378,.022,.23,.059)
+  glow(c,.444,-.038,.057,'#e2ffff')
+  c.restore()
+ }
+ c.restore()
+}
+function startJump(p,g,i,auto=false){
+ g.armed=true;g.auto=auto;if(!auto)p.jumps++;else p.rescues++;p.jet=max(2,p.jet);p.fuel=0;p.fired++
+ p.speed=max(p.speed,auto?108:186);nitroSound(i)
+}
+function bridgeTravel(p,i,dt,dz){
+ const {gap:g,dist}=bridgeState(p)
+ if(!g||dist>140)return dz
+ if(!g.warned){
+  g.warned=true;p.fuel=100;beep(720,.22,.095,1.45,0,i)
+  if(p.jet>.01||p.flight>0){g.armed=true;p.jumps++;p.fuel=0}
+ }
+ if(g.armed){
+  if(dist>0)p.jet=max(.62,p.jet)
+  if(dist<=6&&!g.launched){g.launched=true;p.jet=1.6;rush(i,400,2650,.85,.27);p.speed=max(142,p.speed)}
+  if(p.dist>=g.end+6&&!g.landed){g.landed=true;beep(880,.24,.088,1.6,0,i);rush(i,510,116,.19,.17);p.jet=.25;p.award=g.auto?'安全降落':'飛躍成功！';p.until=clock+1.2}
+ }else if(dist<=8+dz){
+  p.speed=0;g.wait=(g.wait||0)+dt
+  if(g.wait>=2.6)startJump(p,g,i,true)
+  return max(0,dist-8)
+ }
+ return dz
+}
+function worldHUD(p,el,i){
+ const tag=el.world,world=worlds[p.world]
+ tag.style.setProperty('--wc',world.color)
+ const count=practice?4:min(set.length,4)
+ const a=(practice?'':(p.step+1)+'/'+count+' ')+world.name
+ if(tag.firstChild.textContent!==a)tag.firstChild.textContent=a
+ let msg=[p.shield?'護盾':'',p.grip>0?'防滑 '+Math.ceil(p.grip)+'s':'',p.world===1&&p.stars?'★ '+p.stars+'/3':'',p.flight>0?'飛行 '+Math.ceil(p.flight)+'s':''].filter(Boolean).join(' ')
+ if(tag.lastChild.textContent!==msg)tag.lastChild.textContent=msg
+ const jump=bridgeState(p),g=jump.gap
+ const need=g&&jump.dist<=140&&!g.armed&&stage==='live'
+ el.boost.classList.toggle('jump',!!need)
+ if(need){el.action.textContent='按我起飛';el.status.textContent='FLY　'+(i?'↑':'W')}
+ if(!['race','rush'].includes(p.phase))return
+ let title='',info=''
+ if(g&&jump.dist<=140&&!g.landed){
+  if(!g.armed){title='BRIDGE OUT!';info=g.wait?'按中間閃電鍵！':'前方斷橋　按閃電起飛！'}
+  else if(jump.lift>0){title='FLY!';info='氮氣飛躍'}
+  else if(jump.dist>0){title='READY!';info='準備起飛'}
+ }else if(p.skillUntil>clock){info=p.skill}
+ else if(p.intro>clock){title=world.en;info=world.skill}
+ else if(p.until>clock&&['飛躍成功！','安全降落'].includes(p.award)){info=p.award}
+ else if(p.flight>0){info='SUPER FLIGHT!'}
+ let next=title+'|'+info
+ if(info){
+  if(el.route!==next||!el.note.classList.contains('route')||el.note.textContent!==title+info){
+   el.note.classList.add('route');el.note.innerHTML=(title?'<b>'+title+'</b>':'')+'<p>'+info+'</p>';el.route=next
+  }
+  el.note.hidden=false
+ }else if(el.route){el.route=null;el.note.classList.remove('route');el.note.hidden=true}
+}
 function drive(p,w,h,i,t){
- const coastal=p.coast
- let stage=p.phase,d=p.road,ask=stage==='read',burst=p.jet>0,boost=burst||p.nitro>0||p.surge>0,fac=boost?min(1,max(p.jet,p.nitro,p.surge)*2,p.elapsed*4)+(burst?.35*min(1,p.jet*3):0):0
- let turn=sin(p.dist*.016)*.8+.2*sin(p.dist*.031),hy=h*(.415+.074*p.focus-.045*abs(p.bank)-.04*fac),f=13-fac*1.54,near=w*(.0655-.0147*p.focus)*(1-.067*fac),bottom=(.747+.044*p.focus-.024*clamp(w/h-1,0,1))*h,cam=(p.x-1.5)*(.173-.09*p.focus)*w
+ const id=p.world,coastal=id===2,theme=worlds[id],jump=bridgeState(p),gap=jump.gap,air=max(jump.lift, min(1,p.flight*2,p.elapsed*2)*.8)
+ let stage=p.phase,d=p.road,ask=stage==='read',burst=p.jet>0||air>0,boost=burst||p.nitro>0||p.surge>0,fac=boost?min(1,max(p.jet,p.nitro,p.surge)*2,p.elapsed*4)+(burst?.35*min(1,p.jet*3):0):0
+ let turn=worldTurn(id,p.dist)*(gap&&jump.dist<90?.2:1),hy=h*(.415+.074*p.focus-.045*abs(p.bank)-.04*fac),f=13-fac*1.54,near=w*(.0655-.0147*p.focus)*(1-.067*fac),bottom=(.747+.044*p.focus-.024*clamp(w/h-1,0,1))*h,cam=(p.x-1.5)*(.173-.09*p.focus)*w
  let tilt=p.bank*.063*(1-p.focus)
  c.translate(w*.5,h*.58);c.rotate(tilt);let extra=1+abs(tilt)*1.47;c.scale(extra,extra);c.translate(-w*.5,-h*.58)
  let ease=ask?.09:stage==='rush'?clamp(p.elapsed/1.25,0,1):1;let curve=turn*w*.42*ease, slope=h*ease*(.029*sin(d*.012)+.016*sin(d*.022))
@@ -2112,9 +2333,9 @@ function drive(p,w,h,i,t){
  let r=f/(f+z),a=z/(z+48),b=z/(z+80)
  return [w*.5+curve*a*a*2.64-cam*(.19+.81*r)+p.bank*w*.13*(1-r),hy+(bottom-hy)*r+slope*a*a*2.4+.04*h*b*sin(z*.024+d*.009),r*near]
  }
- background(w,h,hy+(coastal?.009:.115)*h,-turn*.087-(coastal?.036:.055),false,coastal)
+ worldSky(id,w,h,hy,turn,t)
  let far=proj(335)
- glow(c,far[0],far[1],w*.45,'#e9adffbd',.4)
+ glow(c,far[0],far[1],w*.25,'#ffe5ee58',.38)
  let speed=p.speed/190,sz=5,off=d%sz,idx=floor(d/sz)
  let gateZ=ask?9+12*Math.exp(-p.elapsed*1.45):stage==='rush'&&p.elapsed<.34?9-38*p.elapsed:null
  let prev=proj(62*sz-off)
@@ -2126,16 +2347,44 @@ function drive(p,w,h,i,t){
  function strip(l,r,ink,b=0,v=b){
  poly(ink,x+l*u,y-b*u,x+r*u,y-v*u,X+r*U,Y-v*U,X+l*U,Y-b*U)
  }
+  if(gap && z+sz>jump.dist-19 && z<jump.dist+gap.end-gap.at+4){
+  const farLip=gap.end-p.dist,midZ=z+sz*.5
+  if(midZ>=jump.dist&&midZ<farLip){
+   const lava=false
+   strip(-9.3,9.3,lava?(n%2?'#fa5326':'#dd362b'):(n%2?'#177fc0':'#126eac'))
+   for(let j=-4;j<=4;j++){
+    let center=j*2+sin(t*2+n*3+j)*.47
+    strip(center-.67,center+.67,lava?'#ffba367a':'#81ffff6b',.13*sin(t*6+j),.14)
+    if(n%3===0)line(c,x+(center-.47)*u,y,x+(center+.62)*u,y,.045*u,lava?'#fff065':'#c3ffff')
+   }
+   if(midZ+sz>=farLip){
+    poly('#13172f',X-8*U,Y,X+8*U,Y,X+8*U,Y+U*1.44,X-8*U,Y+U*1.44)
+    line(c,X-8*U,Y,X+8*U,Y,.22*U,'#50ffd9')
+    for(let j=-7;j<=7;j+=2)line(c,X+(j-.6)*U,Y+.3*U,X+(j+.6)*U,Y+1.2*U,.26*U,'#46d2ff')
+   }
+   prev=P;continue
+  }
+  if(midZ<jump.dist&&midZ>jump.dist-16){
+   strip(-8,8,'#161e4b')
+   for(let j=-6;j<=6;j+=4){
+    const col=gap.armed?'#48fff4':'#ffde31'
+    poly(col,x+(j-1.65)*u,y,X+j*U,Y,X+(j+1.65)*U,Y+(y-Y)*.88,x+j*u,y-(y-Y)*.49)
+   }
+   line(c,x-8*u,y,X-8*U,Y,u*.26,'#fff13d')
+   line(c,x+8*u,y,X+8*U,Y,u*.26,'#fff13d')
+   prev=P;continue
+  }
+ }
  if(k>30){strip(-8.6,8.6,'#4d4b97');strip(-8.6,-8,'#f77ced');strip(8,8.6,'#6feeff');prev=P;continue}
  strip(-8.6,8.6,n%2?'#202444':'#242749')
  if(k<30){
- strip(-6.5,6.5,coastal?(n%2?'#443959':'#4b3e5b'):(n%2?'#30345b':'#34385e'))
+ strip(-6.5,6.5,theme.road[abs(n)%2])
  for(let j=-1;j<=1;j++)strip(j*4-.045,j*4+.045,n%3?'#aec5fbaf':'#8292db52')
  for(let j=-3;j<=3;j+=2){strip(j*2-.77,j*2-.63,'#25285640');strip(j*2+.6,j*2+.78,'#25285644')}
  line(c,x-8*u,y,x+8*u,y,max(.35,u*.027),'#101a4690')
  }
  for(let s of [-1,1]){
- let ink=coastal?(s<0?'#ffbf55':'#ff7d69'):(s<0?'#ff48ce':'#33edff'),ed=s*8
+ let ink=theme.rail[s>0?1:0],ed=s*8
  strip(s*6.33,s*8,ink+'25');strip(s*7.24,s*8,ink+'48')
  strip(s*7.72,s*7.83,'#e9f7ff');strip(s*7.96,s*8.49,n%3?'#9e87dd':'#48407f')
  strip(ed,ed,'#101640',0,1.23);strip(ed,ed,ink,.12,.32);strip(ed,ed,n%4===0?'#48459b':ink,.99,1.22)
@@ -2145,6 +2394,7 @@ function drive(p,w,h,i,t){
   strip(s*7.02,s*7.1,'#130e33')
   strip(ed,ed,'#ffffff',1.1,1.14)
  }
+ if(!coastal&&n%(id===3?4:7)===0&&k<26)decor(id,x+s*u*10.55,y,u,s,n)
  if(coastal&&n%4===0&&k<27){
  c.save();c.translate(x+s*u*9.29,y);c.scale(s,1);c.drawImage(palm,-u*3.9,-u*9,u*7.3,u*9.8);c.restore()
  }
@@ -2159,10 +2409,14 @@ function drive(p,w,h,i,t){
   for(let j=-1;j<=1;j++){let q=a+j*u*.81,m=(turn<0?-1:1)*u*.42;poly(ink,q-m,b-u*.72,q,b-u*.72,q+m,b,q,b+u*.72,q-m,b+u*.72,q,b)}
  }
  }
- if(!coastal&&(n%22===6||(n%81>66&&n%3===0)))arch(x,y,u,n)
+ if(id===1&&n%22===6&&k>0){
+  for(let j=0;j<4;j++){c.beginPath();c.arc(x,y,(8.7+j*.49)*u,PI,TAU);c.lineWidth=.49*u;c.strokeStyle=['#57f7ea','#ffcd45','#ff72b8','#d999ff'][j];c.stroke()}
+ }
  if(k>0&&n%11===0){line(c,x-u*7.9,y,x+u*7.9,y,u*.07,'#95cdff80')}
- if(!ask&&p.pad&&p.pad.z>=z&&p.pad.z<z+sz){let [bx,by,bu]=proj(p.pad.z);glow(c,bx+(p.pad.lane-1.5)*4*bu,by,bu*3.1,'#08edffb0',.58);padAt(proj,p.pad.z,p.pad.lane)
- if(p.pad.z>19){c.fillStyle='#8affff';c.textAlign='center';c.font='italic 900 '+(w*.029)+'px "Comic Sans MS",BookRound,sans-serif';c.fillText('BOOST',bx+(p.pad.lane-1.5)*4*bu,by-bu*.92)}}
+ if(!ask&&k<=30)for(let obj of p.items){
+  const ahead=obj.at-p.dist
+  if(!obj.used&&ahead>=z&&ahead<z+sz&&ahead>0)worldItem(obj,proj(ahead),t)
+ }
  prev=P
  }
  if(gateZ!==null)gates(proj(gateZ),i,p.lane)
@@ -2185,6 +2439,7 @@ function drive(p,w,h,i,t){
  let placed=[];let traffic=(ask?[opponent]:[...bots,opponent]).sort((a,b)=>b.dist-a.dist)
  for(let car of traffic){
  let z=car.dist-p.dist,other=car===opponent
+ if(gap&&car.dist>gap.at-4&&car.dist<gap.end+4)continue
  if(z< -4.3||z>164||car.phase==='done'||(!other&&car.phase==='read'))continue
  // Don't reveal a rival's answer. Render a side-by-side ghost on approach instead.
  if(ask&&z>4)continue
@@ -2223,11 +2478,17 @@ function drive(p,w,h,i,t){
  let drift=p.yaw,a=abs(drift),sign=drift>0?-1:1,frame=Math.round(a*15),img=cars[p.model][1+frame]
  let ww=min(w,h*1.025)*(.674-.169*p.focus+.041*abs(p.bank)-fac*.051),hh=ww*(img.naturalHeight/img.naturalWidth)
  let xx=w*.5+(p.x-1.5)*4*near-cam+p.bank*w*.034,yy=bottom+min(1,speed)*h*.0019*sin(t*45)-ww*.087
+ if(air>0){
+  glow(c,xx,bottom,ww*.32,'#041a36a6',.19)
+  yy-=air*h*.24
+  wing(xx,yy,ww*.9*min(1,air*3),air)
+ }
+ if(p.shield){c.beginPath();c.ellipse(xx,yy,ww*.335,ww*.24,0,0,TAU);c.strokeStyle='hsl('+((t*120)%360)+',100%,78%)';c.lineWidth=ww*.012;c.stroke();glow(c,xx,yy,ww*.37,'#86ffff55')}
  let pins=mounts[p.model>1?1:0][frame].map(([x,y])=>[xx+sign*x*ww,yy+y*ww])
  // Keep the smoke in the wake, with inertia relative to the chase camera.
  let dt=clamp(t-p.lastPuff,0,.15)
  p.lastPuff=t
- let density=clamp((a-.15)*1.76,0,1)*min(1,speed*1.4)
+ let density=(1-air)*clamp((a-.15)*1.76,0,1)*min(1,speed*1.4)
  let clouds=p.cloud
  for(let q of clouds){
  q.age+=dt
@@ -2245,7 +2506,7 @@ function drive(p,w,h,i,t){
  if(burst){
  c.save()
  c.globalCompositeOperation='lighter'
- let a=min(1,p.jet*3,(2-p.jet)*6)
+ let a=max(air,clamp(min(1,p.jet*3,(2-p.jet)*6),0,1))
  c.globalAlpha=a*.68
  c.fillStyle=grad(c,0,0,w,0,'#752cffc5','#11c8ff13','#00000000','#11c8ff13','#752cffc5')
  c.fillRect(0,0,w,h)
@@ -2286,7 +2547,7 @@ function drive(p,w,h,i,t){
  c.restore()
  c.globalCompositeOperation='lighter'
  for(let j of [2,3]){
- let [x,y]=pins[j],len=ww*(.084+.52*fac+.014*sin(t*52+j))*min(1,speed+.04)
+ let [x,y]=pins[j],len=ww*(.084+.34*air+.52*fac+.014*sin(t*52+j))*min(1,speed+.04)
  glow(c,x,y,.099*ww,'#51bfffaa')
  if(speed>.03){
  let ex=x-drift*len*1.47,ey=y+len*(1-.49*a)
@@ -2317,15 +2578,30 @@ const soundBtn=$('#sound')
 const carNames=['赤焰','藍翼','黃蜂','紫電'],garage=[2,3]
 const CRUISE=80,START_RUN=300,SPRINT=460
 let practice=false
-function isSea(i){
- const v=$('#circuit').value
- return v==='sea'||v===(i?'split':'reverse')
-}
-function sceneLabels(){document.querySelectorAll('.garage div').forEach((el,i)=>{
+function perWorld(){return Math.ceil(Number($('#total').value)/4)}
+function sceneLabels(){
+ document.querySelectorAll('.garage div').forEach((el,i)=>{
  let l=el.querySelector('small')||el.appendChild(document.createElement('small'))
- l.textContent=isSea(i)?'海岸':'星空'
-})}
-$('#circuit').addEventListener('change',sceneLabels);sceneLabels()
+ l.textContent=worlds[firstWorld[i]].short+'起跑'
+ })
+ $('#routeInfo').textContent=$('#total').value==='2'?'試跑 2 個世界':'答對 '+perWorld()+' 題換場'
+}
+function routeMenu(){
+ const count=Number($('#total').value)
+ let header=count===2?'試跑兩個世界，每題換場':'四世界接力，每答對 '+perWorld()+' 題換場'
+ popup('<h2>'+header+'</h2><p>各隊點選起跑世界，之後依圖示順序自動前進。</p><div class="maps">'+worlds.map((w,k)=>'<article style="--wc:'+w.color+'"><img src="world-'+k+'.webp" alt="'+w.name+'"><strong>'+w.name+'</strong><small>'+w.skill+'</small><section>'+[0,1].map(i=>'<button type="button" class="routeChoice" aria-label="'+names[i]+'從'+w.name+'起跑" data-i="'+i+'" data-k="'+k+'">'+('AB'[i])+' 隊</button>').join('')+'</section></article>').join('')+'</div><div id="routes"></div>',[['完成',closePop]])
+ const list=[...modal.querySelectorAll('.routeChoice')]
+ function highlight(){
+  list.forEach(b=>b.setAttribute('aria-pressed',String(firstWorld[+b.dataset.i]===+b.dataset.k)))
+  $('#routes').innerHTML=firstWorld.map((start,i)=>'<span>TEAM '+'AB'[i]+'　'+Array.from({length:min(count,4)},(_,j)=>worlds[(start+j)%4].short).join(' → ')+'</span>').join('')
+  sceneLabels()
+ }
+ list.forEach(b=>b.onclick=()=>{firstWorld[+b.dataset.i]=+b.dataset.k;highlight()})
+ highlight()
+}
+$('#worlds').onclick=routeMenu
+$('#total').addEventListener('change',sceneLabels)
+sceneLabels()
 function choose(i,dir){
  garage[i]=(garage[i]+dir+4)%4
  $('#choice'+i).textContent=carNames[garage[i]]+'  '+(garage[i]+1)+'/4'
@@ -2529,6 +2805,7 @@ const panes=[0,1].map(i=>{
  el.innerHTML='<div class="team"><b>TEAM '+('AB'[i])+'</b><strong class="pos"></strong><span></span><em></em></div><div class="question" hidden><div class="qmeta"><span></span><b></b></div><div class="stem"></div><div class="opts"></div><div class="timer"></div></div><div class="note"></div><div class="pad"></div><div class="speed"><em></em><span></span> <small>KM/H</small><div></div></div>'
  play.appendChild(el)
  const get=s=>el.querySelector(s)
+ const world=document.createElement('div');world.className='worldLine';world.innerHTML='<span></span><span></span>';el.appendChild(world)
  for(let dir of [-1,1]){
  let b=document.createElement('button')
  b.setAttribute("aria-label",names[i]+(dir<0?'左移':'右移'))
@@ -2549,7 +2826,7 @@ const panes=[0,1].map(i=>{
  boost.onpointerdown=e=>{e.preventDefault();fireNitro(i)}
  boost.onclick=e=>{if(e.detail===0)fireNitro(i)}
  get('.pad').appendChild(boost)
- return {boost,level:boost.querySelector('i b'),status:boost.querySelector('small'),action:boost.querySelector('strong'),pos:get('.pos'),gear,letter:gear.querySelector('.pickletter'),score:get('.team span'),dist:get('.team em'),question:get('.question'),q:get('.stem'),meta:get('.qmeta span'),time:get('.qmeta b'),opts:get('.opts'),bar:get('.timer'),note:get('.note'),slip:get('.speed em'),speed:get('.speed span'),gauge:get('.speed div'),buttons:get('.pad').children}
+ return {world,boost,level:boost.querySelector('i b'),status:boost.querySelector('small'),action:boost.querySelector('strong'),pos:get('.pos'),gear,letter:gear.querySelector('.pickletter'),score:get('.team span'),dist:get('.team em'),question:get('.question'),q:get('.stem'),meta:get('.qmeta span'),time:get('.qmeta b'),opts:get('.opts'),bar:get('.timer'),note:get('.note'),slip:get('.speed em'),speed:get('.speed span'),gauge:get('.speed div'),buttons:get('.pad').children}
 })
 function popup(html,btns){
  modal.innerHTML=html+'<div class="actions"></div>';let box=modal.lastElementChild
@@ -2558,7 +2835,7 @@ function popup(html,btns){
 }
 function closePop(){shade.hidden=true;modal.innerHTML=''}
 function help(){
- popup('<h2>雙人換檔賽</h2><div class="row"><div>TEAM A　紅隊<br>A / D 換道　W 換檔／氮氣</div><div>TEAM B　藍隊<br>← / → 換道　↑ 換檔／氮氣</div></div><h3>01　選車出發</h3><p>左右各有一座選車台。點小車、左右滑動大車，或按箭頭選車。兩隊選好後按「開始比賽」。四款車性能相同。預設紅隊跑星空城市，藍隊跑夕陽海岸，也能互換或共用場景。兩隊里程相同，與四台電腦車比賽。分割畫面各自跟車，靠近時會看到對手的車，按住方向鍵可甩尾，壓過藍色加速帶可加速。對手與電腦車可穿越，不會擋路。</p><h3>02　選答案，按換檔</h3><p>用下方左右鍵換車道，黃框是目前選項。按黃色換檔鍵立刻送出。答題區定速 80 km/h，通過閘門才繼續累計里程，答錯就留在原題，換道後再按一次。閱讀提醒結束也能繼續作答。</p><h3>03　中間鍵放氮氣</h3><p>起跑滿格。競速時按藍色中間鍵，可額外加速 2 秒。一次答對補滿，重試答對補 50%。按住方向飄移或同車道跟車，每秒補 25%。每段首次超越同一台行駛中的車，補 20%。能量最多 100%，可留到下一段。</p><h3>04　衝過終點</h3><p>答對立刻噴射 5 秒，首次就答對可累積連擊。每過一關跑 460 公尺，兩隊各自進下一題。兩隊中先衝線者勝出，另列全場六車排名。空白鍵可暫停換手或調整音量。</p>',[['返回',closePop],['開始比賽',start]])
+ popup('<h2>雙人換檔賽</h2><div class="row"><div>TEAM A　紅隊<br>A / D 換道　W 換檔／氮氣</div><div>TEAM B　藍隊<br>← / → 換道　↑ 換檔／氮氣</div></div><h3>01　選車出發</h3><p>左右各有一座選車台。點小車、左右滑動大車，或按箭頭選車。兩隊選好後按「開始比賽」。四款車性能相同。點「四世界闖關」可分別選起跑地點。之後按沙漠、樂園、海灣、雪山的順序循環。8 題每 2 題換場，4 題每題換場，12 題每 3 題換場。2 題試跑只體驗兩個世界。兩隊互不等待。兩隊里程相同，與四台電腦車比賽。分割畫面各自跟車，靠近時會看到對手的車，按住方向鍵可甩尾，飄移可蓄力。</p><h3>賽道技能</h3><p>沙漠踩金箭頭加速。樂園接 3 顆星可擋一次糖漿。海灣看到斷橋警示就按中間的閃電鍵，錯過時會自動救援。雪山接藍輪胎防滑 5 秒。對手與電腦車可穿越，不會擋路。</p><h3>02　選答案，按換檔</h3><p>用下方左右鍵換車道，黃框是目前選項。按黃色換檔鍵立刻送出。答題區定速 80 km/h，通過閘門才繼續累計里程，答錯就留在原題，換道後再按一次。閱讀提醒結束也能繼續作答。</p><h3>03　中間鍵放氮氣</h3><p>起跑滿格。競速時按藍色中間鍵，可額外加速 2 秒。一次答對補滿，重試答對補 50%。按住方向飄移或同車道跟車，每秒補 25%。每段首次超越同一台行駛中的車，補 20%。能量最多 100%，可留到下一段。</p><h3>04　衝過終點</h3><p>答對立刻噴射 5 秒，首次就答對可累積連擊。連續首次答對每 3 題發護盾，每 5 題自動飛行 5 秒。每過一關跑 460 公尺，兩隊各自進下一題。兩隊中先衝線者勝出，另列全場六車排名。空白鍵可暫停換手或調整音量。</p>',[['返回',closePop],['開始比賽',start]])
 }
 $('#how').onclick=help
 function release(k){let h=holds.get(k);if(h){holds.delete(k);if(![...holds.values()].some(a=>a.b===h.b))h.b.classList.remove('held')}}
@@ -2603,12 +2880,12 @@ function start(trial=false){
  if(!ready){$('#start').textContent='準備中…';return}
  document.activeElement?.blur();stopMusic();engines.forEach(e=>{e.gear=1;e.dip=e.nextPass=0});releaseAll();closePop()
  set=buildRace($('#mode').value,+$('#total').value);clock=0
- players=[0,1].map(i=>({model:garage[i],coast:isSea(i),fuel:100,jet:0,fired:0,passed:new Set(),passes:0,award:'',until:0,phase:'count',elapsed:0,remaining:START_RUN,road:0,finishTime:null,wrong:[],yaw:0,spin:0,swing:0,cloud:[],lastPuff:0,bank:0,x:i+1,focus:0,lane:i+1,speed:0,v:0,nitro:0,streak:0,hits:0,dist:0,log:[],pad:null,surge:0}))
+ players=[0,1].map(i=>({model:garage[i],world:null,step:0,items:[],gaps:[],visit:[],shield:false,stars:0,skillUntil:0,grip:0,flight:0,ice:0,slow:0,jumps:0,rescues:0,fuel:100,jet:0,fired:0,passed:new Set(),passes:0,award:'',until:0,phase:'count',elapsed:0,remaining:START_RUN,road:0,finishTime:null,wrong:[],yaw:0,spin:0,swing:0,cloud:[],lastPuff:0,bank:0,x:i+1,focus:0,lane:i+1,speed:0,v:0,nitro:0,streak:0,hits:0,dist:0,log:[],pad:null,surge:0}))
  bots=[0,3,1,2].map((x,k)=>({model:k,x,lane:x,speed:0,dist:[7,7,16,16][k],yaw:0,think:2.1+k*.67,hits:0,phase:'race',finishTime:null,elapsed:0}))
  menu.hidden=true;play.hidden=false;paused=false;last=performance.now()
  stage='count';left=3;mixNow();beep(430,.22,.115)
  players.forEach((p,i)=>{
- setPane(i,false);for(let b of panes[i].buttons)b.disabled=false
+ nextLeg(p,i);panes[i].route=null;panes[i].note.classList.remove('route');setPane(i,false);for(let b of panes[i].buttons)b.disabled=false
  panes[i].note.innerHTML='<b>3</b><p>'+keynames[i]+'　點一下換一格</p>'
  })
  updateUI()
@@ -2639,6 +2916,7 @@ function setPane(i,ask){
  ui.note.hidden=ask
 }
 function question(p,i){
+ p.flight=p.grip=p.slow=p.ice=p.skillUntil=0;p.items=[];p.gaps=[];panes[i].route=null;panes[i].note.classList.remove('route')
  const ui=panes[i],round=p.hits,ex=set[round],q=ex.teams[i]
  p.dist=START_RUN+SPRINT*p.hits;p.phase='read';p.elapsed=0;p.pad=null;p.wrong=[];p.bonusLane=i?3-ex.bonus:ex.bonus
  setPane(i,true);beep(720,.31,.052,.73,0,i)
@@ -2652,6 +2930,8 @@ function question(p,i){
 function fireNitro(i){
  const p=players[i]
  if(paused||stage!=='live'||!p||!['race','rush'].includes(p.phase)||p.jet>0||p.fuel<100||p.elapsed<.28)return
+ const j=bridgeState(p)
+ if(j.gap&&j.dist<=140&&!j.gap.armed){startJump(p,j.gap,i);updateUI();return}
  p.fuel=0;p.jet=2;p.fired++
  p.speed=min(390,p.speed+60);p.until=0
  nitroSound(i)
@@ -2703,7 +2983,11 @@ function shiftGear(i){
  p.log.push({...q,hit:first,pick:lane,wrong:[...p.wrong]})
  p.hits++;p.passed.clear();gainFuel(p,first?100:50,first?'一次答對':'答對補充');p.streak=first?p.streak+1:0
  p.phase='rush';p.remaining=SPRINT;p.road=p.dist;p.elapsed=0;p.nitro=5;p.speed=254+clamp(p.streak-1,0,3)*11
- p.pad={z:158,lane:p.bonusLane}
+ nextLeg(p,i)
+ if(p.streak>=2)p.fuel=100
+ if(p.streak>0&&p.streak%3===0){p.shield=true;skillText(p,'連答 3 題！護盾啟動')}
+ if(p.streak>0&&p.streak%5===0){p.flight=5;skillText(p,'連答 5 題！超級飛行')}
+ ui.route=null;ui.note.classList.remove('route')
  p.swing=0;p.spin=0
  setPane(i,false)
  ui.opts.replaceChildren()
@@ -2742,11 +3026,12 @@ function updateUI(){
  el.bar.hidden=!hint||rem<=0||!!p.wrong.length
  if(!el.bar.hidden)el.bar.style.transform='scaleX('+clamp(rem/hint,0,1)+')'
  }
- if((p.phase==='rush'||p.phase==='race')&&p.elapsed>3.3){
+ if(!el.route&&(p.phase==='rush'||p.phase==='race')&&p.elapsed>3.3){
  let label=practice?'自由試駕　'+n+' 秒':p.surge>.1?'加速帶 BOOST!':p.phase==='rush'&&p.hits===set.length?'最後衝刺　'+Math.ceil(p.remaining)+' m':''
  el.note.hidden=!label
  if(label&&el.note.textContent!==label)el.note.innerHTML='<p>'+label+'</p>'
  }
+ worldHUD(p,el,i)
  })
 }
 function tick(dt){
@@ -2757,7 +3042,7 @@ function tick(dt){
  stage='live';left=practice?30:0;playMusic();mixNow();beep(880,.45,.11,1.01);[0,1].forEach(i=>rush(i,300,1700,.85,.24))
  const bonus=floor(Math.random()*4)
  players.forEach((p,i)=>{
- p.phase='race';p.pad={z:117,lane:i?3-bonus:bonus}
+ p.phase='race';p.intro=clock+2.3
  panes[i].note.innerHTML='<b>GO!</b><p>'+keynames[i]+'　按住甩尾，中間放氮氣</p>'
  })
  updateUI();return
@@ -2773,13 +3058,16 @@ function tick(dt){
  p.elapsed+=dt
  const ask=p.phase==='read'
  p.focus+=((ask?1:0)-p.focus)*dt*4
- let delta=p.lane-p.x;p.v+=(delta*69-15*p.v)*dt;p.x=clamp(p.x+p.v*dt,0,3)
+ for(const key of ['grip','slow','ice','flight'])p[key]=max(0,p[key]-dt)
+ let delta=p.lane-p.x+(p.ice>0?.51*sin(10*p.ice):0);p.v+=(delta*69-15*p.v)*dt;p.x=clamp(p.x+p.v*dt,0,3)
  p.jet=max(0,p.jet-dt);p.nitro=max(0,p.nitro-dt);p.surge=max(0,p.surge-dt)
  let target=ask?CRUISE:176
  if(p.nitro>0)target+=78+clamp(p.streak-1,0,3)*11
  if(p.surge>0)target+=42
  if(!ask&&p.jet>0)target+=60
- p.speed+=(target-p.speed)*(1-Math.exp(-dt*3.5));let dz=p.speed*dt/3.6;p.road+=dz
+ if(p.flight>0)target+=46
+ if(p.slow>0)target*=.57
+ p.speed+=(target-p.speed)*(1-Math.exp(-dt*3.5));let dz=p.speed*dt/3.6;if(!ask&&p.world===2)dz=bridgeTravel(p,i,dt,dz);p.road+=dz
  // The scenery rolls in the answer zone. Course distance accrues only on timed track segments.
  if(!ask){
  p.dist+=practice?dz:min(dz,p.remaining)
@@ -2796,15 +3084,15 @@ function tick(dt){
  let held=0
  for(let h of holds.values())if(h.i===i)held=h.dir
  p.spin=max(0,p.spin-dt)
- let bend=Math.sin(p.dist*.016)*.8+.2*Math.sin(p.dist*.031),auto=Math.sign(bend)*clamp((abs(bend)-.35)*1.52,0,.81)
+ let bend=worldTurn(p.world,p.dist),auto=Math.sign(bend)*clamp((abs(bend)-.35)*1.52,0,.81)
  let side=held||p.swing*min(1,p.spin*3)
  let slip=side?side*(held?.96:.79):auto
  let desired=(ask?side*.22:slip)*min(1,p.speed/130)
  p.yaw+=(desired-p.yaw)*(1-Math.exp(-dt*(side?6.3:4.2)))
  p.bank+=(p.yaw-p.bank)*(1-Math.exp(-dt*4.4))
  if(!ask)collect(p,i,dt,held)
- if(practice&&!p.pad&&left>4)p.pad={lane:(Math.floor(clock/3)+2*i)%4,z:161}
- if(p.pad){p.pad.z-=dz;if(p.pad.z<0){if(abs(p.x-p.pad.lane)<.51){p.surge=1.65;rush(i,360,2200,.58,.31);beep(420,.44,.045,2.2,0,i)}p.pad=null}}
+ if(!ask)collectRoad(p,i)
+ if(practice&&p.dist>=p.nextPractice)nextLeg(p,i,p.step+1)
  })
  paceCars(dt)
  players.forEach(awardPasses)
@@ -2858,7 +3146,7 @@ function result(all){
  const i=players.indexOf(v),tag=i>=0?'TEAM '+'AB'[i]:'CPU '+(v.model+1)
  return '<span class="'+(i>=0?'human':'')+'">'+rankOf(v)+'　'+tag+' · '+(v.phase==='done'?v.finishTime.toFixed(2)+' 秒':Math.floor(v.dist)+' m')+'</span>'
  }).join('')
- let html='<h2>'+win+'　<span style="font:italic bold 1em var(--en);color:#ffe349">FINISH</span></h2><div class="row">'+players.map((p,i)=>'<div>TEAM '+'AB'[i]+'　一次答對 '+p.log.filter(v=>v.hit).length+' / '+set.length+'<br><strong>'+m[i].toFixed(2)+' 秒</strong><small class="awards">氮氣 '+p.fired+' 次　超車 '+p.passes+' 次</small></div>').join('')+'</div><div class="placings">'+standings+'</div><h3>'+(all?'全部題目':'錯題回顧')+'</h3><div id="details"></div>'
+ let html='<h2>'+win+'　<span style="font:italic bold 1em var(--en);color:#ffe349">FINISH</span></h2><div class="row">'+players.map((p,i)=>'<div>TEAM '+'AB'[i]+'　一次答對 '+p.log.filter(v=>v.hit).length+' / '+set.length+'<br><strong>'+m[i].toFixed(2)+' 秒</strong><small class="awards">氮氣 '+p.fired+' 次　超車 '+p.passes+' 次　飛橋 '+p.jumps+' 次　救援 '+p.rescues+' 次<br>'+p.visit.map(k=>worlds[k].short).join(' → ')+'</small></div>').join('')+'</div><div class="placings">'+standings+'</div><h3>'+(all?'全部題目':'錯題回顧')+'</h3><div id="details"></div>'
  popup(html,[['回主畫面',back],[all?'只看錯題':'查看全部',()=>result(!all)],['再賽一場',start]])
  let box=$('#details')
  set.forEach((e,k)=>players.forEach((p,i)=>{
@@ -2889,6 +3177,6 @@ let sampleRate=0,slowFrames=0,lastHud=0;function animate(now){
 }
 menuArt(0)
 for(let row of cars)row[0].addEventListener("load",()=>{if(stage==="menu")menuArt(performance.now()/1000)})
-Promise.all(cars.flat().map(im=>im.decode())).then(()=>{ready=true;if($('#start').textContent==='準備中…'){$('#start').innerHTML='<i class="flag"></i>開始比賽';start(practice)}requestAnimationFrame(animate)}).catch(()=>{popup('<h2>賽車圖檔讀取失敗</h2><p>請重新開啟遊戲。</p>',[['重新整理',()=>location.reload()]])})
+Promise.all([...cars.flat(),...horizons].map(im=>im.decode())).then(()=>{ready=true;if($('#start').textContent==='準備中…'){$('#start').innerHTML='<i class="flag"></i>開始比賽';start(practice)}requestAnimationFrame(animate)}).catch(()=>{popup('<h2>賽車圖檔讀取失敗</h2><p>請重新開啟遊戲。</p>',[['重新整理',()=>location.reload()]])})
 
 </script></body></html>
