@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>全民英檢中級第十三回｜Avy English</title><style>*{box-sizing:border-box}body{background:#eff6f6;color:#14354b;font:17px/1.6 system-ui;margin:0}main{width:min(92%,510px);margin:7vh auto;background:white;padding:clamp(20px,6vw,40px);border-radius:22px;box-shadow:0 10px 36px #16355610}header,a{color:#066d6d}header{font-weight:700;letter-spacing:2px}h1{font-size:1.7em;line-height:1.4;margin:24px 0 12px}audio,button{width:100%;margin:10px 0}button{font:inherit;font-weight:bold;border:0;border-radius:12px;background:#076767;color:white;padding:14px}footer{font-size:15px;text-align:center;margin:16px 0 4px}button{cursor:pointer;margin:6px 0}#parts button{background:#e4f1ee;color:#155451;text-align:left}p{font-size:16px}h2{font-size:16px;margin:18px 0 4px}</style><main><header>AVY ENGLISH　/　13</header><h1>全民英檢中級初試<br>第十三回聽力測驗</h1><p>共 35 題，每題播放一次。<br>請準備好試題本和答案卡，再按播放。</p><audio controls preload="metadata" src="GEPT_13_Listening.mp3"></audio><button data-at="0">從頭播放　15:36</button><h2>分段練習</h2><div id="parts">
+<button data-at="22.16">01　看圖辨義　1–5</button>
+<button data-at="183.8">02　問答　6–15</button>
+<button data-at="327.96">03　簡短對話　16–25</button>
+<button data-at="609.405">04　簡短談話　26–35</button></div>
+<footer><p role="status"></p><a href="GEPT_13_Listening.mp3" download>下載完整 MP3</a></footer></main>
+<script>
+const a=document.querySelector('audio'),msg=document.querySelector('[role=status]');
+for(const btn of document.querySelectorAll('button'))btn.onclick=()=>{
+msg.textContent='';
+const go=()=>{a.currentTime=Number(btn.dataset.at)};
+if(a.readyState)go();else a.addEventListener('loadedmetadata',go,{once:true});
+a.play().catch(()=>{msg.textContent='請按播放器的播放鍵，或下載完整 MP3。'});
+};
+</script></html>
